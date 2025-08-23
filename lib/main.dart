@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:app_links/app_links.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:synclist/firebase_options.dart';
 import 'package:synclist/my_app.dart';
@@ -8,6 +7,7 @@ import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/constant/faded_dissmisable_notification.dart';
 import 'package:synclist/src/core/helpers/device_info_helper.dart';
 import 'package:synclist/src/core/helpers/remote_config_helper.dart';
+import 'package:synclist/src/core/network/rest_api_service.dart';
 import 'package:synclist/src/core/router/router_config.dart';
 import 'package:synclist/src/features/Auth/data/service/cf_turnstile_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -67,12 +67,6 @@ Future main() async {
   }
 
   // Initialize Cloudflare Turnstile
-  try {
-    await CfTurnstileService.initialize();
-  } catch (e, stk) {
-    log('Cloudflare Turnstile Initialization Failed: ${e.toString()}');
-    CrashlyticsHelper.logError(e, stk);
-  }
 
   // Initialize Firebase Messaging
   try {
@@ -214,8 +208,7 @@ Future main() async {
   await initHiveForFlutter();
 
   // Initialize the client with stored token
-  await Config.initializeClient();
-
+  RestApiService.instance.init();
   final routers = await createRouter();
 
   // Her zaman light tema ile başla

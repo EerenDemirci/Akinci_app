@@ -185,8 +185,6 @@ flutter:
     - assets/translations/
     - assets/icons/
     - assets/images/
-    - assets/svg/
-    - assets/animations/
     - assets/logo/
     - assets/fonts/
     - Environment/.env.dev

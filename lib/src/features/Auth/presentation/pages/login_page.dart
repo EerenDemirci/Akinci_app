@@ -102,18 +102,18 @@ class _LoginPageState extends State<LoginPage> {
                     setState(() {
                       _isLoading = true;
                     });
-                    AuthService().login(_emailController.text, _passwordController.text, context).then((value) {
+                    AuthService().login(_emailController.text, _passwordController.text).then((value) {
                       setState(() {
                         _isLoading = false;
                       });
-                      if (value!.parsedData != null) {
+                      if (value!.success == true) {
                         // ignore: use_build_context_synchronously
-                        context.go('/list');
+                        context.go('/fast-sale');
                       } else {
                         customToastNotification(
                             // ignore: use_build_context_synchronously
                             context,
-                            value.exception!.graphqlErrors.first.message,
+                            value.message,
                             ToastificationType.error);
                       }
                     });

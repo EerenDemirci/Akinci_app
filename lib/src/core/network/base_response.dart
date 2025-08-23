@@ -15,7 +15,7 @@ class BaseResponse<T> {
   factory BaseResponse.fromJson(Map<String, dynamic> json, T Function(dynamic) fromJsonT) {
     return _$BaseResponseFromJson(json, fromJsonT);
   }
-  @JsonKey(name: 'datas')
+  @JsonKey(name: 'data')
   final T? data;
 
   @JsonKey(name: 'message')

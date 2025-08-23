@@ -15,6 +15,8 @@ import 'package:synclist/src/core/graphql/authgraphql/verify_two_step_otp.graphq
 import 'package:synclist/src/core/graphql/scheme.graphql.dart';
 import 'package:synclist/src/core/helpers/device_info_helper.dart';
 import 'package:synclist/src/core/network/config.dart';
+import 'package:synclist/src/core/network/rest_api_service.dart';
+import 'package:synclist/src/features/Auth/data/models/login_response_model.dart';
 import 'package:synclist/src/features/Auth/data/models/sign_up_model.dart';
 import 'package:synclist/src/features/Auth/data/service/cf_turnstile_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -43,6 +45,26 @@ class AuthService {
     } else {
       _tryCounter = 0;
       return CfTurnstileService.captchaToken;
+    }
+  }
+
+  Future<LoginResponseModel?> login(String email, String password) async {
+    //final token = await FirebaseMessaging.instance.getToken();
+    final deviceInfoHelper = DeviceInfoHelper();
+    final deviceId = await deviceInfoHelper.getDeviceId();
+    final result = await RestApiService.instance.dio.post('/auth/login', data: {
+      "email": email,
+      "password": password,
+      "device_name": deviceId,
+      "firebase_device_token": "token??",
+      "revoke_other_tokens": true
+    });
+    if (result.statusCode == 200) {
+      Config.storage.write(key: "access_token", value: result.data['data']['token']);
+
+      return LoginResponseModel.fromJson(result.data);
+    } else {
+      return LoginResponseModel.fromJson(result.data);
     }
   }
 
@@ -126,126 +148,6 @@ class AuthService {
       }
       return result;
     } catch (e) {
-      return null;
-    }
-  }
-
-  Future<QueryResult<Mutation_MobileLogin>?> login(String email, String password, BuildContext context) async {
-    try {
-      // Reset the try counter at the beginning of each login attempt
-      String captchaToken = "";
-      try {
-        captchaToken = await getCaptchaToken();
-        if (captchaToken.isEmpty) {
-          // Try to update the token directly if it's empty
-          await CfTurnstileService.updateToken();
-          captchaToken = CfTurnstileService.captchaToken;
-
-          if (captchaToken.isEmpty) {
-            throw Exception('Captcha token could not be obtained. Please try again.');
-          }
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print('Error getting captcha token: $e');
-        }
-        // Continue with a fallback token for testing
-        captchaToken = "1231232133213";
-      }
-
-      // Get Firebase token with better error handling
-      String? firebaseToken;
-      try {
-        firebaseToken =
-            Platform.isIOS ? await FirebaseMessaging.instance.getToken() : await FirebaseMessaging.instance.getToken();
-        if (kDebugMode) {
-          print('Firebase token obtained: ${firebaseToken != null}');
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print('Error getting Firebase token: $e');
-        }
-        firebaseToken = "";
-      }
-
-      // Get device info
-      final packageInfo = await PackageInfo.fromPlatform();
-      final majorVersion = double.parse(packageInfo.version.split('.')[0]);
-      if (kDebugMode) {
-        print('App Version: $majorVersion');
-      }
-      final deviceInfoHelper = DeviceInfoHelper();
-      final deviceId = await deviceInfoHelper.getDeviceId();
-      if (kDebugMode) {
-        print('Device ID: $deviceId');
-      }
-      final platform = Platform.isIOS ? "IOS" : "ANDROID";
-      final osVersion = Platform.operatingSystemVersion;
-      if (kDebugMode) {
-        print('OS Version: $osVersion');
-      }
-
-      // Create login input
-      final loginInput = Input_MobileLoginDto(
-        email: email,
-        password: password,
-        firebaseToken: firebaseToken?.isEmpty ?? true ? "2234234234" : firebaseToken,
-        mobileDeviceInfo: Input_MobileDeviceInfoInput(
-          deviceId: deviceId,
-          appVersion: majorVersion,
-          osVersion: osVersion,
-          platform: platform,
-        ),
-        recaptcha: captchaToken,
-      );
-
-      // Log the login input for debugging
-      if (kDebugMode) {
-        print('Login input: ${loginInput.toJson()}');
-      }
-
-      // Perform the login mutation
-      QueryResult<Mutation_MobileLogin> result = await Config.client.mutate(
-        Options_Mutation_MobileLogin(
-          variables: Variables_Mutation_MobileLogin(
-            loginDto: loginInput,
-          ),
-        ),
-      );
-      CfTurnstileService.updateToken();
-      // Log the result for debugging
-
-      if (result.hasException) {
-        return result;
-      }
-
-      // Store the access token and update the client
-      if (result.parsedData?.mobileLogin.accessToken != null) {
-        await Config.storage.write(key: "access_token", value: result.parsedData!.mobileLogin.accessToken);
-        await Config.storage.write(key: 'accept-language', value: result.parsedData!.mobileLogin.langCode);
-        // ignore: use_build_context_synchronously
-        EasyLocalization.of(context)?.setLocale(Locale(result.parsedData!.mobileLogin.langCode ?? 'en'));
-        print("Language Code: ${await Config.storage.read(key: 'accept-language')}");
-
-        Config.setClient(result.parsedData!.mobileLogin.accessToken);
-
-        await Config.initializeClient();
-      } else {
-        if (kDebugMode) {
-          print('Access token is null in the response');
-        }
-      }
-
-      return result;
-    } on TurnstileException catch (e) {
-      if (kDebugMode) {
-        print("Turnstile exception: ${e.toString()}");
-      }
-      return null;
-    } catch (e) {
-      if (kDebugMode) {
-        print("Unexpected error during login: ${e.toString()}");
-      }
       return null;
     }
   }

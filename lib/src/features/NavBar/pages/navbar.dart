@@ -36,7 +36,7 @@ class _NavbarState extends State<Navbar> {
   void _updateIndexBasedOnLocation() {
     setState(() {
       switch (widget.location) {
-        case '/list':
+        case '/fast-sale':
           _currentIndex = 0;
           break;
         case '/profile':
@@ -54,10 +54,10 @@ class _NavbarState extends State<Navbar> {
     });
 
     // Update the URL for deep linking without causing a page reload
-    String path = '/list';
+    String path = '/fast-sale';
     switch (index) {
       case 0:
-        path = '/list';
+        path = '/fast-sale';
         break;
       case 1:
         path = '/profile';

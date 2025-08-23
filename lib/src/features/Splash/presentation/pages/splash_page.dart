@@ -54,7 +54,7 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
       Config.storage.read(key: 'access_token').then((value) {
         if (value != null) {
           // ignore: use_build_context_synchronously
-          context.go('/list');
+          context.go('/fast-sale');
         } else {
           // ignore: use_build_context_synchronously
           context.go('/login');

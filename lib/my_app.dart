@@ -3,8 +3,6 @@ import 'package:app_links/app_links.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:synclist/gen/easy_localization_generator.dart';
 import 'package:synclist/src/config/theme/colors.dart';
-import 'package:synclist/src/features/Home/data/repository/home_repository.dart';
-import 'package:synclist/src/features/Home/presentation/Blocs/bloc/home_bloc.dart';
 import 'package:synclist/src/features/List/domain/repositories/list_repository.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/GetWorkspacesWithListsBloc/get_workspaces_with_lists_bloc.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/bloc/get_deleted_lists_bloc.dart';
@@ -106,13 +104,11 @@ class _MyAppState extends State<MyApp> {
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
       child: MultiRepositoryProvider(
         providers: [
-          RepositoryProvider(create: (context) => HomeRepository()),
           RepositoryProvider(create: (context) => ListRepository()),
           RepositoryProvider(create: (context) => SettingsRepository()),
         ],
         child: MultiBlocProvider(
           providers: [
-            BlocProvider(create: (context) => HomeBloc()),
             BlocProvider(
               create: (context) => NetworkBloc()..add(NetworkObserve()),
             ),
