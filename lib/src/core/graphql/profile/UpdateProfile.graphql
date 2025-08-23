@@ -1,0 +1,5 @@
+mutation UpdateProfile($changeAvatar: Boolean!, $updateProfileInput: updateProfileDto!) {
+  updateProfile(changeAvatar: $changeAvatar, updateProfileInput: $updateProfileInput) {
+    id
+  }
+}

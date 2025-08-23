@@ -1,0 +1,3 @@
+mutation MRenameList($listId: String!, $newName: String!, $workspaceId: String!) {
+  mRenameList(listId: $listId, newName: $newName, workspaceId: $workspaceId)
+} 

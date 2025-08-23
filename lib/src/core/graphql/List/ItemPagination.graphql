@@ -1,0 +1,18 @@
+query ItemPagination($args: PaginateItemInput!) {
+  ItemPagination(args: $args) {
+    items {
+      id
+      isDefault
+      name
+      icon
+    }
+    pagination {
+      endIndex
+      lastPage
+      length
+      page
+      size
+      startIndex
+    }
+  }
+}

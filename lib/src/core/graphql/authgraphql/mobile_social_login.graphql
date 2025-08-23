@@ -1,0 +1,11 @@
+mutation MobileSocialLogin($socialLoginDto: SocialLoginDto!) {
+  mobileSocialLogin(socialLoginDto: $socialLoginDto) {
+    accessToken
+    message
+    user {
+      email
+      id
+    }
+    langCode
+  }
+}

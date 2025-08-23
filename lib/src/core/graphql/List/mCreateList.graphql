@@ -1,0 +1,5 @@
+mutation mCreateList($input: MobileCreateListInput!) {
+  mCreateList(input: $input) {
+    id
+  }
+}

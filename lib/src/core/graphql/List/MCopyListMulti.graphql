@@ -1,0 +1,5 @@
+mutation MCopyListMulti($destinationWorkspaceId: String!, $workspaceId: String!, $listIds: [String!]!) {
+  mCopyListMulti(destinationWorkspaceId: $destinationWorkspaceId, workspaceId: $workspaceId, listIds: $listIds) {
+    id
+  }
+}

@@ -1,0 +1,37 @@
+# .github/workflows/git_release.yml
+
+name: 👾 Release Git
+
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        required: true
+        type: string
+
+jobs:
+  git-release:
+    name: "Publish Version & Tag"
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⚙️ Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: ⚙️ Prepare semantic release configuration
+        run: |
+          cp .releaserc.${{ inputs.flavor }}.json .releaserc.json
+      - name: 🏷️✍️ Configure semantic ${{ inputs.flavor }} release
+        id: semantic_release_info
+        uses: cycjimmy/semantic-release-action@v3.2.0
+        with:
+          semantic_version: 19
+      - name: ⚙️ Increment build number
+        run: perl -i -pe 's/^(version:\s+\d+\.\d+\.\d+\+)(\d+)$/$1.($2+1)/e' pubspec.yaml
+      - name: ⚙️ Get new version
+        run: echo "NEW_VERSION=$(grep '^version:' pubspec.yaml | cut -d ' ' -f2)" >> $GITHUB_ENV
+      - name: 🏷️✍️ Create new ${{ inputs.flavor }} release tag
+        uses: rickstaa/action-create-tag@v1
+        with:
+          tag: "release/${{ inputs.flavor }}/${{ env.NEW_VERSION }}"
+          message: "${{ inputs.flavor }} release ${{ env.NEW_VERSION }}"

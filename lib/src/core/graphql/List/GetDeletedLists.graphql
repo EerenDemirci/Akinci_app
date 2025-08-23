@@ -1,0 +1,53 @@
+query GetDeletedLists($workspaceId: String!) {
+  getDeletedLists(workspaceId: $workspaceId) {
+    id
+    deleted_at
+    itemCount
+    progress
+    name
+    guest_users {
+      id
+      firstname
+      lastname
+      avatar
+    }
+    isActive
+    itemsBought
+    items {
+      id
+      item {
+        id
+        isActive
+        isDefault
+        name
+        createdAt
+        related_workspace
+        updatedAt
+        icon
+      }
+      purchase_unit_price
+      purchased_at
+      quantity
+      quantityType
+      unitPrice
+      purchased_by {
+        avatar
+        firstname
+        lastname
+        id
+      }
+      is_purchased
+      created_by {
+        avatar
+        id
+        firstname
+        lastname
+      }
+      created_at
+      attachment {
+        description
+        image
+      }
+    }
+  }
+}

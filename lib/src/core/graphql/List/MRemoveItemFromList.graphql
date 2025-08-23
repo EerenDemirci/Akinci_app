@@ -1,0 +1,5 @@
+mutation MRemoveItemFromList($listId: String!, $workspaceId: String!, $listItemId: String!) {
+  mRemoveItemFromList(listId: $listId, workspaceId: $workspaceId, listItemId: $listItemId) {
+    id
+  }
+}

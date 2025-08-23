@@ -1,0 +1,3 @@
+mutation CreateInvitationLinkForWorkspace($workspaceId: String!) {
+  createInvitationLinkForWorkspace(workspaceId: $workspaceId)
+}

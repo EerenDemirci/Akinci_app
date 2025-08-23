@@ -1,0 +1,33 @@
+subscription SubscribeListUpdates($workspaceId: String!) {
+  subscribeListUpdates(workspaceId: $workspaceId) {
+    createdAt
+    creator {
+      avatar
+      email
+      id
+      lastname
+      firstname
+    }
+    deleted_at
+    done_at
+    id
+    isActive
+    itemCount
+    itemsBought
+    lastUpdater {
+      email
+      avatar
+      firstname
+      id
+      lastname
+    }
+    guest_users {
+      avatar
+      firstname
+      id
+      lastname
+    }
+    progress
+    name
+  }
+}

@@ -1,0 +1,23 @@
+query MGetWorkspaceId($workspaceId: String!) {
+  mGetWorkspace(workspaceId: $workspaceId) {
+    id
+    users {
+      can_edit
+      user {
+        firstname
+        lastname
+        avatar
+        role {
+          id
+          title
+          type
+          isActive
+        }
+        id
+      }
+    }
+    creator {
+      id
+    }
+  }
+}

@@ -1,0 +1,7 @@
+mutation VerifyTwoStepOtp($verifyOtpInput: VerifyTwoStepDto!) {
+  verifyTwoStepOtp(verifyOtpInput: $verifyOtpInput) {
+    accessToken
+    message
+    email
+  }
+}

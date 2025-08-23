@@ -1,0 +1,16 @@
+targets:
+  $default:
+    builders:
+      graphql_codegen:
+        options:
+          scalars: 
+            DateTime:
+                    type: DateTime
+          namingSeparator: "_"
+          assetsPath: "lib/src/core/graphql/**.graphql"
+          scopes:
+            - lib/src/core/graphql/**
+          addTypeName: false
+          generatedFileHeader: "// ignore_for_file: type=lint\n"
+          clients:
+            - graphql_flutter

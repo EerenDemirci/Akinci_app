@@ -1,0 +1,53 @@
+query WorkspacesWithLists {
+  workspacesWithLists {
+    name
+    users {
+      can_edit
+      user {
+        firstname
+        avatar
+        id
+        lastname
+      }
+    }
+    id
+    isActive
+    deleted_at
+    creator {
+      avatar
+      firstname
+      id
+      lastname
+    }
+    lists {
+      createdAt
+      progress
+      updatedAt
+      name
+      done_at
+      deleted_at
+      creator {
+        id
+        lastname
+        avatar
+        firstname
+      }
+      id
+      isActive
+      itemCount
+      itemsBought
+      lastUpdater {
+        avatar
+        firstname
+        id
+        lastname
+      }
+      guest_users {
+        avatar
+        id
+        firstname
+        lastname
+      }
+    }
+  }
+}

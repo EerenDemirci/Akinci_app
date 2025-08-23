@@ -1,0 +1,3 @@
+mutation MDeleteWorkspace($workspaceId: String!) {
+  mDeleteWorkspace(workspaceId: $workspaceId)
+}

@@ -1,0 +1,6 @@
+mutation MRestoreList($input: RestoreListInput!) {
+  mRestoreList(input: $input) {
+    message
+    success
+  }
+}

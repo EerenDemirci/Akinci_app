@@ -1,0 +1,3 @@
+mutation ChangeUserPrefferedLanguage($langCode: String!) {
+  changeUserPrefferedLanguage(langCode: $langCode)
+}

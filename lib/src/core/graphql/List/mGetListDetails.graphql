@@ -1,0 +1,53 @@
+query MGetListDetails($listId: String!) {
+  mGetListDetails(listId: $listId) {
+    id
+    name
+    progress
+    guest_users {
+      id
+      firstname
+      lastname
+      avatar
+    }
+    isActive
+    itemCount
+    itemsBought
+    items {
+      id
+      item {
+        id
+        isActive
+        isDefault
+        name
+        createdAt
+        related_workspace
+        updatedAt
+        icon
+      }
+      purchase_unit_price
+      purchased_at
+      quantity
+      quantityType
+      unitPrice
+      purchased_by {
+        avatar
+        firstname
+        id
+        lastname
+      }
+      is_purchased
+      created_by {
+        email
+        firstname
+        id
+        lastname
+        avatar
+      }
+      created_at
+      attachment {
+        description
+        image
+      }
+    }
+  }
+}

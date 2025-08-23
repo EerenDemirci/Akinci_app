@@ -1,0 +1,252 @@
+import 'package:adaptive_theme/adaptive_theme.dart';
+import 'package:app_links/app_links.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:synclist/gen/easy_localization_generator.dart';
+import 'package:synclist/src/config/theme/colors.dart';
+import 'package:synclist/src/features/Home/data/repository/home_repository.dart';
+import 'package:synclist/src/features/Home/presentation/Blocs/bloc/home_bloc.dart';
+import 'package:synclist/src/features/List/domain/repositories/list_repository.dart';
+import 'package:synclist/src/features/List/presentation/Blocs/GetWorkspacesWithListsBloc/get_workspaces_with_lists_bloc.dart';
+import 'package:synclist/src/features/List/presentation/Blocs/bloc/get_deleted_lists_bloc.dart';
+import 'package:synclist/src/features/List/presentation/Blocs/workspaceIdBloc/workspace_id_bloc.dart';
+import 'package:synclist/src/features/List/presentation/Blocs/itemPaginationBloc/item_pagination_bloc.dart';
+import 'package:synclist/src/features/List/presentation/Blocs/getListDetailsBloc/get_list_details_bloc.dart';
+import 'package:synclist/src/features/List/presentation/Blocs/listBloc/sharing_area_bloc.dart';
+import 'package:synclist/src/features/Settings/data/repository/settings_repository.dart';
+import 'package:synclist/src/features/Settings/presentation/Blocs/bloc/get_user_bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'package:toastification/toastification.dart';
+import 'package:go_router/go_router.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'src/config/theme/app_theme.dart';
+import 'src/core/models/user_permissions_bloc.dart';
+import 'src/features/Connectivity/presentation/bloc/network_bloc.dart';
+import 'src/features/Connectivity/presentation/bloc/network_event.dart';
+import 'src/features/Connectivity/presentation/bloc/network_state.dart';
+
+class MyApp extends StatefulWidget {
+  final AdaptiveThemeMode? savedThemeMode;
+  final GoRouter routerConfig;
+
+  const MyApp({
+    super.key,
+    required this.savedThemeMode,
+    required this.routerConfig,
+  });
+
+  static final GlobalKey<_MyAppState> globalKey = GlobalKey<_MyAppState>();
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Key _appKey = UniqueKey();
+  final _appLinks = AppLinks();
+
+  void resetApp() {
+    setState(() {
+      _appKey = UniqueKey(); // rebuild bütün ağacı
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _setupInteractedMessage();
+  }
+
+  // Handle notification taps when app is in background or terminated
+  Future<void> _setupInteractedMessage() async {
+    // Get any messages which caused the application to open from
+    // a terminated state.
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+
+    if (initialMessage != null) {
+      _handleMessage(initialMessage);
+    }
+    _appLinks.uriLinkStream.listen((uri) {
+      // örnek: https://synclist.app/detail?id=42
+      final id = uri.queryParameters['id'];
+      if (id != null) {
+        widget.routerConfig.push('/detail', extra: id);
+      }
+    });
+
+    // Also handle any interaction when the app is in the background via a
+    // Stream listener
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
+  }
+
+  void _handleMessage(RemoteMessage message) {
+    if (message.data['isExternal'] == "false") {
+      if (message.data['viewName'] == "DreamDetail") {
+        // Navigate to dream detail page with the provided id
+        widget.routerConfig.push('/dream-detail/${message.data['relatedId']}', extra: message.data['relatedId']);
+      } else if (message.data['viewName'] == "/symbol-detail") {
+        widget.routerConfig.push('${message.data['viewName']}/${message.data['relatedId']}', extra: true);
+      } else {
+        widget.routerConfig.push('${message.data['viewName']}', extra: true);
+      }
+    } else {
+      // Handle external URLs
+      final Uri url = Uri.parse(message.data['url']);
+      launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider(create: (context) => HomeRepository()),
+          RepositoryProvider(create: (context) => ListRepository()),
+          RepositoryProvider(create: (context) => SettingsRepository()),
+        ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => HomeBloc()),
+            BlocProvider(
+              create: (context) => NetworkBloc()..add(NetworkObserve()),
+            ),
+            BlocProvider(
+              create: (context) => UserPermissionsBloc(),
+            ),
+            BlocProvider(
+              create: (context) => SharingAreaBloc()..add(LoadSharingAreas()),
+            ),
+            BlocProvider(
+              create: (context) => GetWorkspacesWithListsBloc(listRepository: context.read<ListRepository>())
+                ..add(GetWorkspacesWithListsEvent.getWorkspacesWithLists()),
+            ),
+            BlocProvider(
+              create: (context) => GetListDetailsBloc(listRepository: context.read<ListRepository>()),
+            ),
+            BlocProvider(
+              create: (context) => GetDeletedListsBloc(listRepository: context.read<ListRepository>()),
+            ),
+            BlocProvider(
+              create: (context) => WorkspaceIdBloc(listRepository: context.read<ListRepository>()),
+            ),
+            BlocProvider(
+              create: (context) => ItemPaginationBloc(listRepository: context.read<ListRepository>()),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  GetUserBloc(settingsRepository: context.read<SettingsRepository>())..add(GetUserEvent.getUser()),
+            ),
+          ],
+          child: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              minTextAdapt: true,
+              splitScreenMode: true,
+              builder: (_, child) {
+                return AdaptiveTheme(
+                  light: AppTheme.lightTheme(context),
+                  dark: AppTheme.darkTheme(context),
+                  initial: widget.savedThemeMode ?? AdaptiveThemeMode.light,
+                  debugShowFloatingThemeButton: false,
+                  builder: (theme, darkTheme) => ToastificationWrapper(
+                    child: BlocBuilder<NetworkBloc, NetworkState>(
+                      builder: (context, state) {
+                        if (state is NetworkSuccess) {
+                          return MaterialApp.router(
+                            key: _appKey,
+                            localizationsDelegates: context.localizationDelegates,
+                            supportedLocales: context.supportedLocales,
+                            locale: context.locale,
+                            debugShowCheckedModeBanner: false,
+                            routerConfig: widget.routerConfig,
+                            theme: theme,
+                            darkTheme: darkTheme,
+                          );
+                        } else if (state is NetworkFailure) {
+                          return MaterialApp(
+                            debugShowCheckedModeBanner: false,
+                            theme: theme,
+                            darkTheme: darkTheme,
+                            home: Scaffold(
+                              backgroundColor: theme.scaffoldBackgroundColor,
+                              body: SafeArea(
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24.0),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.wifi_off_rounded,
+                                          size: 80,
+                                          color: AppColors.primary,
+                                        ),
+                                        const SizedBox(height: 24),
+                                        Text(
+                                          LocaleKeys.noInternetConnection.tr(),
+                                          style: TextStyle(
+                                            fontFamily: "Inter",
+                                            fontSize: 24.sp,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          LocaleKeys.pleaseCheckYourInternetConnection.tr(),
+                                          style: TextStyle(
+                                            color: theme.textTheme.bodyLarge?.color?.withOpacity(0.7),
+                                            fontFamily: "Inter",
+                                            fontSize: 16.sp,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 32),
+                                        ElevatedButton.icon(
+                                          onPressed: () {
+                                            context.read<NetworkBloc>().add(NetworkObserve());
+                                          },
+                                          icon: Icon(
+                                            Icons.refresh_rounded,
+                                            color: AppColors.white,
+                                          ),
+                                          label: Text(
+                                            LocaleKeys.tryAgain.tr(),
+                                            style: TextStyle(
+                                              fontFamily: "Inter",
+                                              fontSize: 16.sp,
+                                            ),
+                                          ),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.primary,
+                                            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        } else {
+                          return const SizedBox.shrink();
+                        }
+                      },
+                    ),
+                  ),
+                );
+              }),
+        ),
+      ),
+    );
+  }
+}

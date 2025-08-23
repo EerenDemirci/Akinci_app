@@ -1,0 +1,6 @@
+mutation MAddItemToList($input: AddItemToListInput!) {
+  mAddItemToList(input: $input) {
+    createdAt
+    id
+  }
+}

@@ -1,0 +1,25 @@
+name: 📦 🚀 EasyMobile Prod
+
+permissions: write-all
+
+on:
+  workflow_dispatch:
+
+jobs:
+  # deploy-ios:
+  #   uses: ./.github/workflows/deploy_ios.yml
+  #   secrets: inherit
+  #   with:
+  #     flavor: 'prod'
+  deploy-android:
+    uses: ./.github/workflows/deploy_android.yml
+    secrets: inherit
+    with:
+      flavor: "prod"
+      package-name: "app.synclist.app"
+  git-release:
+    needs: [deploy-android]
+    uses: ./.github/workflows/git_release.yml
+    secrets: inherit
+    with:
+      flavor: "prod"

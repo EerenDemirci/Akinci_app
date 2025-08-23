@@ -1,0 +1,6 @@
+mutation MobileRegister($registerDto: MobileRegisterDto!) {
+  mobileRegister(registerDto: $registerDto) {
+    message
+    success
+  }
+}

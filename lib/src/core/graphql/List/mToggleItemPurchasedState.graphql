@@ -1,0 +1,5 @@
+mutation MToggleItemPurchasedState($input: MarkItemAsPurchasedInput!, $isPurchased: Boolean!) {
+  mToggleItemPurchasedState(input: $input, isPurchased: $isPurchased) {
+    id
+  }
+}

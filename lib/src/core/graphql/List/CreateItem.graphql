@@ -1,0 +1,5 @@
+mutation CreateItem($createItemInput: MobileCreateItemInput!) {
+  createItem(createItemInput: $createItemInput) {
+    id
+  }
+}

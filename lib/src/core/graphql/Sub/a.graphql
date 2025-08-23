@@ -1,0 +1,5 @@
+subscription asss($listId: String!, $workspaceId: String!) {
+  getListItemUpdates(listId: $listId, workspaceId: $workspaceId) {
+    id
+  }
+}

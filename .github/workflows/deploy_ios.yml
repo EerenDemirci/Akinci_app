@@ -1,0 +1,54 @@
+# .github/workflows/deploy_ios.yml
+
+name: 📦 🚀 Build & Deploy iOS
+
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        required: true
+        type: string
+
+jobs:
+  iOS:
+    name: ${{ inputs.flavor }} from ${{ github.ref_name }} branch
+    runs-on: macos-latest
+    environment:
+      name: ${{ inputs.flavor }}
+    env:
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_WORKSPACE: ${{ github.workspace }}
+        APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+        BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+        P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+        DISTRIBUTION_PROVISIONING_PROFILE_BASE64: ${{ secrets.DISTRIBUTION_PROVISIONING_PROFILE_BASE64 }}
+        KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        EXPORT_OPTIONS_BASE64: ${{ secrets.EXPORT_OPTIONS_BASE64 }}
+    steps:
+    - name: ⚙️ Checkout repository
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.ref_name }}
+    - name: ⚙️ Set additional variables
+      run: ./.github/scripts/set_variables.sh
+    - name: ⚙️ Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: "3.27.4"
+        channel: "stable"
+        cache: true
+        cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:" # optional, change this to force refresh cache
+        cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:" # optional, change this to specify the cache path
+        pub-cache-key: "flutter-pub:os:-:channel:-:version:-:arch:-:hash:" # optional, change this to force refresh cache of dart pub get dependencies
+        pub-cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:" # optional, change this to specify the cache path
+    - name: 📦 Build
+      run: ./.github/scripts/build_flutter_ios.sh -e ${{ inputs.flavor }}
+    - name: 🚀 Deploy to App Store (TestFlight)
+      uses: apple-actions/upload-testflight-build@v1
+      with:
+        app-path: ${{ env.APP_FILE }}
+        issuer-id: ${{ env.APP_STORE_CONNECT_ISSUER_ID }}
+        api-key-id: ${{ env.APP_STORE_CONNECT_API_KEY_ID }}
+        api-private-key: ${{ env.APP_STORE_CONNECT_API_PRIVATE_KEY }}

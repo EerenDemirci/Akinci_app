@@ -1,0 +1,11 @@
+mutation MobileLogin($loginDto: MobileLoginDto!) {
+  mobileLogin(loginDto: $loginDto) {
+    accessToken
+    message
+    user {
+      id
+      email
+    }
+    langCode
+  }
+}

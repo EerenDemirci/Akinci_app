@@ -1,0 +1,6 @@
+mutation MobileVerifySignupOtp($verifyOtpInput: VerifyOtpInput!) {
+  mobileVerifySignupOtp(verifyOtpInput: $verifyOtpInput) {
+    message
+    success
+  }
+}

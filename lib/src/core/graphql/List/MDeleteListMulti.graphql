@@ -1,0 +1,3 @@
+mutation MDeleteListMulti($listIds: [String!]!, $workspaceId: String!) {
+  mDeleteListMulti(listIds: $listIds, workspaceId: $workspaceId)
+}

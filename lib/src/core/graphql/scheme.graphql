@@ -1,0 +1,752 @@
+"""
+Indicates exactly one field must be supplied and this field must not be `null`.
+"""
+directive @oneOf on INPUT_OBJECT
+
+input AddItemToListInput {
+  attachment: ListItemAttachmentInput
+  itemId: String!
+  listId: String!
+  quantity: Float = 1
+  quantityType: QuantityType = Adet
+  unitPrice: Float = 0
+  workspaceId: String!
+}
+
+type Auth {
+  about: String
+  askPasswordChange: Boolean
+  avatar: String
+  email: String
+  firebaseToken: String
+  firstname: String
+  fullname: String
+  headerPic: String
+  id: String
+  isActive: Boolean
+  isDeleted: Boolean
+  isEmailActive: Boolean
+  isMobileRegister: Boolean
+  lastname: String
+  mobileDeviceInfo: MobileDeviceInfo
+  phone: String
+  preferredLanguage: String
+  resetPassToken: String
+  resetPassTokenDate: DateTime
+  role: Roles
+  twoStep: Boolean
+  type: String
+}
+
+type BaseModules {
+  baseModule: BaseModules
+  groupableSubmodule: BaseModules
+  icon: String
+  id: String
+  isActive: Boolean
+  isDeleted: Boolean
+  link: String
+  moduleType: String
+  permissions: [Permissions!]
+  siraNo: Float
+  subtitle: String
+  title: String
+  type: String
+}
+
+type ChangePasswordReturn {
+  message: String!
+  success: Boolean!
+  user: UserData!
+}
+
+type ChangeSecurityReturn {
+  message: String!
+  success: Boolean!
+  user: UserData!
+}
+
+input CreateNotificationInput {
+  body: String
+  informId: String
+  title: String
+  userId: String
+  userIds: [String!]
+}
+
+input CreatePermissionsInput {
+  basemodule: String
+  id: String
+  isActive: Boolean
+  operationType: String
+  submodule: String
+  title: String
+}
+
+input CreateRolesInput {
+  id: String
+  isActive: Boolean
+  permissions: [Float!]
+  title: String
+  type: String
+}
+
+input CreateUsersInput {
+  askPasswordChange: Boolean
+  email: String
+  firstname: String
+  id: String
+  isActive: Boolean
+  isEmailActive: Boolean
+  lastname: String
+  password: String
+  role: String
+  twoStep: Boolean
+  type: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type GetUserReturn {
+  askPasswordChange: Boolean
+  avatar: String
+  email: String
+  firstname: String
+  lastname: String
+  phone: String
+  twoStep: Boolean
+}
+
+type Item {
+  createdAt: String!
+  icon: String
+  id: String!
+  isActive: Boolean
+  isDefault: Boolean
+  name: String
+  name_en: String
+  name_tr: String
+  related_workspace: String
+  updatedAt: String!
+}
+
+type ItemEntity {
+  createdAt: String!
+  icon: String
+  id: String!
+  isActive: Boolean!
+  isDefault: Boolean
+  name: String!
+  name_en: String
+  name_tr: String
+  related_workspace: String
+  updatedAt: String!
+}
+
+type ItemPagination {
+  items: [Item!]!
+  pagination: ReturnPaginationData!
+}
+
+type List {
+  createdAt: DateTime
+  creator: Auth
+  deleted_at: DateTime
+  done_at: DateTime
+  guest_users: [Auth!]
+  id: String!
+  isActive: Boolean
+  itemCount: Float
+  items: [ListItem!]
+  itemsBought: Float
+  lastUpdater: Auth
+  name: String
+  progress: Float
+  related_workspace: WorkspaceEntity
+  updatedAt: DateTime
+}
+
+type ListEntity {
+  createdAt: DateTime
+  creator: Auth!
+  deleted_at: DateTime
+  done_at: DateTime
+  guest_users: [Auth!]
+  id: String!
+  isActive: Boolean!
+  itemCount: Float!
+  items: [ListItem!]!
+  itemsBought: Float!
+  lastUpdater: Auth!
+  name: String!
+  progress: Float!
+  related_workspace: WorkspaceEntity!
+  updatedAt: DateTime
+}
+
+type ListItem {
+  attachment: ListItemAttachment
+  created_at: DateTime
+  created_by: Auth
+  id: String!
+  is_deleted: Boolean
+  is_purchased: Boolean
+  item: ItemEntity!
+  purchase_unit_price: Float
+  purchased_at: DateTime
+  purchased_by: Auth
+  quantity: Float
+  quantityType: QuantityType
+  unitPrice: Float
+}
+
+type ListItemAttachment {
+  description: String
+  image: String
+}
+
+input ListItemAttachmentInput {
+  description: String
+  image: String
+}
+
+type ListItemAttachmentResponse {
+  description: String
+  image: String
+}
+
+type ListItemWebsocketResponse {
+  attachment: ListItemAttachmentResponse
+  created_at: String
+  created_by: Auth
+  id: String!
+  is_deleted: Boolean
+  is_purchased: Boolean
+  item: ItemEntity!
+  purchase_unit_price: Float
+  purchased_at: String
+  purchased_by: Auth
+  quantity: Float
+  quantityType: QuantityType
+  unitPrice: Float
+}
+
+type ListWebsocketResponse {
+  createdAt: String
+  creator: Auth!
+  deleted_at: String
+  done_at: String
+  guest_users: [Auth!]
+  id: String!
+  isActive: Boolean!
+  itemCount: Float!
+  items: [ListItemWebsocketResponse!]!
+  itemsBought: Float!
+  lastUpdater: Auth!
+  name: String!
+  progress: Float!
+  related_workspace: WorkspaceEntity!
+  updatedAt: String
+}
+
+input LoginDto {
+  email: String!
+  password: String!
+  recaptcha: String!
+}
+
+type LoginReturn {
+  accessToken: String
+  email: String
+  langCode: String
+  message: String
+  method: String
+  requiresTwoStep: Boolean
+  tempToken: String
+  tokenType: String
+  user: UserData
+}
+
+type MagicLink {
+  code: String!
+  createdAt: String!
+  expireDate: String!
+  id: String!
+  invited_users: [Auth!]
+  isActive: Boolean!
+  isForGuestLists: Boolean!
+  related_list: String
+  related_workspace: String
+}
+
+input MarkItemAsPurchasedInput {
+  listId: String!
+  listItemId: String!
+  purchase_unit_price: Float
+  workspaceId: String!
+}
+
+input MobileCreateItemInput {
+  icon: String
+  name: String!
+  related_workspace: String!
+}
+
+input MobileCreateListInput {
+  name: String!
+  workspaceId: String!
+}
+
+input MobileCreateWorkspaceInput {
+  name: String!
+}
+
+type MobileDeviceInfo {
+  appVersion: Float
+  deviceId: String
+  osVersion: String
+  platform: String
+}
+
+input MobileDeviceInfoInput {
+  appVersion: Float
+  deviceId: String
+  osVersion: String
+  platform: String
+}
+
+input MobileLoginDto {
+  email: String!
+  firebaseToken: String
+  languageCode: String = "en"
+  mobileDeviceInfo: MobileDeviceInfoInput
+  password: String!
+  recaptcha: String!
+}
+
+input MobileRegisterDto {
+  email: String!
+  firstname: String!
+  languageCode: String = "en"
+  lastname: String!
+  password: String!
+  recaptcha: String!
+}
+
+type Mutation {
+  PermissionsCreate(CreatePermissionsInput: CreatePermissionsInput!): Permissions!
+  PermissionsDelete(id: String!): Permissions!
+  PermissionsGenerate: Permissions!
+  PermissionsUpdate(UpdatePermissionsInput: UpdatePermissionsInput!): Permissions!
+  PermissionsUpdateMulti(UpdatePermissionsInput: UpdatePermissionsInput!): ReturnIsOkData!
+  RolesCreate(CreateRolesInput: CreateRolesInput!): Roles!
+  RolesDelete(id: String!): Roles!
+  RolesGenerate: Roles!
+  RolesUpdate(UpdateRolesInput: UpdateRolesInput!): Roles!
+  RolesUpdateMulti(UpdateRolesInput: UpdateRolesInput!): ReturnIsOkData!
+  TESTSendNotificationToAllUser(body: String!, title: String!): ReturnMessage!
+  UsersCreate(CreateUsersInput: CreateUsersInput!): Auth!
+  UsersDelete(id: String!): Auth!
+  UsersGenerate: Auth!
+  UsersUpdate(UpdateUsersInput: UpdateUsersInput!): Auth!
+  UsersUpdateMulti(UpdateUsersInput: UpdateUsersInput!): ReturnIsOkData!
+  changeUserPrefferedLanguage(langCode: String!): Boolean!
+  createInvitationLinkForList(listId: String!, workspaceId: String!): String!
+  createInvitationLinkForWorkspace(workspaceId: String!): String!
+  createItem(createItemInput: MobileCreateItemInput!): Item!
+  joinList(code: String!): Boolean!
+  joinWorkspace(code: String!): Boolean!
+  login(loginInput: LoginDto!): LoginReturn!
+  mAcceptUserToWorkspace(userId: String!, workspaceId: String!): Workspace!
+  mAddItemToList(input: AddItemToListInput!): ListEntity!
+  mAddUserToWorkspace(canEdit: Boolean!, userId: String!, workspaceId: String!): Workspace!
+  mCopyList(destinationWorkspaceId: String, listId: String!, workspaceId: String!): ListEntity!
+  mCopyListMulti(destinationWorkspaceId: String!, listIds: [String!]!, workspaceId: String!): [ListEntity!]!
+  mCreateList(input: MobileCreateListInput!): ListEntity!
+  mCreateWorkspace(createWorkspaceInput: MobileCreateWorkspaceInput!): Workspace!
+  mDeleteList(listId: String!, workspaceId: String!): Boolean!
+  mDeleteListMulti(listIds: [String!]!, workspaceId: String!): Boolean!
+  mDeleteWorkspace(workspaceId: String!): Boolean!
+  mMoveList(destinationWorkspaceId: String!, listId: String!, workspaceId: String!): ListEntity!
+  mRejectUserToWorkspace(userId: String!, workspaceId: String!): Workspace!
+  mRemoveItemFromList(listId: String!, listItemId: String!, workspaceId: String!): ListEntity!
+  mRemoveUserFromWorkspace(userId: String!, workspaceId: String!): Workspace!
+  mRenameList(listId: String!, newName: String!, workspaceId: String!): Boolean!
+  mRestoreList(input: RestoreListInput!): ReturnMessage!
+  mToggleItemPurchasedState(input: MarkItemAsPurchasedInput!, isPurchased: Boolean!): ListEntity!
+  mUpdateItemDetails(input: UpdateItemDetailsInput!): ReturnMessage!
+
+  """[MOBILE] Change password for mobile user"""
+  mobileChangePassword(newPassword: String!, password: String!): ChangePasswordReturn!
+
+  """[MOBILE] Change security for mobile user"""
+  mobileChangeSecurity(askPasswordChange: Boolean!, password: String!, twoStep: Boolean!): ChangeSecurityReturn!
+
+  """[MOBILE] Login mobile user"""
+  mobileLogin(loginDto: MobileLoginDto!): LoginReturn!
+
+  """[MOBILE] Register new mobile user"""
+  mobileRegister(registerDto: MobileRegisterDto!): ReturnMessage!
+
+  """[MOBILE] Reset password for mobile user"""
+  mobileResetPassword(passwordResetInput: PasswordResetInput!): ReturnMessage!
+
+  """[MOBILE] Send OTP for mobile password reset"""
+  mobileSendOtpForResetPassword(otpSendInput: OtpSendInput!): ReturnMessage!
+
+  """[MOBILE] Social login for mobile users (Google, Apple, etc.)"""
+  mobileSocialLogin(socialLoginDto: SocialLoginDto!): LoginReturn!
+
+  """[MOBILE] Update profile for mobile user"""
+  mobileUpdateProfile(updateProfileInput: updateProfileInput!): UpdateProfileReturn!
+
+  """[MOBILE] Verify OTP for mobile password reset"""
+  mobileVerifyResetPasswordOtp(verifyOtpInput: VerifyOtpInput!): ResetPasswordReturn!
+
+  """[MOBILE] Verify signup OTP for mobile registration"""
+  mobileVerifySignupOtp(verifyOtpInput: VerifyOtpInput!): ReturnMessage!
+
+  """[MOBILE] Verify two-step authentication OTP for mobile users"""
+  mobileVerifyTwoStepOtp(verify2faOtpInput: Verify2faOtpInput!): LoginReturn!
+  readAllNotifications: ReturnMessage!
+  readNotification(id: String!): ReturnMessage!
+  readNotificationByRelatedId(relatedId: String!): [Notification!]!
+  resetPassword(password: String!, passwordResetToken: String!): LoginReturn!
+  seedItems: Boolean!
+  sendEmailNotification(payload: SendEmailAndSmsNotificationInput!): ReturnMessage!
+  sendNotificationAllUsers(body: String!, title: String!): ReturnMessage!
+  sendNotificationToUser(createNotificationInput: CreateNotificationInput!): Notification!
+  sendNotificationToUsers(createNotificationInput: CreateNotificationInput!): Notification!
+  sendPasswordResetEmail(email: String!): LoginReturn!
+  sendSmsNotification(payload: SendEmailAndSmsNotificationInput!): ReturnMessage!
+  sendTwoStepOtp(sendOtpInput: SendTwoStepOtpDto!): TwoStepVerificationResponse!
+  signInUsingToken(accessToken: String!): LoginReturn!
+  updatePassword(askPasswordChange: Boolean, newPassword: String, password: String!, twoStep: Boolean): UserData!
+  updateProfile(changeAvatar: Boolean!, updateProfileInput: updateProfileDto!): UserData!
+  verifyTwoStepOtp(verifyOtpInput: VerifyTwoStepDto!): LoginReturn!
+}
+
+type Notification {
+  body: String!
+  createdAt: DateTime!
+  id: String!
+  isRead: Boolean
+  readBy: [Auth!]!
+  relatedId: String
+  status: String
+  subType: String
+  title: String
+  type: String!
+  updatedAt: DateTime!
+  userId: [Auth!]!
+}
+
+type NotificationPagination {
+  items: [Notification!]
+  pagination: ReturnPaginationData
+}
+
+input OtpSendInput {
+  email: String!
+  recaptcha: String!
+}
+
+input PaginateItemInput {
+  page: Int = 0
+  search: String
+  size: Int = 50
+
+  """ID of the workspace to filter items"""
+  workspaceId: String
+}
+
+input PasswordResetInput {
+  password: String!
+  passwordResetToken: String
+  recaptcha: String!
+}
+
+type Permissions {
+  basemodule: BaseModules
+  id: String
+  isActive: Boolean
+  isDeleted: Boolean
+  operationType: String
+  permId: Float
+  submodule: BaseModules
+  title: String
+  type: String
+}
+
+type PermissionsPagination {
+  items: [Permissions!]
+  pagination: ReturnPaginationData
+}
+
+"""The type of quantity for an item"""
+enum QuantityType {
+  Adet
+  Gram
+  Kilogram
+  Litre
+  Paket
+}
+
+type Query {
+  ItemPagination(args: PaginateItemInput!): ItemPagination!
+  PermissionsCount(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): ReturnCauntData!
+  PermissionsPagination(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): PermissionsPagination!
+  RolesActive: [Roles!]!
+  RolesById(id: String!): Roles!
+  RolesCount(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): ReturnCauntData!
+  RolesPagination(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): RolesPagination!
+  UsersById(id: String!): Auth!
+  UsersCount(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): ReturnCauntData!
+  UsersPagination(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): UsersPagination!
+  auth(email: String!, password: String!): Auth!
+  getDeletedLists(workspaceId: String!): [ListEntity!]!
+  getInvitationLinks: [MagicLink!]!
+  getListsAllUsers(listId: String!, workspaceId: String!): [Auth!]!
+  getNotifications: [Notification!]!
+  getNotificationsPagination(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): NotificationPagination!
+  mGetListDetails(listId: String!): ListEntity!
+  mGetWorkspace(workspaceId: String!): Workspace!
+
+  """[MOBILE] Get mobile user"""
+  mobileGetUser: GetUserReturn!
+  notificationsCount(baseFilter: String, filter: String, order: String, page: Int = 0, search: String, selectedIds: [String!], size: Int = 50, sort: String, status: String, status2: String, type: String): ReturnCauntData!
+  readNotificationByRelatedIdQuery(relatedId: String!): [Notification!]!
+  searchItems(name: String!, workspaceId: String!): [ItemEntity!]!
+  workspacesWithLists: [WorkspaceEntity!]!
+}
+
+type ResetPasswordReturn {
+  message: String!
+  resetToken: String!
+  success: Boolean!
+}
+
+input RestoreListInput {
+  listId: String!
+  workspaceId: String!
+}
+
+type ReturnCauntData {
+  count1: Float
+  count2: Float
+  count3: Float
+  count4: Float
+  count5: Float
+  count6: Float
+  count7: Float
+  count8: Float
+}
+
+type ReturnIsOkData {
+  isOk: String
+}
+
+type ReturnMessage {
+  message: String!
+  success: Boolean!
+}
+
+type ReturnPaginationData {
+  endIndex: Float
+  lastPage: Float
+  length: Float
+  page: Float
+  size: Float
+  startIndex: Float
+}
+
+type Roles {
+  id: String
+  isActive: Boolean
+  isDeleted: Boolean
+  permissions: [Float!]
+  title: String
+  type: String
+}
+
+type RolesPagination {
+  items: [Roles!]
+  pagination: ReturnPaginationData
+}
+
+input SendEmailAndSmsNotificationInput {
+  informId: String
+  message: String
+  to: String
+  type: String
+}
+
+input SendTwoStepOtpDto {
+  email: String!
+  method: String! = "email"
+}
+
+input SocialLoginDto {
+  firebaseIdToken: String!
+  firebaseToken: String
+  languageCode: String = "en"
+  mobileDeviceInfo: MobileDeviceInfoInput
+  recaptcha: String!
+}
+
+type Subscription {
+  getListItemUpdates(listId: String!, workspaceId: String!): ListItemWebsocketResponse!
+  subscribeListUpdates(workspaceId: String!): ListWebsocketResponse!
+}
+
+type TwoStepVerificationResponse {
+  message: String!
+  success: Boolean!
+}
+
+input UpdateItemDetailsInput {
+  attachment: ListItemAttachmentInput
+  icon: String
+  itemId: String!
+  listId: String!
+  listItemId: String!
+  name: String
+  quantity: Float
+  quantityType: QuantityType
+  unitPrice: Float
+  workspaceId: String!
+}
+
+input UpdatePermissionsInput {
+  basemodule: String
+  id: String
+  isActive: Boolean
+  operationType: String
+  submodule: String
+  title: String
+  updateIds: [String!]
+}
+
+type UpdateProfileReturn {
+  message: String!
+  success: Boolean!
+  user: UserData!
+}
+
+input UpdateRolesInput {
+  id: String
+  isActive: Boolean
+  permissions: [Float!]
+  title: String
+  type: String
+  updateIds: [String!]
+}
+
+input UpdateUsersInput {
+  askPasswordChange: Boolean
+  email: String
+  firstname: String
+  id: String
+  isActive: Boolean
+  isEmailActive: Boolean
+  lastname: String
+  password: String
+  role: String
+  twoStep: Boolean
+  type: String
+  updateIds: [String!]
+}
+
+type UserData {
+  about: String
+  address: String
+  askPasswordChange: Boolean
+  avatar: String
+  email: String
+  firstname: String
+  headerPic: String
+  id: String
+  lastname: String
+  phone: String
+  role: Roles
+  title: String
+  twoStep: Boolean
+}
+
+type UserWithRole {
+  can_edit: Boolean!
+  is_active: Boolean!
+  user: Auth!
+}
+
+type UsersPagination {
+  items: [Auth!]
+  pagination: ReturnPaginationData
+}
+
+input Verify2faOtpInput {
+  email: String!
+
+  """Development için Test OTP kodu 123456"""
+  otp: String!
+  recaptcha: String!
+  tempToken: String!
+}
+
+input VerifyOtpInput {
+  email: String!
+  otp: String!
+  recaptcha: String!
+}
+
+input VerifyTwoStepDto {
+  email: String!
+  otp: String!
+  tempToken: String
+}
+
+type Workspace {
+  createdAt: String!
+  creator: Auth
+  deleted_at: DateTime
+  id: String!
+  isActive: Boolean
+  isPersonal: Boolean
+  lists: [ListEntity!]
+  name: String
+  updatedAt: String!
+  users: [UserWithRole!]
+}
+
+type WorkspaceEntity {
+  creator: Auth!
+  deleted_at: DateTime
+  id: String
+  isActive: Boolean!
+  isPersonal: Boolean
+  lists: [ListEntity!]!
+  name: String!
+  users: [UserWithRole!]!
+}
+
+input updateProfileDto {
+  about: String
+  address: String
+  askPasswordChange: Boolean
+  avatar: String
+  firstname: String
+  lastname: String
+  phone: String
+  title: String
+  twoStep: Boolean
+}
+
+input updateProfileInput {
+  avatar: String
+  firstname: String
+  lastname: String
+  phone: String
+}

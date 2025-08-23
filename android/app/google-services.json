@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "571681980851",
+    "project_id": "synclist-adfb8",
+    "storage_bucket": "synclist-adfb8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:571681980851:android:759d90994e7cecda298bc6",
+        "android_client_info": {
+          "package_name": "app.synclist.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "571681980851-39kmtpajfjmns3epgvrudd2n29r8vruu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.synclist.app",
+            "certificate_hash": "76980a4a4c4f99ccb1fd828c19ce5d2b2dc25b96"
+          }
+        },
+        {
+          "client_id": "571681980851-bp3pj7qj58ec613r5a4d31cb636d2v6q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.synclist.app",
+            "certificate_hash": "096ff1990790dc4dca1e04fb04a627f9d4a24a88"
+          }
+        },
+        {
+          "client_id": "571681980851-aojdjnasharirpsojm3i2t889qv1abub.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbTzJp7S9f7tzhsIX-glr9Evf7VcXxMyw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "571681980851-aojdjnasharirpsojm3i2t889qv1abub.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "571681980851-6j7lt4u08gaoev3pu64uc70p9h0uiv27.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.synclist.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

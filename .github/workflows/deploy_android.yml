@@ -1,0 +1,61 @@
+# .github/workflows/deploy_android.yml
+
+name: 📦 🚀 Build & Deploy Android
+
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        required: true
+        type: string
+      package-name:
+        required: true
+        type: string
+
+jobs:
+  Android:
+    name: ${{ inputs.flavor }} from ${{ github.ref_name }} branch
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.flavor }}
+    env:
+        GOOGLE_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
+        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_FILE_BASE64 }}
+        KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+    - name: ⚙️ Checkout repository
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.ref_name }}
+    - name: ⚙️ Set additional variables
+      run: ./.github/scripts/set_variables.sh
+    - name: ⚙️ Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: "zulu"
+        java-version: "17"
+        cache: "gradle"
+    - name: ⚙️ Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: "3.27.4"
+        channel: "stable"
+        cache: true
+        cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:" # optional, change this to force refresh cache
+        cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:" # optional, change this to specify the cache path
+        pub-cache-key: "flutter-pub:os:-:channel:-:version:-:arch:-:hash:" # optional, change this to force refresh cache of dart pub get dependencies
+        pub-cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:" # optional, change this to specify the cache path
+    - name: 📦 Build
+      run: ./.github/scripts/build_flutter_android.sh -e ${{ inputs.flavor }}
+    - name: 🚀 Upload Android (${{ inputs.flavor }}) to Play Store
+      uses: r0adkll/upload-google-play@v1.0.19
+      with:
+        packageName: ${{ inputs.package-name }}
+        track: internal
+        status: draft
+        releaseFiles: ${{ env.APP_FILE }}
+        releaseName: v${{ env.VERSION_NUMBER }} (${{ env.BUILD_NUMBER }})
+        serviceAccountJsonPlainText: "${{ env.GOOGLE_SERVICE_ACCOUNT_KEY_JSON }}"

@@ -1,0 +1,186 @@
+import 'package:synclist/src/core/helpers/crashlytic_helper.dart';
+import 'package:synclist/src/core/services/navigaton_services.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:gql/ast.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
+
+import 'dart:async';
+
+import '../models/extensions_model.dart';
+
+class Config {
+  static final storage = FlutterSecureStorage(
+      aOptions: AndroidOptions(
+    keyCipherAlgorithm: KeyCipherAlgorithm.RSA_ECB_OAEPwithSHA_256andMGF1Padding,
+    storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
+  ));
+
+  static String wsUrl = dotenv.get('WS_URL');
+  static String apiUrl = dotenv.get('API_URL');
+  static String fileUrl = dotenv.get('FILE_URL');
+  static String appVersion = '';
+  static double appBuildNumber = 0;
+
+  static GraphQLClient get client => clientNotifier.value;
+
+  static ValueNotifier<GraphQLClient> clientNotifier = ValueNotifier(GraphQLClient(
+    defaultPolicies: DefaultPolicies(
+      query: Policies(
+        fetch: FetchPolicy.noCache,
+      ),
+      subscribe: Policies(
+        fetch: FetchPolicy.noCache,
+        error: ErrorPolicy.all,
+        cacheReread: CacheRereadPolicy.ignoreAll,
+      ),
+      mutate: Policies(
+        fetch: FetchPolicy.noCache,
+      ),
+    ),
+    cache: GraphQLCache(partialDataPolicy: PartialDataCachePolicy.reject),
+    link: Link.split(
+        (request) => request.isSubscription,
+        WebSocketLink(wsUrl,
+            config: SocketClientConfig(
+              initialPayload: () async {
+                final token = await storage.read(key: 'access_token');
+                final language = await storage.read(key: 'accept-language');
+                return {
+                  'headers': {
+                    'authorization': token != null ? 'Bearer $token' : '',
+                    'accept-language': language ?? 'en',
+                  }
+                };
+              },
+              autoReconnect: true,
+              onConnectionLost: (code, reason) {
+                debugPrint('Connection lost: $code, reason: $reason');
+                CrashlyticsHelper.logError(
+                  'Connection lost: $code, reason: $reason',
+                  null,
+                );
+                return null;
+              },
+            ),
+            subProtocol: GraphQLProtocol.graphqlTransportWs),
+        HttpLink(apiUrl)),
+  ));
+
+  static Future<void> initializeClient() async {
+    final token = await storage.read(key: 'access_token');
+
+    if (token != null) {
+      setClient(token);
+    }
+  }
+
+  static void setClient(String? token) async {
+    final language = await storage.read(key: 'accept-language');
+    final wsLink = WebSocketLink(
+      wsUrl,
+      config: SocketClientConfig(
+        autoReconnect: true,
+        inactivityTimeout: Duration(minutes: 10),
+        initialPayload: token == null
+            ? null
+            : () async {
+                final language = await storage.read(key: 'accept-language');
+                return {
+                  'headers': {
+                    'authorization': 'Bearer $token',
+                    'accept-language': language ?? 'en',
+                  }
+                };
+              },
+        onConnectionLost: (code, reason) {
+          debugPrint('Connection lost: $code, reason: $reason');
+          CrashlyticsHelper.logError(
+            'Connection lost: $code, reason: $reason',
+            null,
+          );
+          return null;
+        },
+      ),
+      subProtocol: GraphQLProtocol.graphqlTransportWs,
+    );
+    final AuthLink? authLink = token == null
+        ? null
+        : AuthLink(
+            headerKey: 'authorization',
+            getToken: () async => 'Bearer ${token}',
+          );
+    final httpLink = HttpLink(
+      apiUrl,
+      defaultHeaders: {
+        'accept-language': language ?? 'en',
+      },
+    );
+
+    final timeoutLink = Link.function((request, [forward]) {
+      return forward!(request).timeout(
+        const Duration(minutes: 10),
+        onTimeout: (sink) {
+          sink.addError(TimeoutException('Request timed out after 10 minutes'));
+          sink.close();
+        },
+      );
+    });
+
+    final errorLink = ErrorLink(onGraphQLError: (request, stream, response) {
+      final error = response.errors?.first;
+      final isSignInWithToken =
+          (request.operation.document.definitions.first as OperationDefinitionNode).name?.value == "signInUsingToken";
+
+      // Log the response data
+      if (response.data != null) {
+        debugPrint('GraphQL Response Data: ${response.data}');
+      }
+
+      if (error != null && error.extensions != null && error.extensions!.isNotEmpty) {
+        if (!isSignInWithToken) {
+          debugPrint('GraphQL error: ${error.message}');
+          final extension = Extensions.fromJson(error.extensions!);
+          if (extension.originalError?.statusCode == 401) {
+            storage.deleteAll();
+            final context = NavigationService().navigatorKey.currentContext;
+            if (context != null) {
+              NavigationService().navigateToLogin(context);
+            }
+          }
+          CrashlyticsHelper.logError(
+            'GraphQL error: ${error.message}',
+            null,
+          );
+        }
+      }
+      return stream(request);
+    });
+
+    final httpLinkWithError = Link.concat(Link.concat(errorLink, timeoutLink), httpLink);
+
+    clientNotifier.value = GraphQLClient(
+      defaultPolicies: DefaultPolicies(
+        query: Policies(
+          fetch: FetchPolicy.noCache,
+        ),
+        subscribe: Policies(
+          fetch: FetchPolicy.noCache,
+          error: ErrorPolicy.all,
+          cacheReread: CacheRereadPolicy.ignoreAll,
+        ),
+        mutate: Policies(
+          fetch: FetchPolicy.noCache,
+        ),
+      ),
+      cache: GraphQLCache(),
+      link: Link.split(
+        (request) => request.isSubscription,
+        token == null ? wsLink : Link.concat(authLink!, wsLink),
+        token == null ? httpLinkWithError : Link.concat(authLink!, httpLinkWithError),
+      ),
+      queryRequestTimeout: const Duration(minutes: 10),
+    );
+  }
+}

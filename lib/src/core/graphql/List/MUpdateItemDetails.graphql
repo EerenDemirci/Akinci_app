@@ -1,0 +1,6 @@
+mutation MUpdateItemDetails($input: UpdateItemDetailsInput!) {
+  mUpdateItemDetails(input: $input) {
+    message
+    success
+  }
+}
