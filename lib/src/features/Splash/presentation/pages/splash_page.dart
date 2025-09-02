@@ -1,4 +1,5 @@
 import 'package:synclist/src/config/theme/app_theme.dart';
+import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/core/network/config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -75,14 +76,14 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
     final theme = AppTheme.lightTheme(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.primary,
+      backgroundColor: AppColors.primary,
       body: Center(
         child: SplashContent(
           logoController: _logoController,
           textController: _textController,
           backgroundColor: theme.colorScheme.secondary,
-          textColor: theme.colorScheme.onPrimary,
-          appName: 'Sync-list',
+          textColor: Colors.black38,
+          appName: 'Easytrade',
         ),
       ),
     );

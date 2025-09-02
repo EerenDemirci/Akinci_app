@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/features/FastSale/presentation/widgets/quantity_stepper.dart';
 
@@ -10,6 +11,7 @@ class ProductCard extends StatefulWidget {
   final int vatRate;
   final String stockInfo;
   final int initialQuantity;
+  final String currency;
   final void Function(int quantity, double discount) onAddToCart;
   final VoidCallback? onRemoveFromCart;
 
@@ -24,6 +26,7 @@ class ProductCard extends StatefulWidget {
     required this.initialQuantity,
     required this.onAddToCart,
     this.onRemoveFromCart,
+    required this.currency,
   });
 
   @override
@@ -48,7 +51,6 @@ class _ProductCardState extends State<ProductCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final Color containerBorder = theme.dividerColor;
-    final double priceWithVat = widget.price > 0 ? (widget.price * (1 + (widget.vatRate / 100))) : 0;
 
     return Container(
       decoration: BoxDecoration(
@@ -86,24 +88,24 @@ class _ProductCardState extends State<ProductCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.price.toStringAsFixed(2),
-                    style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800),
+                    widget.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 4),
                   Text(widget.sku, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        priceWithVat.toStringAsFixed(0),
+                        widget.price.toStringAsFixed(0),
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Text('TRY', style: theme.textTheme.titleSmall),
+                      Text(widget.currency, style: theme.textTheme.titleSmall),
                       const SizedBox(width: 8),
                       Text('(%${widget.vatRate} KDV)', style: theme.textTheme.labelSmall),
                     ],

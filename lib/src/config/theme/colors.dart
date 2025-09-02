@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 /// App color palette
 class AppColors {
   /// Primary brand colors
-  static const primary = Color.fromRGBO(34, 197, 93, 1);
-  static const primaryLight2 = Color.fromRGBO(22, 163, 74, 1);
+  static const primary = Color(0xff00FF11);
+  static const primaryLight2 = Color(0xff80F988);
   static const primaryLight = Color(0xff8D96FB);
   static const primaryDark = Color(0xff4A42DD);
   static const primaryDeep = Color(0xff3A33B9);

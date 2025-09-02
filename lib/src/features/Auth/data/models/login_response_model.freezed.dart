@@ -27,7 +27,7 @@ mixin _$LoginResponseModel {
   @JsonKey(name: "data")
   Data get data => throw _privateConstructorUsedError;
   @JsonKey(name: "user")
-  User get user => throw _privateConstructorUsedError;
+  User? get user => throw _privateConstructorUsedError;
 
   /// Serializes this LoginResponseModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -49,10 +49,10 @@ abstract class $LoginResponseModelCopyWith<$Res> {
       {@JsonKey(name: "success") bool success,
       @JsonKey(name: "message") String message,
       @JsonKey(name: "data") Data data,
-      @JsonKey(name: "user") User user});
+      @JsonKey(name: "user") User? user});
 
   $DataCopyWith<$Res> get data;
-  $UserCopyWith<$Res> get user;
+  $UserCopyWith<$Res>? get user;
 }
 
 /// @nodoc
@@ -73,7 +73,7 @@ class _$LoginResponseModelCopyWithImpl<$Res, $Val extends LoginResponseModel>
     Object? success = null,
     Object? message = null,
     Object? data = null,
-    Object? user = null,
+    Object? user = freezed,
   }) {
     return _then(_value.copyWith(
       success: null == success
@@ -88,10 +88,10 @@ class _$LoginResponseModelCopyWithImpl<$Res, $Val extends LoginResponseModel>
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
               as Data,
-      user: null == user
+      user: freezed == user
           ? _value.user
           : user // ignore: cast_nullable_to_non_nullable
-              as User,
+              as User?,
     ) as $Val);
   }
 
@@ -109,8 +109,12 @@ class _$LoginResponseModelCopyWithImpl<$Res, $Val extends LoginResponseModel>
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $UserCopyWith<$Res> get user {
-    return $UserCopyWith<$Res>(_value.user, (value) {
+  $UserCopyWith<$Res>? get user {
+    if (_value.user == null) {
+      return null;
+    }
+
+    return $UserCopyWith<$Res>(_value.user!, (value) {
       return _then(_value.copyWith(user: value) as $Val);
     });
   }
@@ -128,12 +132,12 @@ abstract class _$$LoginResponseModelImplCopyWith<$Res>
       {@JsonKey(name: "success") bool success,
       @JsonKey(name: "message") String message,
       @JsonKey(name: "data") Data data,
-      @JsonKey(name: "user") User user});
+      @JsonKey(name: "user") User? user});
 
   @override
   $DataCopyWith<$Res> get data;
   @override
-  $UserCopyWith<$Res> get user;
+  $UserCopyWith<$Res>? get user;
 }
 
 /// @nodoc
@@ -152,7 +156,7 @@ class __$$LoginResponseModelImplCopyWithImpl<$Res>
     Object? success = null,
     Object? message = null,
     Object? data = null,
-    Object? user = null,
+    Object? user = freezed,
   }) {
     return _then(_$LoginResponseModelImpl(
       success: null == success
@@ -167,10 +171,10 @@ class __$$LoginResponseModelImplCopyWithImpl<$Res>
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
               as Data,
-      user: null == user
+      user: freezed == user
           ? _value.user
           : user // ignore: cast_nullable_to_non_nullable
-              as User,
+              as User?,
     ));
   }
 }
@@ -182,7 +186,7 @@ class _$LoginResponseModelImpl implements _LoginResponseModel {
       {@JsonKey(name: "success") required this.success,
       @JsonKey(name: "message") required this.message,
       @JsonKey(name: "data") required this.data,
-      @JsonKey(name: "user") required this.user});
+      @JsonKey(name: "user") this.user});
 
   factory _$LoginResponseModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$LoginResponseModelImplFromJson(json);
@@ -198,7 +202,7 @@ class _$LoginResponseModelImpl implements _LoginResponseModel {
   final Data data;
   @override
   @JsonKey(name: "user")
-  final User user;
+  final User? user;
 
   @override
   String toString() {
@@ -239,11 +243,10 @@ class _$LoginResponseModelImpl implements _LoginResponseModel {
 
 abstract class _LoginResponseModel implements LoginResponseModel {
   const factory _LoginResponseModel(
-          {@JsonKey(name: "success") required final bool success,
-          @JsonKey(name: "message") required final String message,
-          @JsonKey(name: "data") required final Data data,
-          @JsonKey(name: "user") required final User user}) =
-      _$LoginResponseModelImpl;
+      {@JsonKey(name: "success") required final bool success,
+      @JsonKey(name: "message") required final String message,
+      @JsonKey(name: "data") required final Data data,
+      @JsonKey(name: "user") final User? user}) = _$LoginResponseModelImpl;
 
   factory _LoginResponseModel.fromJson(Map<String, dynamic> json) =
       _$LoginResponseModelImpl.fromJson;
@@ -259,7 +262,7 @@ abstract class _LoginResponseModel implements LoginResponseModel {
   Data get data;
   @override
   @JsonKey(name: "user")
-  User get user;
+  User? get user;
 
   /// Create a copy of LoginResponseModel
   /// with the given fields replaced by the non-null parameter values.
@@ -276,7 +279,7 @@ Data _$DataFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Data {
   @JsonKey(name: "user")
-  User get user => throw _privateConstructorUsedError;
+  User? get user => throw _privateConstructorUsedError;
   @JsonKey(name: "token")
   String get token => throw _privateConstructorUsedError;
   @JsonKey(name: "token_type")
@@ -299,12 +302,12 @@ abstract class $DataCopyWith<$Res> {
       _$DataCopyWithImpl<$Res, Data>;
   @useResult
   $Res call(
-      {@JsonKey(name: "user") User user,
+      {@JsonKey(name: "user") User? user,
       @JsonKey(name: "token") String token,
       @JsonKey(name: "token_type") String tokenType,
       @JsonKey(name: "expires_in") int expiresIn});
 
-  $UserCopyWith<$Res> get user;
+  $UserCopyWith<$Res>? get user;
 }
 
 /// @nodoc
@@ -322,16 +325,16 @@ class _$DataCopyWithImpl<$Res, $Val extends Data>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? user = null,
+    Object? user = freezed,
     Object? token = null,
     Object? tokenType = null,
     Object? expiresIn = null,
   }) {
     return _then(_value.copyWith(
-      user: null == user
+      user: freezed == user
           ? _value.user
           : user // ignore: cast_nullable_to_non_nullable
-              as User,
+              as User?,
       token: null == token
           ? _value.token
           : token // ignore: cast_nullable_to_non_nullable
@@ -351,8 +354,12 @@ class _$DataCopyWithImpl<$Res, $Val extends Data>
   /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
-  $UserCopyWith<$Res> get user {
-    return $UserCopyWith<$Res>(_value.user, (value) {
+  $UserCopyWith<$Res>? get user {
+    if (_value.user == null) {
+      return null;
+    }
+
+    return $UserCopyWith<$Res>(_value.user!, (value) {
       return _then(_value.copyWith(user: value) as $Val);
     });
   }
@@ -366,13 +373,13 @@ abstract class _$$DataImplCopyWith<$Res> implements $DataCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: "user") User user,
+      {@JsonKey(name: "user") User? user,
       @JsonKey(name: "token") String token,
       @JsonKey(name: "token_type") String tokenType,
       @JsonKey(name: "expires_in") int expiresIn});
 
   @override
-  $UserCopyWith<$Res> get user;
+  $UserCopyWith<$Res>? get user;
 }
 
 /// @nodoc
@@ -387,16 +394,16 @@ class __$$DataImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? user = null,
+    Object? user = freezed,
     Object? token = null,
     Object? tokenType = null,
     Object? expiresIn = null,
   }) {
     return _then(_$DataImpl(
-      user: null == user
+      user: freezed == user
           ? _value.user
           : user // ignore: cast_nullable_to_non_nullable
-              as User,
+              as User?,
       token: null == token
           ? _value.token
           : token // ignore: cast_nullable_to_non_nullable
@@ -417,7 +424,7 @@ class __$$DataImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$DataImpl implements _Data {
   const _$DataImpl(
-      {@JsonKey(name: "user") required this.user,
+      {@JsonKey(name: "user") this.user,
       @JsonKey(name: "token") required this.token,
       @JsonKey(name: "token_type") required this.tokenType,
       @JsonKey(name: "expires_in") required this.expiresIn});
@@ -427,7 +434,7 @@ class _$DataImpl implements _Data {
 
   @override
   @JsonKey(name: "user")
-  final User user;
+  final User? user;
   @override
   @JsonKey(name: "token")
   final String token;
@@ -479,7 +486,7 @@ class _$DataImpl implements _Data {
 
 abstract class _Data implements Data {
   const factory _Data(
-      {@JsonKey(name: "user") required final User user,
+      {@JsonKey(name: "user") final User? user,
       @JsonKey(name: "token") required final String token,
       @JsonKey(name: "token_type") required final String tokenType,
       @JsonKey(name: "expires_in") required final int expiresIn}) = _$DataImpl;
@@ -488,7 +495,7 @@ abstract class _Data implements Data {
 
   @override
   @JsonKey(name: "user")
-  User get user;
+  User? get user;
   @override
   @JsonKey(name: "token")
   String get token;

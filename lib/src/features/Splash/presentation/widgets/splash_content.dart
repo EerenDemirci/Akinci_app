@@ -17,7 +17,7 @@ class SplashContent extends StatelessWidget {
     required this.textController,
     required this.backgroundColor,
     required this.textColor,
-    this.appName = 'Sync-list',
+    this.appName = 'Easytrade',
   });
 
   @override
@@ -34,7 +34,7 @@ class SplashContent extends StatelessWidget {
             style: TextStyle(
               color: textColor,
               fontSize: 30.sp,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w900,
             ),
           ),
         ],

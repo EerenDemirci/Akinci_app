@@ -1,9 +1,8 @@
 part of 'fastsale_bloc.dart';
 
-abstract class FastsaleState extends Equatable {
-  const FastsaleState();  
-
-  @override
-  List<Object> get props => [];
+@freezed
+class FastsaleState with _$FastsaleState {
+  const factory FastsaleState.loading() = _Loading;
+  const factory FastsaleState.loaded({required List<ListProductsModel> listProducts}) = _Loaded;
+  const factory FastsaleState.error({required String message}) = _Error;
 }
-class FastsaleInitial extends FastsaleState {}

@@ -1,8 +1,7 @@
 part of 'fastsale_bloc.dart';
 
-abstract class FastsaleEvent extends Equatable {
-  const FastsaleEvent();
-
-  @override
-  List<Object> get props => [];
+@freezed
+class FastsaleEvent with _$FastsaleEvent {
+  const factory FastsaleEvent.getListProducts(
+      String? direction, List<String>? filters, int page, int perPage, String search, String sort) = _GetListProducts;
 }

@@ -3,6 +3,8 @@ import 'package:app_links/app_links.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:synclist/gen/easy_localization_generator.dart';
 import 'package:synclist/src/config/theme/colors.dart';
+import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:synclist/src/features/FastSale/presentation/bloc/fastsale_bloc.dart';
 import 'package:synclist/src/features/List/domain/repositories/list_repository.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/GetWorkspacesWithListsBloc/get_workspaces_with_lists_bloc.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/bloc/get_deleted_lists_bloc.dart';
@@ -106,6 +108,7 @@ class _MyAppState extends State<MyApp> {
         providers: [
           RepositoryProvider(create: (context) => ListRepository()),
           RepositoryProvider(create: (context) => SettingsRepository()),
+          RepositoryProvider(create: (context) => FastSaleRepository()),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -137,6 +140,9 @@ class _MyAppState extends State<MyApp> {
             BlocProvider(
               create: (context) =>
                   GetUserBloc(settingsRepository: context.read<SettingsRepository>())..add(GetUserEvent.getUser()),
+            ),
+            BlocProvider(
+              create: (context) => FastsaleBloc(fastSaleRepository: context.read<FastSaleRepository>()),
             ),
           ],
           child: ScreenUtilInit(

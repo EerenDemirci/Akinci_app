@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:synclist/src/core/network/config.dart';
 
 class RestApiService {
   static final RestApiService _instance = RestApiService._internal();
@@ -83,12 +83,15 @@ class RestApiService {
     // Interceptors for handling token and redirection
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final prefs = await SharedPreferences.getInstance();
-        final accessToken = prefs.getString('access_token');
+        final accessToken = await Config.storage.read(key: 'access_token');
+        if (kDebugMode) {
+          print('accessToken: ${accessToken != null ? '***' : 'null'}');
+        }
 
-        // Access token varsa istek başlığına ekle
-        if (accessToken != null) {
+        if (accessToken != null && accessToken.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $accessToken';
+        } else {
+          options.headers.remove('Authorization');
         }
 
         handler.next(options);
@@ -97,10 +100,9 @@ class RestApiService {
         handler.next(response);
       },
       onError: (error, handler) async {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
         if (error.response?.statusCode == 401) {
           // Access token süresi doldu veya geçersiz → direkt login'e yönlendir
-          await prefs.remove('access_token');
+          await Config.storage.delete(key: 'access_token');
           handler.next(error);
           try {
             final context = error.requestOptions.extra['context'];

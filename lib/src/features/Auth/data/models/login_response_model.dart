@@ -3,6 +3,7 @@
 //     final loginResponseModel = loginResponseModelFromJson(jsonString);
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+// ignore_for_file: invalid_annotation_target
 import 'dart:convert';
 
 part 'login_response_model.freezed.dart';
@@ -18,7 +19,7 @@ class LoginResponseModel with _$LoginResponseModel {
     @JsonKey(name: "success") required bool success,
     @JsonKey(name: "message") required String message,
     @JsonKey(name: "data") required Data data,
-    @JsonKey(name: "user") required User user,
+    @JsonKey(name: "user") User? user,
   }) = _LoginResponseModel;
 
   factory LoginResponseModel.fromJson(Map<String, dynamic> json) => _$LoginResponseModelFromJson(json);
@@ -27,7 +28,7 @@ class LoginResponseModel with _$LoginResponseModel {
 @freezed
 class Data with _$Data {
   const factory Data({
-    @JsonKey(name: "user") required User user,
+    @JsonKey(name: "user") User? user,
     @JsonKey(name: "token") required String token,
     @JsonKey(name: "token_type") required String tokenType,
     @JsonKey(name: "expires_in") required int expiresIn,
