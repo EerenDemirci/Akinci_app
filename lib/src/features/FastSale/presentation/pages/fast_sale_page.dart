@@ -447,18 +447,19 @@ class _FastSalePageState extends State<FastSalePage> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: SegmentedButton<String>(
-                                          segments: const [
-                                            ButtonSegment(
+                                          segments: [
+                                            const ButtonSegment(
                                               value: 'overview',
                                               label: Text('Genel Bakış'),
                                               icon: Icon(Icons.dashboard_rounded),
                                             ),
                                             ButtonSegment(
                                               value: 'open_day',
-                                              label: Text('Gün Aç'),
-                                              icon: Icon(Icons.wb_sunny_outlined),
+                                              label: const Text('Gün Aç'),
+                                              icon: const Icon(Icons.wb_sunny_outlined),
+                                              enabled: !(selectedCash?.hasActiveSession ?? false),
                                             ),
-                                            ButtonSegment(
+                                            const ButtonSegment(
                                               value: 'active_session',
                                               label: Text('Aktif Oturum'),
                                               icon: Icon(Icons.play_circle_outline),
@@ -467,7 +468,10 @@ class _FastSalePageState extends State<FastSalePage> {
                                           selected: {selectedKey},
                                           onSelectionChanged: (newSelection) {
                                             if (newSelection.isEmpty) return;
-                                            setSheet(() => selectedKey = newSelection.first);
+                                            final String next = newSelection.first;
+                                            final bool isOpenDayDisabled = (selectedCash?.hasActiveSession ?? false);
+                                            if (next == 'open_day' && isOpenDayDisabled) return;
+                                            setSheet(() => selectedKey = next);
                                           },
                                         ),
                                       ),
