@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../features/FastSale/data/models/list_cash_boxes_model.dart';
+
 part 'base_response.g.dart';
 
 // ignore_for_file: lines_longer_than_80_chars
@@ -10,6 +12,7 @@ class BaseResponse<T> {
     required this.data,
     required this.message,
     required this.success,
+    this.meta,
   });
 
   factory BaseResponse.fromJson(Map<String, dynamic> json, T Function(dynamic) fromJsonT) {
@@ -23,6 +26,8 @@ class BaseResponse<T> {
 
   @JsonKey(name: 'success')
   final bool? success;
+  @JsonKey(name: 'meta')
+  final Meta? meta;
 
   Map<String, dynamic> toJson(Object? Function(T) toJsonT) {
     return _$BaseResponseToJson(this, toJsonT);

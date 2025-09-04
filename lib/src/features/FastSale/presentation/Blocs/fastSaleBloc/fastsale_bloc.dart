@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
-import 'package:synclist/src/features/FastSale/presentation/bloc/handler/get_list_handler.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
 
 part 'fastsale_event.dart';
 part 'fastsale_state.dart';

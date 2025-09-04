@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:synclist/src/core/network/base_response.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_cash_boxes_model.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 
 abstract class IFastSaleRepository {
@@ -19,6 +20,7 @@ abstract class IFastSaleRepository {
     required int quantity,
     required List<int> categoryIds,
   });
+  Future<BaseResponse<List<ListCashBoxesModel>>?> getListCashBoxes();
 }
 
 class FastSaleRepository extends IFastSaleRepository {
@@ -53,8 +55,22 @@ class FastSaleRepository extends IFastSaleRepository {
       return BaseResponse<List<ListProductsModel>>.fromJson(
         jsonMap,
         (json) {
-          final dynamic listDynamic = json is String ? jsonDecode(json) : json;
-          final List<dynamic> list = listDynamic as List<dynamic>;
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          dynamic listDynamic = raw;
+          if (raw is Map<String, dynamic>) {
+            if (raw['data'] is List) {
+              listDynamic = raw['data'];
+            } else if (raw['items'] is List) {
+              listDynamic = raw['items'];
+            } else {
+              final firstList = raw.values.firstWhere(
+                (v) => v is List,
+                orElse: () => <dynamic>[],
+              );
+              listDynamic = firstList;
+            }
+          }
+          final List<dynamic> list = (listDynamic as List?) ?? <dynamic>[];
           return list
               .map((e) => ListProductsModel.fromJson(
                     e is String ? jsonDecode(e) as Map<String, dynamic> : e as Map<String, dynamic>,
@@ -141,6 +157,47 @@ class FastSaleRepository extends IFastSaleRepository {
         ),
       );
       return result.data;
+    } catch (e) {
+      print(e);
+      return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<List<ListCashBoxesModel>>?> getListCashBoxes() async {
+    final result = await RestApiService.instance.dio.get('/company/cash-boxes');
+    try {
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<List<ListCashBoxesModel>>.fromJson(
+        jsonMap,
+        (json) {
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          dynamic listDynamic = raw;
+          // Some endpoints may wrap list data inside an object like { data: [...] }
+          if (raw is Map<String, dynamic>) {
+            if (raw['data'] is List) {
+              listDynamic = raw['data'];
+            } else if (raw['items'] is List) {
+              listDynamic = raw['items'];
+            } else {
+              // Fallback: take the first list value if present
+              final firstList = raw.values.firstWhere(
+                (v) => v is List,
+                orElse: () => <dynamic>[],
+              );
+              listDynamic = firstList;
+            }
+          }
+          final List<dynamic> list = (listDynamic as List?) ?? <dynamic>[];
+          return list
+              .map((e) => ListCashBoxesModel.fromJson(
+                    e is String ? jsonDecode(e) as Map<String, dynamic> : e as Map<String, dynamic>,
+                  ))
+              .toList();
+        },
+      );
     } catch (e) {
       print(e);
       return null;
