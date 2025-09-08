@@ -17,6 +17,9 @@ BaseResponse<T> _$BaseResponseFromJson<T>(
       meta: json['meta'] == null
           ? null
           : Meta.fromJson(json['meta'] as Map<String, dynamic>),
+      user: json['user'] == null
+          ? null
+          : User.fromJson(json['user'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$BaseResponseToJson<T>(
@@ -28,6 +31,7 @@ Map<String, dynamic> _$BaseResponseToJson<T>(
       'message': instance.message,
       'success': instance.success,
       'meta': instance.meta,
+      'user': instance.user,
     };
 
 T? _$nullableGenericFromJson<T>(

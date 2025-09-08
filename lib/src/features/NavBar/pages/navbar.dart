@@ -60,6 +60,9 @@ class _NavbarState extends State<Navbar> {
         path = '/fast-sale';
         break;
       case 1:
+        path = '/retail';
+        break;
+      case 2:
         path = '/profile';
         break;
     }
@@ -131,6 +134,17 @@ class _NavbarState extends State<Navbar> {
                           // ignore: deprecated_member_use_from_same_package
                           activeIcon: AssetSvg.listicon.svg(color: theme.theme.primaryColor, width: 40.r, height: 40.r),
                           label: 'List',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: AssetSvg.retail.svg(
+                            // ignore: deprecated_member_use_from_same_package
+                            color: theme.theme.brightness == Brightness.dark ? Colors.white : Color(0xff6B7280),
+                            width: 40.r,
+                            height: 40.r,
+                          ),
+                          // ignore: deprecated_member_use_from_same_package
+                          activeIcon: AssetSvg.retail.svg(color: theme.theme.primaryColor, width: 40.r, height: 40.r),
+                          label: 'Perakende',
                         ),
                         BottomNavigationBarItem(
                           icon: AssetSvg.profile.svg(

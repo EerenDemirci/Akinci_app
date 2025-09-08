@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     
     <application
-        android:label="Sync-list"
+        android:label="Easytrade Hızlı Satış"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity
@@ -38,7 +38,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                        android:host="synclist.app" />
+                        android:host="easytrade.app" />
             </intent-filter>
 
         </activity>

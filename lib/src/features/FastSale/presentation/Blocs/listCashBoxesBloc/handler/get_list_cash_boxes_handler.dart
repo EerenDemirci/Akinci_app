@@ -1,5 +1,5 @@
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
-import 'package:synclist/src/features/FastSale/presentation/Blocs/bloc/list_cash_boxes_bloc.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/listCashBoxesBloc/list_cash_boxes_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class GetListCashBoxesHandler {

@@ -130,6 +130,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/puanla.svg
   SvgGenImage get puanla => const SvgGenImage('assets/icons/puanla.svg');
 
+  /// File path: assets/icons/retail.svg
+  SvgGenImage get retail => const SvgGenImage('assets/icons/retail.svg');
+
   /// File path: assets/icons/role.svg
   SvgGenImage get role => const SvgGenImage('assets/icons/role.svg');
 
@@ -187,6 +190,7 @@ class $AssetsIconsGen {
         personadd,
         profile,
         puanla,
+        retail,
         role,
         search,
         seeprice,

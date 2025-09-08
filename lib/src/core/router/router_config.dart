@@ -20,6 +20,8 @@ import 'package:synclist/src/features/List/presentation/pages/transaction_histor
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/workspaceIdBloc/workspace_id_bloc.dart';
 import 'package:synclist/src/features/List/domain/repositories/list_repository.dart';
+import 'package:synclist/src/features/Retail/presentation/pages/retail_detail_page.dart';
+import 'package:synclist/src/features/Retail/presentation/pages/retail_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/change_password_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/help_support_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/settings_page.dart';
@@ -143,6 +145,10 @@ Future<GoRouter> createRouter() async {
           workspaceId: state.pathParameters['workspaceId']!,
         ),
       ),
+      GoRoute(
+        path: '/retail-detail',
+        builder: (context, state) => RetailDetailPage(),
+      ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
         pageBuilder: (context, state, child) {
@@ -176,6 +182,14 @@ Future<GoRouter> createRouter() async {
             parentNavigatorKey: _shellNavigatorKey,
             pageBuilder: (context, state) {
               return const NoTransitionPage(key: ValueKey('fast-sale'), child: FastSalePage());
+            },
+          ),
+          GoRoute(
+            name: 'retail',
+            path: '/retail',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(key: ValueKey('retail'), child: RetailPage());
             },
           ),
         ],

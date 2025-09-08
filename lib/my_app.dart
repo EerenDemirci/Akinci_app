@@ -4,7 +4,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:synclist/gen/easy_localization_generator.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
-import 'package:synclist/src/features/FastSale/presentation/Blocs/bloc/list_cash_boxes_bloc.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/bloc/active_list_eod_bloc.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/listCashBoxesBloc/list_cash_boxes_bloc.dart';
 import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/fastsale_bloc.dart';
 import 'package:synclist/src/features/List/domain/repositories/list_repository.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/GetWorkspacesWithListsBloc/get_workspaces_with_lists_bloc.dart';
@@ -148,6 +149,10 @@ class _MyAppState extends State<MyApp> {
             BlocProvider(
               create: (context) => ListCashBoxesBloc(fastSaleRepository: context.read<FastSaleRepository>())
                 ..add(ListCashBoxesEvent.getListCashBoxes()),
+            ),
+            BlocProvider(
+              create: (context) => ActiveListEodBloc(fastSaleRepository: context.read<FastSaleRepository>())
+                ..add(ActiveListEodEvent.getListActiveEod()),
             ),
           ],
           child: ScreenUtilInit(

@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_cash_boxes_model.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
-import 'package:synclist/src/features/FastSale/presentation/Blocs/bloc/handler/get_list_cash_boxes_handler.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/listCashBoxesBloc/handler/get_list_cash_boxes_handler.dart';
 
 part 'list_cash_boxes_event.dart';
 part 'list_cash_boxes_state.dart';

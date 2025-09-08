@@ -44,7 +44,7 @@ class LoginHeader extends StatelessWidget {
             ),
             const SizedBox(width: AppDimensions.spacingS),
             Text(
-              'Sync-List',
+              'Easytrade',
               style: TextStyle(
                 fontSize: 25.sp,
                 fontWeight: FontWeight.w500,

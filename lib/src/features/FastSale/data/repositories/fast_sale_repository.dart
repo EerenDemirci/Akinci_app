@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:synclist/src/core/network/base_response.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
+import 'package:synclist/src/features/FastSale/data/models/close_eod_session_model.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_active_eod_model.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_cash_boxes_model.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 
@@ -21,6 +23,9 @@ abstract class IFastSaleRepository {
     required List<int> categoryIds,
   });
   Future<BaseResponse<List<ListCashBoxesModel>>?> getListCashBoxes();
+  Future<BaseResponse<List<ListActiveEodModel>>?> getListActiveEod();
+  Future<bool> openEod(int cashBoxId, String sessionDate, double openingBalance, String notesOpening);
+  Future<BaseResponse<CloseEodSessionModel>?> getCloseEodSession(int eodSessionId, String notesClosing, double actualClosingBalance);
 }
 
 class FastSaleRepository extends IFastSaleRepository {
@@ -202,5 +207,57 @@ class FastSaleRepository extends IFastSaleRepository {
       print(e);
       return null;
     }
+  }
+
+  @override
+  Future<BaseResponse<List<ListActiveEodModel>>?> getListActiveEod() async {
+    final result = await RestApiService.instance.dio.get('/company/eod-sessions/active');
+    try {
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<List<ListActiveEodModel>>.fromJson(
+        jsonMap,
+        (json) {
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          dynamic listDynamic = raw;
+          if (raw is Map<String, dynamic>) {
+            if (raw['data'] is List) {
+              listDynamic = raw['data'];
+            }
+          }
+          final List<dynamic> list = (listDynamic as List?) ?? <dynamic>[];
+          return list
+              .map((e) => ListActiveEodModel.fromJson(
+                    e is String ? jsonDecode(e) as Map<String, dynamic> : e as Map<String, dynamic>,
+                  ))
+              .toList();
+        },
+      );
+    } catch (e) {
+      print(e);
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> openEod(int cashBoxId, String sessionDate, double openingBalance, String notesOpening) async {
+    final result = await RestApiService.instance.dio.post('/company/eod-sessions', data: {
+      'cash_box_id': cashBoxId,
+      'session_date': sessionDate,
+      'opening_balance': openingBalance,
+      'notes_opening': notesOpening,
+    });
+    if (result.statusCode == 200) {
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  Future<BaseResponse<CloseEodSessionModel>?> getCloseEodSession(int eodSessionId, String notesClosing, double actualClosingBalance) async {
+    final result = await RestApiService.instance.dio.post('/company/eod-sessions/$eodSessionId/close',
+        data: {"actual_closing_balance": actualClosingBalance, "notes_closing": notesClosing});
+    return BaseResponse<CloseEodSessionModel>.fromJson(result.data, (json) => CloseEodSessionModel.fromJson(json));
   }
 }

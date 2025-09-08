@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_active_eod_model.dart';
 
 import '../../features/FastSale/data/models/list_cash_boxes_model.dart';
 
@@ -13,6 +14,7 @@ class BaseResponse<T> {
     required this.message,
     required this.success,
     this.meta,
+    this.user,
   });
 
   factory BaseResponse.fromJson(Map<String, dynamic> json, T Function(dynamic) fromJsonT) {
@@ -28,6 +30,8 @@ class BaseResponse<T> {
   final bool? success;
   @JsonKey(name: 'meta')
   final Meta? meta;
+  @JsonKey(name: 'user')
+  final User? user;
 
   Map<String, dynamic> toJson(Object? Function(T) toJsonT) {
     return _$BaseResponseToJson(this, toJsonT);

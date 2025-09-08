@@ -36,4 +36,5 @@ class AssetSvg {
   static final help = Assets.icons.helpcenter;
   static final rate = Assets.icons.star;
   static final puanla = Assets.icons.puanla;
+  static final retail = Assets.icons.retail;
 }

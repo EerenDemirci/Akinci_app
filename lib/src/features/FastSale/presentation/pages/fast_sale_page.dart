@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:custom_sliding_segmented_control/custom_sliding_segmented_control.dart';
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/fastsale_bloc.dart';
-import 'package:synclist/src/features/FastSale/presentation/Blocs/bloc/list_cash_boxes_bloc.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/listCashBoxesBloc/list_cash_boxes_bloc.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/bloc/active_list_eod_bloc.dart';
 import 'package:synclist/src/features/FastSale/presentation/widgets/cart_sheet.dart';
 import 'package:synclist/src/features/FastSale/presentation/widgets/product_card.dart';
 
@@ -43,6 +45,7 @@ class _FastSalePageState extends State<FastSalePage> {
 
   void _openCashSheet() {
     String selectedKey = 'overview';
+    int segmentNonce = 0;
     final TextEditingController openingBalanceCtrl = TextEditingController(text: '0');
     final TextEditingController notesCtrl = TextEditingController();
     bool isSubmitting = false;
@@ -67,13 +70,48 @@ class _FastSalePageState extends State<FastSalePage> {
                 case 'open_day':
                   Future<void> submit() async {
                     if (isSubmitting) return;
-                    setSheet(() => isSubmitting = true);
-                    await Future.delayed(const Duration(milliseconds: 600));
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gün açıldı')));
+                    if (selectedCashId == null) {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(const SnackBar(content: Text('Lütfen bir kasa seçin')));
+                      return;
                     }
+                    setSheet(() => isSubmitting = true);
+                    final double openingBalance = double.tryParse(openingBalanceCtrl.text.trim()) ?? 0.0;
+                    final String notesOpening = notesCtrl.text.trim();
+                    final String sessionDate = DateTime.now().toUtc().toIso8601String().split('.').first + 'Z';
+                    final repo = FastSaleRepository();
+                    final bool ok = await repo.openEod(
+                      selectedCashId!,
+                      sessionDate,
+                      openingBalance,
+                      notesOpening,
+                    );
                     setSheet(() => isSubmitting = false);
-                    if (mounted) Navigator.of(context).pop();
+                    if (!mounted) return;
+                    if (ok) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gün başarıyla açıldı')));
+                      // Seçili kasayı aktif yap ve aktif oturum sekmesine geç
+                      setSheet(() {
+                        final int idx = cashRegisters.indexWhere((e) => e.id == selectedCashId);
+                        if (idx != -1) {
+                          final current = cashRegisters[idx];
+                          cashRegisters[idx] = _CashRegister(
+                            id: current.id,
+                            name: current.name,
+                            currencyValue: current.currencyValue,
+                            currencyLabel: current.currencyLabel,
+                            currencySymbol: current.currencySymbol,
+                            hasActiveSession: true,
+                            colorHex: current.colorHex,
+                          );
+                        }
+                        selectedKey = 'active_session';
+                      });
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Gün açılırken bir hata oluştu')),
+                      );
+                    }
                   }
 
                   return Padding(
@@ -135,125 +173,396 @@ class _FastSalePageState extends State<FastSalePage> {
                     ),
                   );
                 case 'active_session':
-                  return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(.2),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.3)),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${selectedCash?.name ?? 'Kasa'} - Aktif Oturum',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 16),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Oturum Bilgileri', style: Theme.of(context).textTheme.titleSmall),
-                                    const SizedBox(height: 12),
-                                    Row(children: [const Expanded(child: Text('Oturum Tarihi:')), Text('04.09.2025')]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [
-                                      const Expanded(child: Text('Açılış Zamanı:')),
-                                      const Text('00:00:00')
-                                    ]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [
-                                      const Expanded(child: Text('Açan Kullanıcı:')),
-                                      const Text('Kerim Altun')
-                                    ]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [const Expanded(child: Text('Açılış Bakiyesi:')), const Text('0 ₺')]),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 24),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('İşlem Özeti', style: Theme.of(context).textTheme.titleSmall),
-                                    const SizedBox(height: 12),
-                                    Row(children: [const Expanded(child: Text('Nakit Satışlar:')), const Text('0 ₺')]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [const Expanded(child: Text('Kart Satışları:')), const Text('0 ₺')]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [const Expanded(child: Text('Diğer Ödemeler:')), const Text('0 ₺')]),
-                                    const SizedBox(height: 10),
-                                    Divider(color: Theme.of(context).dividerColor.withOpacity(.3)),
-                                    const SizedBox(height: 10),
-                                    Row(children: [const Expanded(child: Text('Toplam Satışlar:')), const Text('0 ₺')]),
-                                  ],
-                                ),
-                              ),
-                            ],
+                  return BlocProvider(
+                    create: (_) => ActiveListEodBloc(fastSaleRepository: FastSaleRepository())
+                      ..add(const ActiveListEodEvent.getListActiveEod()),
+                    child: BlocBuilder<ActiveListEodBloc, ActiveListEodState>(
+                      builder: (context, state) {
+                        return Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(.2),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.3)),
+                            ),
+                            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                            child: state.when(
+                              initial: () => const Center(child: CircularProgressIndicator()),
+                              loading: () => const Center(child: CircularProgressIndicator()),
+                              error: (message) => Center(child: Text(message)),
+                              loaded: (list) {
+                                if (list.isEmpty) {
+                                  return Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Text('Aktif oturum bulunamadı',
+                                          style: Theme.of(context).textTheme.bodyMedium),
+                                    ),
+                                  );
+                                }
+                                return ListView.separated(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: list.length,
+                                  separatorBuilder: (_, __) => const Divider(height: 24),
+                                  itemBuilder: (context, index) {
+                                    final item = list[index];
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('${selectedCash?.name ?? 'Kasa'} - Aktif Oturum',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(fontWeight: FontWeight.w700)),
+                                        const SizedBox(height: 16),
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text('Oturum Bilgileri',
+                                                      style: Theme.of(context).textTheme.titleSmall),
+                                                  const SizedBox(height: 12),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Oturum Tarihi:')),
+                                                    Text(
+                                                        '${item.sessionDate.day.toString().padLeft(2, '0')}.${item.sessionDate.month.toString().padLeft(2, '0')}.${item.sessionDate.year}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Açılış Zamanı:')),
+                                                    Text(TimeOfDay.fromDateTime(item.openedAt).format(context))
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Açan Kullanıcı:')),
+                                                    Text(item.openedByUserName)
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Açılış Bakiyesi:')),
+                                                    Text('${item.openingBalance} ${item.currencySymbol}')
+                                                  ]),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 24),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text('İşlem Özeti', style: Theme.of(context).textTheme.titleSmall),
+                                                  const SizedBox(height: 12),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Nakit Satışlar:')),
+                                                    Text('${item.calculatedCashSales} ${item.currencySymbol}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Kart Satışları:')),
+                                                    Text('${item.calculatedCardSales} ${item.currencySymbol}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Diğer Ödemeler:')),
+                                                    Text('${item.calculatedOtherPaymentsTotal} ${item.currencySymbol}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Divider(color: Theme.of(context).dividerColor.withOpacity(.3)),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Toplam Satışlar:')),
+                                                    Text('${item.calculatedTotalSales} ${item.currencySymbol}')
+                                                  ]),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 24),
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text('İadeler', style: Theme.of(context).textTheme.titleSmall),
+                                                  const SizedBox(height: 12),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Nakit iadeler:')),
+                                                    Text('${item.calculatedCashRefunds} ${item.currencySymbol}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Kart iadeleri:')),
+                                                    Text('${item.calculatedCardRefunds} ${item.currencySymbol}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Divider(color: Theme.of(context).dividerColor.withOpacity(.3)),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Toplam iadeler:')),
+                                                    Text('${item.calculatedTotalRefunds} ${item.currencySymbol}')
+                                                  ]),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 24),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text('Beklenen Durum', style: Theme.of(context).textTheme.titleSmall),
+                                                  const SizedBox(height: 12),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Toplam İşlem Sayısı:')),
+                                                    Text('${item.totalTransactionsCount}')
+                                                  ]),
+                                                  const SizedBox(height: 10),
+                                                  Row(children: [
+                                                    const Expanded(child: Text('Beklenen Kapanış Bakiyesi:')),
+                                                    Text('${item.expectedClosingBalance} ${item.currencySymbol}')
+                                                  ]),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Row(
+                                          children: [
+                                            const Spacer(),
+                                            ElevatedButton(
+                                              onPressed: () {
+                                                final TextEditingController actualCtrl =
+                                                    TextEditingController(text: '0');
+                                                final TextEditingController notesCtrl = TextEditingController();
+                                                final int expected = item.expectedClosingBalance;
+
+                                                showModalBottomSheet(
+                                                  context: context,
+                                                  isScrollControlled: true,
+                                                  useSafeArea: true,
+                                                  backgroundColor: Theme.of(context).bottomSheetTheme.backgroundColor,
+                                                  shape: const RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                                                  ),
+                                                  builder: (context) {
+                                                    bool isClosing = false;
+                                                    return StatefulBuilder(
+                                                      builder: (context, setClose) {
+                                                        Future<void> onCloseDay() async {
+                                                          if (isClosing) return;
+                                                          final double actual =
+                                                              double.tryParse(actualCtrl.text.trim()) ?? 0.0;
+                                                          setClose(() => isClosing = true);
+                                                          final repo = FastSaleRepository();
+                                                          final res = await repo.getCloseEodSession(
+                                                            item.id,
+                                                            notesCtrl.text.trim(),
+                                                            actual,
+                                                          );
+                                                          setClose(() => isClosing = false);
+                                                          if (!mounted) return;
+                                                          if ((res?.success ?? false) || res?.data != null) {
+                                                            Navigator.of(context).pop();
+                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                              const SnackBar(content: Text('Gün başarıyla kapatıldı')),
+                                                            );
+                                                            setSheet(() {
+                                                              final int idx = cashRegisters
+                                                                  .indexWhere((e) => e.id == selectedCashId);
+                                                              if (idx != -1) {
+                                                                final current = cashRegisters[idx];
+                                                                cashRegisters[idx] = _CashRegister(
+                                                                  id: current.id,
+                                                                  name: current.name,
+                                                                  currencyValue: current.currencyValue,
+                                                                  currencyLabel: current.currencyLabel,
+                                                                  currencySymbol: current.currencySymbol,
+                                                                  hasActiveSession: false,
+                                                                  colorHex: current.colorHex,
+                                                                );
+                                                              }
+                                                              selectedKey = 'overview';
+                                                            });
+                                                            try {
+                                                              context
+                                                                  .read<ActiveListEodBloc>()
+                                                                  .add(const ActiveListEodEvent.getListActiveEod());
+                                                            } catch (_) {}
+                                                          } else {
+                                                            final String message = res?.message?.toString() ??
+                                                                'Gün kapatma işlemi başarısız';
+                                                            ScaffoldMessenger.of(context)
+                                                                .showSnackBar(SnackBar(content: Text(message)));
+                                                          }
+                                                        }
+
+                                                        return SingleChildScrollView(
+                                                          padding: EdgeInsets.only(
+                                                            left: 16,
+                                                            right: 16,
+                                                            top: 16,
+                                                            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                                                          ),
+                                                          child: Column(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Text('Gün Kapat',
+                                                                  style: Theme.of(context).textTheme.titleLarge),
+                                                              const SizedBox(height: 12),
+                                                              Container(
+                                                                width: double.infinity,
+                                                                padding: const EdgeInsets.all(16),
+                                                                decoration: BoxDecoration(
+                                                                  color: Theme.of(context)
+                                                                      .colorScheme
+                                                                      .surfaceVariant
+                                                                      .withOpacity(.2),
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                  border: Border.all(
+                                                                    color:
+                                                                        Theme.of(context).dividerColor.withOpacity(.3),
+                                                                  ),
+                                                                ),
+                                                                child: Column(
+                                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                                  children: [
+                                                                    Row(
+                                                                      children: [
+                                                                        const Icon(Icons.info_outline_rounded,
+                                                                            size: 18),
+                                                                        const SizedBox(width: 8),
+                                                                        Text('Beklenen Kapanış Bakiyesi Bilgisi',
+                                                                            style:
+                                                                                Theme.of(context).textTheme.titleSmall),
+                                                                      ],
+                                                                    ),
+                                                                    const SizedBox(height: 8),
+                                                                    Text(
+                                                                      'Beklenen kapanış bakiyesi = Açılış bakiyesi (${item.openingBalance} ${item.currencySymbol}) + Nakit Satışlar (${item.calculatedCashSales} ${item.currencySymbol}) - Nakit İadeler (${item.calculatedCashRefunds} ${item.currencySymbol})',
+                                                                      style: Theme.of(context).textTheme.bodySmall,
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                              const SizedBox(height: 16),
+                                                              Row(
+                                                                children: [
+                                                                  Expanded(
+                                                                    child: Column(
+                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                      children: [
+                                                                        Text('Beklenen Kapanış Bakiyesi',
+                                                                            style:
+                                                                                Theme.of(context).textTheme.titleSmall),
+                                                                        const SizedBox(height: 6),
+                                                                        TextField(
+                                                                          readOnly: true,
+                                                                          decoration: InputDecoration(
+                                                                            hintText:
+                                                                                '$expected ${item.currencySymbol}',
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ),
+                                                                  const SizedBox(width: 16),
+                                                                  Expanded(
+                                                                    child: Column(
+                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                      children: [
+                                                                        Text('Gerçek Kapanış Bakiyesi',
+                                                                            style:
+                                                                                Theme.of(context).textTheme.titleSmall),
+                                                                        const SizedBox(height: 6),
+                                                                        TextField(
+                                                                          controller: actualCtrl,
+                                                                          keyboardType:
+                                                                              const TextInputType.numberWithOptions(
+                                                                                  decimal: true),
+                                                                          decoration: InputDecoration(
+                                                                            hintText: '0',
+                                                                            suffixText: item.currencyLabel,
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                              const SizedBox(height: 16),
+                                                              Text('Notlar (İsteğe Bağlı)',
+                                                                  style: Theme.of(context).textTheme.titleSmall),
+                                                              const SizedBox(height: 6),
+                                                              TextField(
+                                                                controller: notesCtrl,
+                                                                minLines: 3,
+                                                                maxLines: 5,
+                                                                decoration: const InputDecoration(
+                                                                    hintText: 'Kapanış ile ilgili notlar...'),
+                                                              ),
+                                                              const SizedBox(height: 16),
+                                                              Row(
+                                                                children: [
+                                                                  OutlinedButton(
+                                                                    onPressed: () => Navigator.of(context).pop(),
+                                                                    style: OutlinedButton.styleFrom(
+                                                                        shape: const StadiumBorder()),
+                                                                    child: const Text('İptal'),
+                                                                  ),
+                                                                  const Spacer(),
+                                                                  ElevatedButton(
+                                                                    onPressed: isClosing ? null : onCloseDay,
+                                                                    style: ElevatedButton.styleFrom(
+                                                                      backgroundColor: AppColors.primary,
+                                                                      foregroundColor: Colors.white,
+                                                                      shape: const StadiumBorder(),
+                                                                    ),
+                                                                    child: isClosing
+                                                                        ? const SizedBox(
+                                                                            height: 18,
+                                                                            width: 18,
+                                                                            child: CircularProgressIndicator(
+                                                                                strokeWidth: 2, color: Colors.white),
+                                                                          )
+                                                                        : const Text('Gün Kapat'),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: AppColors.primary,
+                                                foregroundColor: Colors.white,
+                                                shape: const StadiumBorder(),
+                                              ),
+                                              child: const Text('Günü Kapat'),
+                                            ),
+                                          ],
+                                        )
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           ),
-                          const SizedBox(height: 24),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('İadeler', style: Theme.of(context).textTheme.titleSmall),
-                                    const SizedBox(height: 12),
-                                    Row(children: [const Expanded(child: Text('Nakit iadeler:')), const Text('0 ₺')]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [const Expanded(child: Text('Kart iadeleri:')), const Text('0 ₺')]),
-                                    const SizedBox(height: 10),
-                                    Divider(color: Theme.of(context).dividerColor.withOpacity(.3)),
-                                    const SizedBox(height: 10),
-                                    Row(children: [const Expanded(child: Text('Toplam iadeler:')), const Text('0 ₺')]),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 24),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Beklenen Durum', style: Theme.of(context).textTheme.titleSmall),
-                                    const SizedBox(height: 12),
-                                    Row(children: [
-                                      const Expanded(child: Text('Toplam İşlem Sayısı:')),
-                                      const Text('0')
-                                    ]),
-                                    const SizedBox(height: 10),
-                                    Row(children: [
-                                      const Expanded(child: Text('Beklenen Kapanış Bakiyesi:')),
-                                      const Text('0 ₺')
-                                    ]),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              const Spacer(),
-                              ElevatedButton(
-                                onPressed: () {},
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.white,
-                                  shape: const StadiumBorder(),
-                                ),
-                                child: const Text('Günü Kapat'),
-                              ),
-                            ],
-                          )
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   );
                 case 'overview':
@@ -301,13 +610,18 @@ class _FastSalePageState extends State<FastSalePage> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 ElevatedButton(
-                                  onPressed: () => setSheet(() => selectedKey = 'open_day'),
+                                  onPressed: () => setSheet(
+                                    () => selectedKey =
+                                        (selectedCash?.hasActiveSession ?? false) ? 'active_session' : 'open_day',
+                                  ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primary,
                                     foregroundColor: Colors.white,
                                     shape: const StadiumBorder(),
                                   ),
-                                  child: const Text('Yeni Gün Aç'),
+                                  child: Text(
+                                    (selectedCash?.hasActiveSession ?? false) ? 'Aktif Oturumu Yönet' : 'Yeni Gün Aç',
+                                  ),
                                 ),
                               ],
                             ),
@@ -436,6 +750,7 @@ class _FastSalePageState extends State<FastSalePage> {
                                 Padding(
                                   padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
                                   child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Builder(
                                         builder: (ctx) => IconButton(
@@ -445,36 +760,6 @@ class _FastSalePageState extends State<FastSalePage> {
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      Expanded(
-                                        child: SegmentedButton<String>(
-                                          segments: [
-                                            const ButtonSegment(
-                                              value: 'overview',
-                                              label: Text('Genel Bakış'),
-                                              icon: Icon(Icons.dashboard_rounded),
-                                            ),
-                                            ButtonSegment(
-                                              value: 'open_day',
-                                              label: const Text('Gün Aç'),
-                                              icon: const Icon(Icons.wb_sunny_outlined),
-                                              enabled: !(selectedCash?.hasActiveSession ?? false),
-                                            ),
-                                            const ButtonSegment(
-                                              value: 'active_session',
-                                              label: Text('Aktif Oturum'),
-                                              icon: Icon(Icons.play_circle_outline),
-                                            ),
-                                          ],
-                                          selected: {selectedKey},
-                                          onSelectionChanged: (newSelection) {
-                                            if (newSelection.isEmpty) return;
-                                            final String next = newSelection.first;
-                                            final bool isOpenDayDisabled = (selectedCash?.hasActiveSession ?? false);
-                                            if (next == 'open_day' && isOpenDayDisabled) return;
-                                            setSheet(() => selectedKey = next);
-                                          },
-                                        ),
-                                      ),
                                       const SizedBox(width: 8),
                                       IconButton(
                                         onPressed: () => Navigator.of(context).pop(),
@@ -485,6 +770,99 @@ class _FastSalePageState extends State<FastSalePage> {
                                   ),
                                 ),
                                 const Divider(height: 1),
+                                SizedBox(height: 16),
+                                CustomSlidingSegmentedControl<String>(
+                                  key: ValueKey('$selectedKey:$segmentNonce'),
+                                  initialValue: selectedKey,
+                                  fixedWidth: null,
+                                  children: {
+                                    'overview': Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.dashboard_rounded, size: 18),
+                                          const SizedBox(width: 8),
+                                          Text('Genel Bakış',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelMedium
+                                                  ?.copyWith(fontWeight: FontWeight.w600)),
+                                        ],
+                                      ),
+                                    ),
+                                    'open_day': Opacity(
+                                      opacity: (selectedCash?.hasActiveSession ?? false) ? .35 : 1,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.wb_sunny_outlined, size: 18),
+                                            const SizedBox(width: 8),
+                                            Text('Gün Aç',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelMedium
+                                                    ?.copyWith(fontWeight: FontWeight.w600)),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    'active_session': Opacity(
+                                      opacity: (selectedCash?.hasActiveSession ?? false) ? 1 : .35,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.play_circle_outline, size: 18),
+                                            const SizedBox(width: 8),
+                                            Text('Aktif',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelMedium
+                                                    ?.copyWith(fontWeight: FontWeight.w600)),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  },
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(.5),
+                                    borderRadius: BorderRadius.circular(32),
+                                    border: Border.all(
+                                      color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.6),
+                                    ),
+                                  ),
+                                  thumbDecoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    borderRadius: BorderRadius.circular(28),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.primary.withOpacity(.25),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOutCubic,
+                                  onValueChanged: (value) {
+                                    final String v = value;
+                                    final bool isOpenDayDisabled = (selectedCash?.hasActiveSession ?? false);
+                                    final bool isActiveSessionDisabled = !(selectedCash?.hasActiveSession ?? false);
+                                    if (v == 'open_day' && isOpenDayDisabled) {
+                                      setSheet(() => segmentNonce += 1);
+                                      return;
+                                    }
+                                    if (v == 'active_session' && isActiveSessionDisabled) {
+                                      setSheet(() => segmentNonce += 1);
+                                      return;
+                                    }
+                                    setSheet(() => selectedKey = v);
+                                  },
+                                ),
                                 Expanded(
                                   child: SingleChildScrollView(
                                     padding: const EdgeInsets.only(right: 8, bottom: 16),
