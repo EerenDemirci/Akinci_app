@@ -57,7 +57,7 @@ class AuthService {
       "password": password,
       "device_name": deviceId,
       "firebase_device_token": "token??",
-      "revoke_other_tokens": true
+      "revoke_other_tokens": false
     });
     if (result.statusCode == 200) {
       Config.storage.write(key: "access_token", value: result.data['data']['token']);

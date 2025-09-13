@@ -30,7 +30,6 @@ import 'package:synclist/src/features/Settings/presentation/page/edit_profile_pa
 import 'package:synclist/src/features/Splash/presentation/pages/splash_page.dart';
 import 'package:synclist/src/widgets/permission_widget_example.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/NavBar/pages/navbar.dart';
@@ -146,8 +145,18 @@ Future<GoRouter> createRouter() async {
         ),
       ),
       GoRoute(
-        path: '/retail-detail',
-        builder: (context, state) => RetailDetailPage(),
+        path: '/retail-detail/:saleId',
+        builder: (context, state) {
+          final saleIdStr = state.pathParameters['saleId'];
+          final saleId = int.tryParse(saleIdStr ?? '');
+          if (saleId == null) {
+            // Invalid ID, redirect or show error
+            return const Scaffold(
+              body: Center(child: Text('Geçersiz satış ID')),
+            );
+          }
+          return RetailDetailPageWrapper(saleId: saleId);
+        },
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
@@ -189,7 +198,7 @@ Future<GoRouter> createRouter() async {
             path: '/retail',
             parentNavigatorKey: _shellNavigatorKey,
             pageBuilder: (context, state) {
-              return const NoTransitionPage(key: ValueKey('retail'), child: RetailPage());
+              return const NoTransitionPage(key: ValueKey('retail'), child: RetailPageWrapper());
             },
           ),
         ],

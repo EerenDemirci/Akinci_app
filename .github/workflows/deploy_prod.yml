@@ -16,7 +16,7 @@ jobs:
     secrets: inherit
     with:
       flavor: "prod"
-      package-name: "app.synclist.app"
+      package-name: "app.easytradehizlisatis.app"
   git-release:
     needs: [deploy-android]
     uses: ./.github/workflows/git_release.yml

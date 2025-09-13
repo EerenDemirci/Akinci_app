@@ -6,7 +6,9 @@ part of 'list_products_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ListProductsModelImpl _$$ListProductsModelImplFromJson(Map<String, dynamic> json) => _$ListProductsModelImpl(
+_$ListProductsModelImpl _$$ListProductsModelImplFromJson(
+        Map<String, dynamic> json) =>
+    _$ListProductsModelImpl(
       id: (json['id'] as num).toInt(),
       companyId: (json['company_id'] as num).toInt(),
       name: json['name'] as String,
@@ -14,7 +16,9 @@ _$ListProductsModelImpl _$$ListProductsModelImplFromJson(Map<String, dynamic> js
       barcode: json['barcode'] as String?,
       description: json['description'],
       isWeighted: json['is_weighted'] as bool,
-      type: json['type'] == null ? null : Type.fromJson(json['type'] as Map<String, dynamic>),
+      type: json['type'] == null
+          ? null
+          : Type.fromJson(json['type'] as Map<String, dynamic>),
       isActive: json['is_active'] as bool,
       gtipCode: json['gtip_code'],
       shelfNumber: json['shelf_number'],
@@ -22,24 +26,38 @@ _$ListProductsModelImpl _$$ListProductsModelImplFromJson(Map<String, dynamic> js
       criticalStockLevel: json['critical_stock_level'] as String?,
       accountBuyingPrice: (json['account_buying_price'] as num?)?.toInt(),
       accountSellingPrice: (json['account_selling_price'] as num?)?.toInt(),
-      accountTaxRate:
-          json['account_tax_rate'] == null ? null : TaxRate.fromJson(json['account_tax_rate'] as Map<String, dynamic>),
-      accountCurrency:
-          json['account_currency'] == null ? null : Currency.fromJson(json['account_currency'] as Map<String, dynamic>),
+      accountTaxRate: json['account_tax_rate'] == null
+          ? null
+          : TaxRate.fromJson(json['account_tax_rate'] as Map<String, dynamic>),
+      accountCurrency: json['account_currency'] == null
+          ? null
+          : Currency.fromJson(json['account_currency'] as Map<String, dynamic>),
       retailBuyingPrice: (json['retail_buying_price'] as num?)?.toInt(),
       retailSellingPrice: (json['retail_selling_price'] as num?)?.toInt(),
-      retailTaxRate:
-          json['retail_tax_rate'] == null ? null : TaxRate.fromJson(json['retail_tax_rate'] as Map<String, dynamic>),
-      retailCurrency:
-          json['retail_currency'] == null ? null : Currency.fromJson(json['retail_currency'] as Map<String, dynamic>),
-      unitCode: json['unit_code'] == null ? null : Type.fromJson(json['unit_code'] as Map<String, dynamic>),
+      retailTaxRate: json['retail_tax_rate'] == null
+          ? null
+          : TaxRate.fromJson(json['retail_tax_rate'] as Map<String, dynamic>),
+      retailCurrency: json['retail_currency'] == null
+          ? null
+          : Currency.fromJson(json['retail_currency'] as Map<String, dynamic>),
+      unitCode: json['unit_code'] == null
+          ? null
+          : Type.fromJson(json['unit_code'] as Map<String, dynamic>),
       stockQuantity: (json['stock_quantity'] as num?)?.toInt(),
-      createdAt: json['created_at'] == null ? null : DateTime.parse(json['created_at'] as String),
-      updatedAt: json['updated_at'] == null ? null : DateTime.parse(json['updated_at'] as String),
-      status: json['status'] == null ? null : Status.fromJson(json['status'] as Map<String, dynamic>),
+      createdAt: json['created_at'] == null
+          ? null
+          : DateTime.parse(json['created_at'] as String),
+      updatedAt: json['updated_at'] == null
+          ? null
+          : DateTime.parse(json['updated_at'] as String),
+      status: json['status'] == null
+          ? null
+          : Status.fromJson(json['status'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$$ListProductsModelImplToJson(_$ListProductsModelImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$ListProductsModelImplToJson(
+        _$ListProductsModelImpl instance) =>
+    <String, dynamic>{
       'id': instance.id,
       'company_id': instance.companyId,
       'name': instance.name,
@@ -68,25 +86,29 @@ Map<String, dynamic> _$$ListProductsModelImplToJson(_$ListProductsModelImpl inst
       'status': instance.status,
     };
 
-_$CurrencyImpl _$$CurrencyImplFromJson(Map<String, dynamic> json) => _$CurrencyImpl(
+_$CurrencyImpl _$$CurrencyImplFromJson(Map<String, dynamic> json) =>
+    _$CurrencyImpl(
       value: json['value'] as String?,
       label: json['label'] as String?,
       symbol: json['symbol'] as String?,
     );
 
-Map<String, dynamic> _$$CurrencyImplToJson(_$CurrencyImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$CurrencyImplToJson(_$CurrencyImpl instance) =>
+    <String, dynamic>{
       'value': instance.value,
       'label': instance.label,
       'symbol': instance.symbol,
     };
 
-_$TaxRateImpl _$$TaxRateImplFromJson(Map<String, dynamic> json) => _$TaxRateImpl(
+_$TaxRateImpl _$$TaxRateImplFromJson(Map<String, dynamic> json) =>
+    _$TaxRateImpl(
       value: json['value'] as String?,
       label: json['label'] as String?,
       percentage: (json['percentage'] as num?)?.toInt(),
     );
 
-Map<String, dynamic> _$$TaxRateImplToJson(_$TaxRateImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$TaxRateImplToJson(_$TaxRateImpl instance) =>
+    <String, dynamic>{
       'value': instance.value,
       'label': instance.label,
       'percentage': instance.percentage,
@@ -98,7 +120,8 @@ _$StatusImpl _$$StatusImplFromJson(Map<String, dynamic> json) => _$StatusImpl(
       color: json['color'] as String?,
     );
 
-Map<String, dynamic> _$$StatusImplToJson(_$StatusImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$StatusImplToJson(_$StatusImpl instance) =>
+    <String, dynamic>{
       'value': instance.value,
       'label': instance.label,
       'color': instance.color,
@@ -109,15 +132,20 @@ _$TypeImpl _$$TypeImplFromJson(Map<String, dynamic> json) => _$TypeImpl(
       label: json['label'] as String?,
     );
 
-Map<String, dynamic> _$$TypeImplToJson(_$TypeImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$TypeImplToJson(_$TypeImpl instance) =>
+    <String, dynamic>{
       'value': instance.value,
       'label': instance.label,
     };
 
 _$MetaImpl _$$MetaImplFromJson(Map<String, dynamic> json) => _$MetaImpl(
-      searchableColumns: (json['searchableColumns'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      sortableColumns: (json['sortableColumns'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      filters: _lp_asList(json['filters']),
+      searchableColumns: (json['searchableColumns'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      sortableColumns: (json['sortableColumns'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      filters: json['filters'] as List<dynamic>,
       availableFilters: (json['availableFilters'] as List<dynamic>?)
           ?.map((e) => AvailableFilter.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -131,12 +159,15 @@ _$MetaImpl _$$MetaImplFromJson(Map<String, dynamic> json) => _$MetaImpl(
       from: (json['from'] as num?)?.toInt(),
       to: (json['to'] as num?)?.toInt(),
       totalPages: (json['total_pages'] as num?)?.toInt(),
-      perPageOptions: (json['per_page_options'] as List<dynamic>?)?.map((e) => (e as num).toInt()).toList(),
+      perPageOptions: (json['per_page_options'] as List<dynamic>?)
+          ?.map((e) => (e as num).toInt())
+          .toList(),
       prefix: json['prefix'] as String?,
       debounceDelay: (json['debounceDelay'] as num).toInt(),
     );
 
-Map<String, dynamic> _$$MetaImplToJson(_$MetaImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$MetaImplToJson(_$MetaImpl instance) =>
+    <String, dynamic>{
       'searchableColumns': instance.searchableColumns,
       'sortableColumns': instance.sortableColumns,
       'filters': instance.filters,
@@ -156,25 +187,24 @@ Map<String, dynamic> _$$MetaImplToJson(_$MetaImpl instance) => <String, dynamic>
       'debounceDelay': instance.debounceDelay,
     };
 
-// Local helper to coerce values that may be Map or List into a List
-List<dynamic> _lp_asList(Object? value) {
-  if (value is List) return value;
-  if (value is Map) return value.entries.toList();
-  return <dynamic>[];
-}
-
-_$AvailableFilterImpl _$$AvailableFilterImplFromJson(Map<String, dynamic> json) => _$AvailableFilterImpl(
+_$AvailableFilterImpl _$$AvailableFilterImplFromJson(
+        Map<String, dynamic> json) =>
+    _$AvailableFilterImpl(
       type: json['type'] as String,
       column: json['column'] as String,
       label: json['label'] as String,
-      options: (json['options'] as List<dynamic>).map((e) => Type.fromJson(e as Map<String, dynamic>)).toList(),
+      options: (json['options'] as List<dynamic>)
+          .map((e) => Type.fromJson(e as Map<String, dynamic>))
+          .toList(),
       availableFilterDefault: json['default'],
       multiple: json['multiple'] as bool,
       placeholder: json['placeholder'] as String,
       selectedValue: json['selectedValue'],
     );
 
-Map<String, dynamic> _$$AvailableFilterImplToJson(_$AvailableFilterImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$AvailableFilterImplToJson(
+        _$AvailableFilterImpl instance) =>
+    <String, dynamic>{
       'type': instance.type,
       'column': instance.column,
       'label': instance.label,

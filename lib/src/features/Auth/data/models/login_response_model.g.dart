@@ -6,14 +6,20 @@ part of 'login_response_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$LoginResponseModelImpl _$$LoginResponseModelImplFromJson(Map<String, dynamic> json) => _$LoginResponseModelImpl(
+_$LoginResponseModelImpl _$$LoginResponseModelImplFromJson(
+        Map<String, dynamic> json) =>
+    _$LoginResponseModelImpl(
       success: json['success'] as bool,
       message: json['message'] as String,
       data: Data.fromJson(json['data'] as Map<String, dynamic>),
-      user: json['user'] == null ? null : User.fromJson(json['user'] as Map<String, dynamic>),
+      user: json['user'] == null
+          ? null
+          : User.fromJson(json['user'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$$LoginResponseModelImplToJson(_$LoginResponseModelImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$LoginResponseModelImplToJson(
+        _$LoginResponseModelImpl instance) =>
+    <String, dynamic>{
       'success': instance.success,
       'message': instance.message,
       'data': instance.data,
@@ -21,13 +27,16 @@ Map<String, dynamic> _$$LoginResponseModelImplToJson(_$LoginResponseModelImpl in
     };
 
 _$DataImpl _$$DataImplFromJson(Map<String, dynamic> json) => _$DataImpl(
-      user: json['user'] == null ? null : User.fromJson(json['user'] as Map<String, dynamic>),
+      user: json['user'] == null
+          ? null
+          : User.fromJson(json['user'] as Map<String, dynamic>),
       token: json['token'] as String,
       tokenType: json['token_type'] as String,
       expiresIn: (json['expires_in'] as num).toInt(),
     );
 
-Map<String, dynamic> _$$DataImplToJson(_$DataImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$DataImplToJson(_$DataImpl instance) =>
+    <String, dynamic>{
       'user': instance.user,
       'token': instance.token,
       'token_type': instance.tokenType,
@@ -40,14 +49,24 @@ _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
       email: json['email'] as String?,
       phoneNumber: json['phone_number'],
       avatarUrl: json['avatar_url'] as String?,
-      emailVerifiedAt: json['email_verified_at'] == null ? null : DateTime.parse(json['email_verified_at'] as String),
-      roles: (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      createdAt: json['created_at'] == null ? null : DateTime.parse(json['created_at'] as String),
-      updatedAt: json['updated_at'] == null ? null : DateTime.parse(json['updated_at'] as String),
-      company: json['company'] == null ? null : Company.fromJson(json['company'] as Map<String, dynamic>),
+      emailVerifiedAt: json['email_verified_at'] == null
+          ? null
+          : DateTime.parse(json['email_verified_at'] as String),
+      roles:
+          (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList(),
+      createdAt: json['created_at'] == null
+          ? null
+          : DateTime.parse(json['created_at'] as String),
+      updatedAt: json['updated_at'] == null
+          ? null
+          : DateTime.parse(json['updated_at'] as String),
+      company: json['company'] == null
+          ? null
+          : Company.fromJson(json['company'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
+    <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'email': instance.email,
@@ -60,7 +79,8 @@ Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) => <String, dynamic>
       'company': instance.company,
     };
 
-_$CompanyImpl _$$CompanyImplFromJson(Map<String, dynamic> json) => _$CompanyImpl(
+_$CompanyImpl _$$CompanyImplFromJson(Map<String, dynamic> json) =>
+    _$CompanyImpl(
       id: (json['id'] as num?)?.toInt(),
       name: json['name'] as String?,
       tradeName: json['trade_name'] as String?,
@@ -72,7 +92,8 @@ _$CompanyImpl _$$CompanyImplFromJson(Map<String, dynamic> json) => _$CompanyImpl
       isActive: json['is_active'] as bool?,
     );
 
-Map<String, dynamic> _$$CompanyImplToJson(_$CompanyImpl instance) => <String, dynamic>{
+Map<String, dynamic> _$$CompanyImplToJson(_$CompanyImpl instance) =>
+    <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'trade_name': instance.tradeName,

@@ -1,0 +1,111 @@
+import 'dart:convert';
+import 'package:synclist/src/core/network/base_response.dart';
+import 'package:synclist/src/core/network/rest_api_service.dart';
+import 'package:synclist/src/features/Retail/data/models/list_retail_sales_model.dart';
+import 'package:synclist/src/features/Retail/data/models/retail_sales_detail_model.dart';
+
+abstract class IRetailRepository {
+  Future<BaseResponse<List<ListRetailSalesModel>>?> getListRetailSales(
+      String? direction, List<String>? filters, int page, int perPage, String search, String sort);
+  Future<BaseResponse<RetailSalesDetailModel>> getRetailSalesDetail(int id);
+}
+
+class RetailRepository extends IRetailRepository {
+  @override
+  Future<BaseResponse<List<ListRetailSalesModel>>?> getListRetailSales(
+      String? direction, List<String>? filters, int page, int perPage, String search, String sort) async {
+    try {
+      // Build query parameters map
+      final Map<String, dynamic> queryParams = {
+        'page': page,
+        'per_page': perPage,
+        'search': search,
+      };
+
+      // Add optional parameters if they are not null or empty
+      if (direction != null && direction.isNotEmpty) {
+        queryParams['direction'] = direction;
+      }
+
+      if (filters != null && filters.isNotEmpty) {
+        queryParams['filters'] = filters;
+      }
+
+      if (sort.isNotEmpty) {
+        queryParams['sort'] = sort;
+      }
+
+      final result = await RestApiService.instance.dio.get(
+        '/company/retail-sales',
+        queryParameters: queryParams,
+      );
+
+      // Handle non-JSON (e.g., HTML) responses gracefully
+      final dynamic body = result.data;
+      if (body is String) {
+        final String trimmed = body.trimLeft();
+        final bool looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+        if (!looksJson) {
+          return BaseResponse<List<ListRetailSalesModel>>(
+            data: null,
+            message: 'Beklenmeyen yanıt formatı (HTML). Lütfen API yanıtını kontrol edin.',
+            success: false,
+          );
+        }
+      }
+
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<List<ListRetailSalesModel>>.fromJson(
+        jsonMap,
+        (json) {
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          dynamic listDynamic = raw;
+
+          // Handle different response formats
+          if (raw is Map<String, dynamic>) {
+            if (raw['data'] is List) {
+              listDynamic = raw['data'];
+            } else if (raw['items'] is List) {
+              listDynamic = raw['items'];
+            } else {
+              // Fallback: take the first list value if present
+              final firstList = raw.values.firstWhere(
+                (v) => v is List,
+                orElse: () => <dynamic>[],
+              );
+              listDynamic = firstList;
+            }
+          }
+
+          final List<dynamic> list = (listDynamic as List?) ?? <dynamic>[];
+          return list
+              .map((e) => ListRetailSalesModel.fromJson(
+                    e is String ? jsonDecode(e) as Map<String, dynamic> : e as Map<String, dynamic>,
+                  ))
+              .toList();
+        },
+      );
+    } catch (e) {
+      print(e);
+      return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<RetailSalesDetailModel>> getRetailSalesDetail(int id) async {
+    try {
+      final result = await RestApiService.instance.dio.get('/company/retail-sales/$id');
+      return BaseResponse<RetailSalesDetailModel>.fromJson(
+          result.data, (json) => RetailSalesDetailModel.fromJson(json));
+    } catch (e) {
+      print(e);
+      return BaseResponse<RetailSalesDetailModel>(
+        data: null,
+        message: 'Perakende satış detayı yüklenirken bir hata oluştu',
+        success: false,
+      );
+    }
+  }
+}

@@ -98,7 +98,7 @@ jobs:
         if: false # Sadece ihtiyaç olursa etkinleştirin
         uses: r0adkll/upload-google-play@v1.0.19
         with:
-          packageName: app.synclist.app
+          packageName: app.easytradehizlisatis.app
           track: internal
           status: draft
           releaseFiles: ${{ env.AAB_PATH }}

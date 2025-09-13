@@ -62,6 +62,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '571681980851',
     projectId: 'synclist-adfb8',
     storageBucket: 'synclist-adfb8.firebasestorage.app',
-    iosBundleId: 'app.synclist.app',
+    iosBundleId: 'app.easytradehizlisatis.app',
   );
 }

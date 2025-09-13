@@ -14,6 +14,9 @@ import 'package:synclist/src/features/List/presentation/Blocs/workspaceIdBloc/wo
 import 'package:synclist/src/features/List/presentation/Blocs/itemPaginationBloc/item_pagination_bloc.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/getListDetailsBloc/get_list_details_bloc.dart';
 import 'package:synclist/src/features/List/presentation/Blocs/listBloc/sharing_area_bloc.dart';
+import 'package:synclist/src/features/Retail/data/repositories/retail_repository.dart';
+import 'package:synclist/src/features/Retail/presentation/bloc/retail_bloc.dart';
+import 'package:synclist/src/features/Retail/presentation/bloc/retail_detail_bloc.dart';
 import 'package:synclist/src/features/Settings/data/repository/settings_repository.dart';
 import 'package:synclist/src/features/Settings/presentation/Blocs/bloc/get_user_bloc.dart';
 import 'package:flutter/material.dart';
@@ -111,6 +114,7 @@ class _MyAppState extends State<MyApp> {
           RepositoryProvider(create: (context) => ListRepository()),
           RepositoryProvider(create: (context) => SettingsRepository()),
           RepositoryProvider(create: (context) => FastSaleRepository()),
+          RepositoryProvider(create: (context) => RetailRepository()),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -149,6 +153,12 @@ class _MyAppState extends State<MyApp> {
             BlocProvider(
               create: (context) => ListCashBoxesBloc(fastSaleRepository: context.read<FastSaleRepository>())
                 ..add(ListCashBoxesEvent.getListCashBoxes()),
+            ),
+            BlocProvider(
+              create: (context) => RetailBloc(retailRepository: context.read<RetailRepository>()),
+            ),
+            BlocProvider(
+              create: (context) => RetailDetailBloc(retailRepository: context.read<RetailRepository>()),
             ),
             BlocProvider(
               create: (context) => ActiveListEodBloc(fastSaleRepository: context.read<FastSaleRepository>())

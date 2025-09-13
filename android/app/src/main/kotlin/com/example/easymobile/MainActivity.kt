@@ -1,4 +1,4 @@
-package app.synclist.app
+package app.easytradehizlisatis.app
 
 import io.flutter.embedding.android.FlutterActivity
 

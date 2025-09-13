@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/constant/app_dimensions.dart';
 import 'package:synclist/src/widgets/app_button.dart';
-
+import '../../data/models/list_retail_sales_model.dart';
+import '../../data/repositories/retail_repository.dart';
+import '../bloc/retail_bloc.dart';
 import '../../../../widgets/app_card.dart';
 
 class RetailPage extends StatefulWidget {
@@ -14,45 +17,53 @@ class RetailPage extends StatefulWidget {
   State<RetailPage> createState() => _RetailPageState();
 }
 
+class RetailPageWrapper extends StatelessWidget {
+  const RetailPageWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => RetailBloc(retailRepository: RetailRepository())..add(const LoadRetailSalesEvent()),
+      child: const RetailPage(),
+    );
+  }
+}
+
 class _RetailPageState extends State<RetailPage> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedFilter = 'Tümü';
 
-  // Mock data for sales
-  final List<Map<String, dynamic>> _salesData = [
-    {
-      'id': 'EAS-2025-00001',
-      'date': '04.09.2025 11:18',
-      'customer': 'Kerim Altun',
-      'total': '100 ₺',
-      'paymentStatus': 'Ödendi',
-      'orderStatus': 'Tamamlandı',
-      'items': ['Perakende Müşteri (Merkez Şube)'],
-    },
-    {
-      'id': 'EAS-2025-00002',
-      'date': '04.09.2025 10:30',
-      'customer': 'Ayşe Yılmaz',
-      'total': '250 ₺',
-      'paymentStatus': 'Bekliyor',
-      'orderStatus': 'Hazırlanıyor',
-      'items': ['Süt', 'Ekmek', 'Yumurta'],
-    },
-    {
-      'id': 'EAS-2025-00003',
-      'date': '04.09.2025 09:15',
-      'customer': 'Mehmet Demir',
-      'total': '75 ₺',
-      'paymentStatus': 'Ödendi',
-      'orderStatus': 'Tamamlandı',
-      'items': ['Çay', 'Şeker'],
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    // Debounce search to avoid too many API calls
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted) {
+        _loadRetailSales();
+      }
+    });
+  }
+
+  void _loadRetailSales() {
+    List<String>? filters;
+    if (_selectedFilter != 'Tümü') {
+      filters = [_selectedFilter];
+    }
+
+    context.read<RetailBloc>().add(LoadRetailSalesEvent(
+          search: _searchController.text.trim(),
+          filters: filters,
+          page: 1,
+          perPage: 20,
+        ));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final filteredSales = _getFilteredSales();
-
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
       body: SafeArea(
@@ -66,11 +77,29 @@ class _RetailPageState extends State<RetailPage> {
 
             // Sales List
             Expanded(
-              child: _buildSalesList(filteredSales),
+              child: BlocBuilder<RetailBloc, RetailState>(
+                builder: (context, state) {
+                  if (state is RetailLoading) {
+                    return _buildLoadingState();
+                  } else if (state is RetailLoaded) {
+                    return _buildSalesList(state.sales);
+                  } else if (state is RetailError) {
+                    return _buildErrorState(state.message);
+                  }
+                  return _buildEmptyState();
+                },
+              ),
             ),
 
             // Bottom Statistics
-            _buildBottomStats(filteredSales),
+            BlocBuilder<RetailBloc, RetailState>(
+              builder: (context, state) {
+                if (state is RetailLoaded) {
+                  return _buildBottomStats(state);
+                }
+                return const SizedBox.shrink();
+              },
+            ),
           ],
         ),
       ),
@@ -154,7 +183,6 @@ class _RetailPageState extends State<RetailPage> {
             ),
             child: TextField(
               controller: _searchController,
-              onChanged: (value) => setState(() {}),
               decoration: InputDecoration(
                 hintText: 'Satış no, müşteri adı veya kasiyer ara...',
                 hintStyle: TextStyle(
@@ -200,7 +228,10 @@ class _RetailPageState extends State<RetailPage> {
   Widget _buildFilterChip(String label) {
     final isSelected = _selectedFilter == label;
     return GestureDetector(
-      onTap: () => setState(() => _selectedFilter = label),
+      onTap: () {
+        setState(() => _selectedFilter = label);
+        _loadRetailSales();
+      },
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: AppDimensions.paddingM,
@@ -225,23 +256,36 @@ class _RetailPageState extends State<RetailPage> {
     );
   }
 
-  Widget _buildSalesList(List<Map<String, dynamic>> sales) {
+  Widget _buildSalesList(List<ListRetailSalesModel> sales) {
     if (sales.isEmpty) {
       return _buildEmptyState();
     }
 
     return Container(
       color: AppColors.white,
-      child: ListView.separated(
-        padding: EdgeInsets.all(AppDimensions.paddingL),
-        itemCount: sales.length,
-        separatorBuilder: (context, index) => SizedBox(height: AppDimensions.spacingM),
-        itemBuilder: (context, index) => _buildSaleCard(sales[index]),
+      child: RefreshIndicator(
+        onRefresh: () async {
+          context.read<RetailBloc>().add(RefreshRetailSalesEvent(
+                search: _searchController.text.trim(),
+                filters: _selectedFilter != 'Tümü' ? [_selectedFilter] : null,
+              ));
+        },
+        child: ListView.separated(
+          padding: EdgeInsets.all(AppDimensions.paddingL),
+          itemCount: sales.length,
+          separatorBuilder: (context, index) => SizedBox(height: AppDimensions.spacingM),
+          itemBuilder: (context, index) => _buildSaleCard(sales[index]),
+        ),
       ),
     );
   }
 
-  Widget _buildSaleCard(Map<String, dynamic> sale) {
+  Widget _buildSaleCard(ListRetailSalesModel sale) {
+    final formattedDate =
+        '${sale.saleDate.day.toString().padLeft(2, '0')}.${sale.saleDate.month.toString().padLeft(2, '0')}.${sale.saleDate.year} ${sale.saleDate.hour.toString().padLeft(2, '0')}:${sale.saleDate.minute.toString().padLeft(2, '0')}';
+    final customerName = sale.customer.fullName;
+    final totalAmount = '${sale.totalAmount} ${sale.currency}';
+
     return AppCard(
       padding: EdgeInsets.all(AppDimensions.paddingL),
       backgroundColor: AppColors.white,
@@ -257,7 +301,7 @@ class _RetailPageState extends State<RetailPage> {
             children: [
               Expanded(
                 child: Text(
-                  sale['id'],
+                  sale.saleNumber,
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
@@ -265,7 +309,7 @@ class _RetailPageState extends State<RetailPage> {
                   ),
                 ),
               ),
-              _buildStatusChip(sale['orderStatus']),
+              _buildStatusChip(sale.status),
             ],
           ),
 
@@ -281,7 +325,7 @@ class _RetailPageState extends State<RetailPage> {
               ),
               SizedBox(width: AppDimensions.spacingXS),
               Text(
-                sale['date'],
+                formattedDate,
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: AppColors.textTertiary,
@@ -302,7 +346,30 @@ class _RetailPageState extends State<RetailPage> {
               SizedBox(width: AppDimensions.spacingXS),
               Expanded(
                 child: Text(
-                  sale['customer'],
+                  customerName,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: AppDimensions.spacingXS),
+
+          // Cashier Info
+          Row(
+            children: [
+              Icon(
+                Icons.badge,
+                size: 16.sp,
+                color: AppColors.textTertiary,
+              ),
+              SizedBox(width: AppDimensions.spacingXS),
+              Expanded(
+                child: Text(
+                  'Kasiyer: ${sale.user.name}',
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.textTertiary,
@@ -319,14 +386,14 @@ class _RetailPageState extends State<RetailPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                sale['total'],
+                totalAmount,
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              _buildPaymentStatusChip(sale['paymentStatus']),
+              _buildPaymentStatusChip(sale.paymentStatus),
             ],
           ),
 
@@ -342,7 +409,7 @@ class _RetailPageState extends State<RetailPage> {
                   type: AppButtonType.outline,
                   height: 36,
                   fontSize: 12.sp,
-                  onPressed: () => context.push("/retail-detail"),
+                  onPressed: () => context.push("/retail-detail/${sale.id}"),
                 ),
               ),
               SizedBox(width: AppDimensions.spacingS),
@@ -433,18 +500,21 @@ class _RetailPageState extends State<RetailPage> {
   }
 
   Widget _buildEmptyState() {
+    final hasSearch = _searchController.text.trim().isNotEmpty;
+    final hasFilter = _selectedFilter != 'Tümü';
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.receipt_long,
+            hasSearch || hasFilter ? Icons.search_off : Icons.receipt_long,
             size: 64.sp,
             color: AppColors.textTertiary,
           ),
           SizedBox(height: AppDimensions.spacingL),
           Text(
-            'Henüz satış kaydı yok',
+            hasSearch || hasFilter ? 'Arama sonucu bulunamadı' : 'Henüz satış kaydı yok',
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.w600,
@@ -453,20 +523,81 @@ class _RetailPageState extends State<RetailPage> {
           ),
           SizedBox(height: AppDimensions.spacingS),
           Text(
-            'İlk satışınızı yapmak için "Yeni Satış" butonuna tıklayın',
+            hasSearch || hasFilter
+                ? 'Aradığınız kriterlere uygun satış bulunamadı. Arama terimini değiştirmeyi veya filtreleri temizlemeyi deneyin.'
+                : 'İlk satışınızı yapmak için "Yeni Satış" butonuna tıklayın',
             style: TextStyle(
               fontSize: 14.sp,
               color: AppColors.textTertiary,
             ),
             textAlign: TextAlign.center,
           ),
+          if (hasSearch || hasFilter) ...[
+            SizedBox(height: AppDimensions.spacingL),
+            AppButton(
+              text: 'Filtreleri Temizle',
+              type: AppButtonType.outline,
+              onPressed: () {
+                _searchController.clear();
+                setState(() => _selectedFilter = 'Tümü');
+                _loadRetailSales();
+              },
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildBottomStats(List<Map<String, dynamic>> sales) {
-    final totalSales = sales.length;
+  Widget _buildLoadingState() {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
+  Widget _buildErrorState(String message) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 64.sp,
+            color: AppColors.error,
+          ),
+          SizedBox(height: AppDimensions.spacingL),
+          Text(
+            'Hata',
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          SizedBox(height: AppDimensions.spacingS),
+          Text(
+            message,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: AppColors.textTertiary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: AppDimensions.spacingL),
+          AppButton(
+            text: 'Tekrar Dene',
+            type: AppButtonType.primary,
+            onPressed: _loadRetailSales,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomStats(RetailLoaded state) {
+    final totalSales = state.totalItems;
+    final currentPage = state.currentPage;
+    final totalPages = state.totalPages;
 
     return Container(
       padding: EdgeInsets.all(AppDimensions.paddingL),
@@ -484,7 +615,7 @@ class _RetailPageState extends State<RetailPage> {
         children: [
           Expanded(
             child: Text(
-              'Toplam $totalSales kayıttan ${totalSales > 0 ? '1-${totalSales > 10 ? 10 : totalSales}' : '0'} arası gösteriliyor',
+              'Toplam $totalSales kayıt gösteriliyor',
               style: TextStyle(
                 fontSize: 12.sp,
                 color: AppColors.textTertiary,
@@ -492,7 +623,7 @@ class _RetailPageState extends State<RetailPage> {
             ),
           ),
           Text(
-            'Sayfa 1 / ${((totalSales / 10).ceil()).toString()}',
+            'Sayfa $currentPage / $totalPages',
             style: TextStyle(
               fontSize: 12.sp,
               color: AppColors.textTertiary,
@@ -520,59 +651,10 @@ class _RetailPageState extends State<RetailPage> {
     );
   }
 
-  List<Map<String, dynamic>> _getFilteredSales() {
-    var filtered = _salesData.where((sale) {
-      // Search filter
-      if (_searchController.text.isNotEmpty) {
-        final query = _searchController.text.toLowerCase();
-        if (!sale['id'].toLowerCase().contains(query) && !sale['customer'].toLowerCase().contains(query)) {
-          return false;
-        }
-      }
+  void _showSaleDetails(ListRetailSalesModel sale) {
+    final formattedDate =
+        '${sale.saleDate.day.toString().padLeft(2, '0')}.${sale.saleDate.month.toString().padLeft(2, '0')}.${sale.saleDate.year} ${sale.saleDate.hour.toString().padLeft(2, '0')}:${sale.saleDate.minute.toString().padLeft(2, '0')}';
 
-      // Status filter
-      if (_selectedFilter != 'Tümü') {
-        if (_selectedFilter == 'Ödendi' && sale['paymentStatus'] != 'Ödendi') {
-          return false;
-        }
-        if (_selectedFilter == 'Bekliyor' && sale['paymentStatus'] != 'Bekliyor') {
-          return false;
-        }
-        if (_selectedFilter == 'Tamamlandı' && sale['orderStatus'] != 'Tamamlandı') {
-          return false;
-        }
-      }
-
-      return true;
-    }).toList();
-
-    return filtered;
-  }
-
-  void _showNewSaleDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Yeni Satış'),
-        content: const Text('Yeni satış işlemi başlatılacak.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('İptal'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // TODO: Navigate to new sale page
-            },
-            child: const Text('Başlat'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showSaleDetails(Map<String, dynamic> sale) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -581,11 +663,16 @@ class _RetailPageState extends State<RetailPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Satış No: ${sale['id']}'),
-            Text('Müşteri: ${sale['customer']}'),
-            Text('Tarih: ${sale['date']}'),
-            Text('Toplam: ${sale['total']}'),
-            Text('Durum: ${sale['orderStatus']}'),
+            Text('Satış No: ${sale.saleNumber}'),
+            Text('Müşteri: ${sale.customer.fullName}'),
+            Text('Tarih: $formattedDate'),
+            Text('Ara Toplam: ${sale.subtotalAmount} ${sale.currency}'),
+            Text('İndirim: ${sale.discountAmount} ${sale.currency}'),
+            Text('Vergi: ${sale.taxAmount} ${sale.currency}'),
+            Text('Toplam: ${sale.totalAmount} ${sale.currency}'),
+            Text('Ödeme Durumu: ${sale.paymentStatus}'),
+            Text('Durum: ${sale.status}'),
+            Text('Kasiyer: ${sale.user.name}'),
           ],
         ),
         actions: [
@@ -598,16 +685,16 @@ class _RetailPageState extends State<RetailPage> {
     );
   }
 
-  void _printReceipt(Map<String, dynamic> sale) {
+  void _printReceipt(ListRetailSalesModel sale) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${sale['id']} fiş yazdırılıyor...'),
+        content: Text('${sale.saleNumber} fiş yazdırılıyor...'),
         backgroundColor: AppColors.success,
       ),
     );
   }
 
-  void _showMoreOptions(Map<String, dynamic> sale) {
+  void _showMoreOptions(ListRetailSalesModel sale) {
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(

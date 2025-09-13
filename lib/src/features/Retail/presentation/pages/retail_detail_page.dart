@@ -1,13 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/constant/app_dimensions.dart';
 import 'package:synclist/src/widgets/app_button.dart';
 import 'package:synclist/src/widgets/app_card.dart';
+import '../../data/models/retail_sales_detail_model.dart';
+import '../../data/repositories/retail_repository.dart';
+import '../bloc/retail_detail_bloc.dart';
+
+class RetailDetailPageWrapper extends StatelessWidget {
+  final int saleId;
+
+  const RetailDetailPageWrapper({super.key, required this.saleId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          RetailDetailBloc(retailRepository: RetailRepository())..add(LoadRetailDetailEvent(saleId: saleId)),
+      child: RetailDetailPage(saleId: saleId),
+    );
+  }
+}
 
 class RetailDetailPage extends StatefulWidget {
-  const RetailDetailPage({super.key});
+  final int saleId;
+
+  const RetailDetailPage({super.key, required this.saleId});
 
   @override
   State<RetailDetailPage> createState() => _RetailDetailPageState();
@@ -20,63 +41,6 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
   late Animation<Offset> _slideAnimation;
 
   bool _showDetails = false;
-
-  // Mock data with enhanced structure
-  final Map<String, dynamic> _saleData = {
-    'id': 'EAS-2025-00001',
-    'date': '04.09.2025 11:18',
-    'customer': 'Kerim Altun',
-    'customerType': 'Perakende Müşteri',
-    'branch': 'Merkez Şube',
-    'cashier': 'Kerim Altun',
-    'cashierEmail': 'kerim.zigenvar44@gmail.com',
-    'status': 'completed',
-    'paymentMethod': 'Nakit',
-    'subTotal': 100.0,
-    'discount': 0.0,
-    'discountAmount': 0.0,
-    'tax': 0.0,
-    'total': 100.0,
-    'paymentStatus': 'paid',
-    'items': [
-      {
-        'id': 1,
-        'name': 'Premium Kahve',
-        'description': 'Özel karışım espresso',
-        'category': 'İçecekler',
-        'quantity': 1,
-        'unitPrice': 25.0,
-        'discount': 0.0,
-        'tax': 2.25,
-        'total': 27.25,
-        'image': '☕',
-      },
-      {
-        'id': 2,
-        'name': 'Croissant',
-        'description': 'Tereyağlı kruvasan',
-        'category': 'Atıştırmalık',
-        'quantity': 2,
-        'unitPrice': 15.0,
-        'discount': 5.0,
-        'tax': 2.70,
-        'total': 32.70,
-        'image': '🥐',
-      },
-      {
-        'id': 3,
-        'name': 'Organik Salata',
-        'description': 'Mevsimlik yeşillikler',
-        'category': 'Yemek',
-        'quantity': 1,
-        'unitPrice': 45.0,
-        'discount': 0.0,
-        'tax': 4.05,
-        'total': 49.05,
-        'image': '🥗',
-      },
-    ]
-  };
 
   @override
   void initState() {
@@ -115,9 +79,27 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
+      body: BlocBuilder<RetailDetailBloc, RetailDetailState>(
+        builder: (context, state) {
+          if (state is RetailDetailLoading) {
+            return _buildLoadingState();
+          } else if (state is RetailDetailError) {
+            return _buildErrorState(state.message);
+          } else if (state is RetailDetailLoaded) {
+            return _buildDetailContent(state.saleDetail);
+          }
+          return _buildLoadingState();
+        },
+      ),
+    );
+  }
+
+  Widget _buildDetailContent(RetailSalesDetailModel saleDetail) {
+    return Scaffold(
+      backgroundColor: AppColors.primaryBackground,
       body: CustomScrollView(
         slivers: [
-          _buildAppBar(),
+          _buildAppBar(saleDetail),
           SliverToBoxAdapter(
             child: FadeTransition(
               opacity: _fadeAnimation,
@@ -125,10 +107,10 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                 position: _slideAnimation,
                 child: Column(
                   children: [
-                    _buildHeroSection(),
-                    _buildQuickStats(),
-                    _buildProductsList(),
-                    _buildPaymentInfo(),
+                    _buildHeroSection(saleDetail),
+                    _buildQuickStats(saleDetail),
+                    _buildProductsList(saleDetail),
+                    _buildPaymentInfo(saleDetail),
                     SizedBox(height: 100.h), // Space for FAB
                   ],
                 ),
@@ -137,12 +119,72 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           ),
         ],
       ),
-      floatingActionButton: _buildFloatingActions(),
+      floatingActionButton: _buildFloatingActions(saleDetail),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
-  Widget _buildAppBar() {
+  Widget _buildLoadingState() {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(String message) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Hata'),
+        backgroundColor: AppColors.primary,
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64.sp,
+              color: AppColors.error,
+            ),
+            SizedBox(height: AppDimensions.spacingL),
+            Text(
+              'Hata',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            SizedBox(height: AppDimensions.spacingS),
+            Text(
+              message,
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: AppColors.textTertiary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: AppDimensions.spacingL),
+            AppButton(
+              text: 'Tekrar Dene',
+              type: AppButtonType.primary,
+              onPressed: () {
+                context.read<RetailDetailBloc>().add(
+                      LoadRetailDetailEvent(saleId: widget.saleId),
+                    );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(RetailSalesDetailModel saleDetail) {
+    final formattedDate =
+        '${saleDetail.saleDate.day.toString().padLeft(2, '0')}.${saleDetail.saleDate.month.toString().padLeft(2, '0')}.${saleDetail.saleDate.year} ${saleDetail.saleDate.hour.toString().padLeft(2, '0')}:${saleDetail.saleDate.minute.toString().padLeft(2, '0')}';
+
     return SliverAppBar(
       expandedHeight: 120.h,
       floating: false,
@@ -168,7 +210,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Satış #${_saleData['id'].toString().split('-').last}',
+              saleDetail.saleNumber,
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
@@ -176,7 +218,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               ),
             ),
             Text(
-              _saleData['date'],
+              formattedDate,
               style: TextStyle(
                 fontSize: 12.sp,
                 color: AppColors.black.withOpacity(0.8),
@@ -202,27 +244,12 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
         onPressed: () => context.pop(),
       ),
       actions: [
-        IconButton(
-          icon: Container(
-            padding: EdgeInsets.all(8.w),
-            decoration: BoxDecoration(
-              color: AppColors.black.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Icon(
-              Icons.share,
-              color: AppColors.black,
-              size: 18.sp,
-            ),
-          ),
-          onPressed: () => _shareReceipt(),
-        ),
         SizedBox(width: 8.w),
       ],
     );
   }
 
-  Widget _buildHeroSection() {
+  Widget _buildHeroSection(RetailSalesDetailModel saleDetail) {
     return Container(
       margin: EdgeInsets.all(AppDimensions.paddingL),
       child: AppCard(
@@ -246,7 +273,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                   ),
                   child: Center(
                     child: Text(
-                      _saleData['customer'][0].toUpperCase(),
+                      saleDetail.customer.fullName[0].toUpperCase(),
                       style: TextStyle(
                         fontSize: 24.sp,
                         fontWeight: FontWeight.bold,
@@ -261,7 +288,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _saleData['customer'],
+                        saleDetail.customer.fullName,
                         style: TextStyle(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
@@ -270,7 +297,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        '${_saleData['customerType']} • ${_saleData['branch']}',
+                        'Perakende Müşteri • ${saleDetail.user.name}',
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: AppColors.textSecondary,
@@ -279,7 +306,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     ],
                   ),
                 ),
-                _buildStatusBadge(),
+                _buildStatusBadge(saleDetail),
               ],
             ),
 
@@ -308,7 +335,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    '₺${_saleData['total'].toStringAsFixed(2)}',
+                    '${saleDetail.totalAmount} ${saleDetail.currency}',
                     style: TextStyle(
                       fontSize: 32.sp,
                       fontWeight: FontWeight.bold,
@@ -316,7 +343,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     ),
                   ),
                   Text(
-                    '${_saleData['paymentMethod']} ile ödendi',
+                    'Ödeme tamamlandı',
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColors.success,
@@ -332,26 +359,25 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
     );
   }
 
-  Widget _buildStatusBadge() {
+  Widget _buildStatusBadge(RetailSalesDetailModel saleDetail) {
     Color badgeColor;
     String badgeText;
     IconData badgeIcon;
 
-    switch (_saleData['paymentStatus']) {
-      case 'paid':
-        badgeColor = AppColors.success;
-        badgeText = 'Ödendi';
-        badgeIcon = Icons.check_circle;
-        break;
-      case 'pending':
-        badgeColor = AppColors.warning;
-        badgeText = 'Bekliyor';
-        badgeIcon = Icons.access_time;
-        break;
-      default:
-        badgeColor = AppColors.error;
-        badgeText = 'İptal';
-        badgeIcon = Icons.cancel;
+    if (saleDetail.paymentStatus.toLowerCase().contains('ödendi') ||
+        saleDetail.paymentStatus.toLowerCase().contains('paid')) {
+      badgeColor = AppColors.success;
+      badgeText = 'Ödendi';
+      badgeIcon = Icons.check_circle;
+    } else if (saleDetail.paymentStatus.toLowerCase().contains('bekliyor') ||
+        saleDetail.paymentStatus.toLowerCase().contains('pending')) {
+      badgeColor = AppColors.warning;
+      badgeText = 'Bekliyor';
+      badgeIcon = Icons.access_time;
+    } else {
+      badgeColor = AppColors.error;
+      badgeText = 'İptal';
+      badgeIcon = Icons.cancel;
     }
 
     return Container(
@@ -383,16 +409,19 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
     );
   }
 
-  Widget _buildQuickStats() {
+  Widget _buildQuickStats(RetailSalesDetailModel saleDetail) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppDimensions.paddingL),
       child: Row(
         children: [
-          Expanded(child: _buildStatCard('Ürün Sayısı', '${_saleData['items'].length}', Icons.shopping_bag_outlined)),
+          Expanded(child: _buildStatCard('Ürün Sayısı', '${saleDetail.items.length}', Icons.shopping_bag_outlined)),
           SizedBox(width: 12.w),
-          Expanded(child: _buildStatCard('Ara Toplam', '₺${_saleData['subTotal']}', Icons.calculate_outlined)),
+          Expanded(
+              child: _buildStatCard(
+                  'Ara Toplam', '${saleDetail.subtotalAmount} ${saleDetail.currency}', Icons.calculate_outlined)),
           SizedBox(width: 12.w),
-          Expanded(child: _buildStatCard('KDV', '₺${_saleData['tax']}', Icons.receipt_outlined)),
+          Expanded(
+              child: _buildStatCard('KDV', '${saleDetail.taxAmount} ${saleDetail.currency}', Icons.receipt_outlined)),
         ],
       ),
     );
@@ -440,7 +469,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
     );
   }
 
-  Widget _buildProductsList() {
+  Widget _buildProductsList(RetailSalesDetailModel saleDetail) {
     return Container(
       margin: EdgeInsets.all(AppDimensions.paddingL),
       child: AppCard(
@@ -494,18 +523,18 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               ],
             ),
             SizedBox(height: 16.h),
-            ...(_saleData['items'] as List).asMap().entries.map((entry) {
+            ...saleDetail.items.asMap().entries.map((entry) {
               int index = entry.key;
-              Map<String, dynamic> item = entry.value;
+              Item item = entry.value;
               return _buildProductItem(item, index);
-            }).toList(),
+            }),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildProductItem(Map<String, dynamic> item, int index) {
+  Widget _buildProductItem(Item itemData, int index) {
     return AnimatedContainer(
       duration: Duration(milliseconds: 300 + (index * 100)),
       margin: EdgeInsets.only(bottom: 16.h),
@@ -532,7 +561,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                   ),
                   child: Center(
                     child: Text(
-                      item['image'] ?? '📦',
+                      '📦', // Default icon since API doesn't provide image
                       style: TextStyle(fontSize: 24.sp),
                     ),
                   ),
@@ -545,7 +574,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item['name'],
+                        itemData.productName,
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
@@ -555,7 +584,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                       SizedBox(height: 2.h),
                       if (_showDetails) ...[
                         Text(
-                          item['description'] ?? '',
+                          itemData.product.name,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: AppColors.textSecondary,
@@ -569,7 +598,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                             borderRadius: BorderRadius.circular(8.r),
                           ),
                           child: Text(
-                            item['category'] ?? '',
+                            'Ürün',
                             style: TextStyle(
                               fontSize: 10.sp,
                               color: AppColors.info,
@@ -587,7 +616,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₺${item['total'].toStringAsFixed(2)}',
+                      '${itemData.totalItemPrice} TL',
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
@@ -602,7 +631,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                         borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: Text(
-                        '${item['quantity']}x',
+                        '${itemData.quantity}x',
                         style: TextStyle(
                           fontSize: 12.sp,
                           color: AppColors.primary,
@@ -625,9 +654,9 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildDetailItem('Birim Fiyat', '₺${item['unitPrice']}'),
-                    _buildDetailItem('İndirim', '₺${item['discount']}'),
-                    _buildDetailItem('KDV', '₺${item['tax']}'),
+                    _buildDetailItem('Birim Fiyat', '${itemData.unitPrice} TL'),
+                    _buildDetailItem('İndirim', '${itemData.totalDiscount} TL'),
+                    _buildDetailItem('KDV', '${itemData.taxAmount} TL'),
                   ],
                 ),
               ),
@@ -660,7 +689,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
     );
   }
 
-  Widget _buildPaymentInfo() {
+  Widget _buildPaymentInfo(RetailSalesDetailModel saleDetail) {
     return Container(
       margin: EdgeInsets.all(AppDimensions.paddingL),
       child: AppCard(
@@ -680,9 +709,12 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               ),
             ),
             SizedBox(height: 16.h),
-            _buildPaymentRow('Ödeme Yöntemi', _saleData['paymentMethod'], Icons.payment),
-            _buildPaymentRow('Ödeme Tarihi', _saleData['date'], Icons.schedule),
-            _buildPaymentRow('Kasiyer', _saleData['cashier'], Icons.person),
+            _buildPaymentRow('Ödeme Yöntemi', 'Nakit', Icons.payment),
+            _buildPaymentRow(
+                'Ödeme Tarihi',
+                '${saleDetail.saleDate.day.toString().padLeft(2, '0')}.${saleDetail.saleDate.month.toString().padLeft(2, '0')}.${saleDetail.saleDate.year}',
+                Icons.schedule),
+            _buildPaymentRow('Kasiyer', saleDetail.user.name, Icons.person),
             SizedBox(height: 16.h),
             Container(
               padding: EdgeInsets.all(16.w),
@@ -765,33 +797,10 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
     );
   }
 
-  Widget _buildFloatingActions() {
+  Widget _buildFloatingActions(RetailSalesDetailModel saleDetail) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        FloatingActionButton(
-          heroTag: "print",
-          onPressed: () => _printReceipt(),
-          backgroundColor: AppColors.white,
-          foregroundColor: AppColors.primary,
-          child: Icon(Icons.print),
-        ),
-        SizedBox(height: 16.h),
-        FloatingActionButton.extended(
-          heroTag: "actions",
-          onPressed: () => _showActionSheet(),
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.black,
-          icon: Icon(Icons.more_horiz),
-          label: Text(
-            'İşlemler',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: AppColors.black,
-            ),
-          ),
-        ),
-      ],
+      children: [],
     );
   }
 
@@ -812,7 +821,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
     );
   }
 
-  void _shareReceipt() {
+  void _shareReceipt(RetailSalesDetailModel saleDetail) {
     // Share functionality
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -820,7 +829,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           children: [
             Icon(Icons.share, color: AppColors.white),
             SizedBox(width: 12.w),
-            Text('Satış bilgileri paylaşılıyor...'),
+            Text('${saleDetail.saleNumber} satış bilgileri paylaşılıyor...'),
           ],
         ),
         backgroundColor: AppColors.info,

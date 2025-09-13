@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "app.synclist.app"
+    namespace = "app.easytradehizlisatis.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion "27.0.11902837"
 
@@ -18,12 +18,12 @@ android {
     productFlavors {
         dev {
             dimension "flavor"
-            applicationId "app.synclist.app"
+            applicationId "app.easytradehizlisatis.app"
             manifestPlaceholders = [label: "SyncList", icon: "@mipmap/launcher_icon"]
         }
         prod {
             dimension "flavor"
-            applicationId "app.synclist.app"
+            applicationId "app.easytradehizlisatis.app"
             manifestPlaceholders = [label: "SyncList", icon: "@mipmap/launcher_icon"]
         }
     }
@@ -70,7 +70,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "app.synclist.app"
+        applicationId = "app.easytradehizlisatis.app"
         minSdk = 29
         targetSdk = flutter.targetSdkVersion
         versionCode flutter.versionCode
