@@ -1010,10 +1010,19 @@ class _FastSalePageState extends State<FastSalePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Icon(Icons.add_circle_outline),
-                      const SizedBox(width: 8),
-                      Text('Yeni Ürün Ekle', style: Theme.of(context).textTheme.titleLarge),
+                      Row(
+                        children: [
+                          const Icon(Icons.add_circle_outline),
+                          const SizedBox(width: 8),
+                          Text('Yeni Ürün Ekle', style: Theme.of(context).textTheme.titleLarge),
+                        ],
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
