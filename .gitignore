@@ -43,3 +43,47 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Key files and certificates
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+*.cer
+
+# Environment and configuration files
+Environment/
+.env
+.env.local
+.env.*.local
+
+# Flutter metadata
+.metadata
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+
+# Additional build artifacts
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Log files
+firepit-log.txt
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+
+# extras
+/figma-pictures
+/newprojectlib

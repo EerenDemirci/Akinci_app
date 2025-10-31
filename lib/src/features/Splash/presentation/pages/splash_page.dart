@@ -1,10 +1,7 @@
-import 'package:synclist/src/config/theme/app_theme.dart';
-import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/core/network/config.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../widgets/widgets.dart';
+import '../../../../widgets/slide_to_start.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -14,8 +11,8 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
-  AnimationController? _logoController;
-  AnimationController? _textController;
+  AnimationController? _fadeController;
+  Animation<double>? _fadeAnimation;
 
   @override
   void initState() {
@@ -25,37 +22,38 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   }
 
   void _initializeAnimations() {
-    // Logo animasyon controller'ı
-    _logoController = AnimationController(
-      duration: const Duration(milliseconds: 800),
+    // Fade animasyon controller'ı
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 1000),
       vsync: this,
     );
-
-    // Text animasyon controller'ı
-    _textController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
+    _fadeAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(
+      CurvedAnimation(
+        parent: _fadeController!,
+        curve: Curves.easeInOut,
+      ),
     );
   }
 
   void _startAnimations() async {
-    // Logo animasyonunu başlat
-    _logoController?.forward();
+    // Başlangıç animasyonları (görsel gösterimi)
+    // Fade animasyonu slide butonuna tıklanınca tetiklenecek
+  }
 
-    // 300ms bekle, sonra text animasyonunu başlat
-    await Future.delayed(const Duration(milliseconds: 300));
-    _textController?.forward();
-
-    // Animasyonlar tamamlandıktan sonra login sayfasına git
-    // Logo animasyonu 800ms + Text animasyonu 600ms = toplam ~1400ms
-    // Biraz daha bekleyip login'e yönlendir
-    await Future.delayed(const Duration(milliseconds: 1500));
-
+  Future<void> _goToLogin() async {
+    if (!mounted) return;
+    // Fade-out animasyonunu başlat
+    await _fadeController?.forward();
+    // Animasyon tamamlandıktan sonra yönlendir
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       Config.storage.read(key: 'access_token').then((value) {
         if (value != null) {
           // ignore: use_build_context_synchronously
-          context.go('/fast-sale');
+          context.go('/');
         } else {
           // ignore: use_build_context_synchronously
           context.go('/login');
@@ -66,25 +64,120 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _logoController?.dispose();
-    _textController?.dispose();
+    _fadeController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = AppTheme.lightTheme(context);
+    final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Center(
-        child: SplashContent(
-          logoController: _logoController,
-          textController: _textController,
-          backgroundColor: theme.colorScheme.secondary,
-          textColor: Colors.black38,
-          appName: 'Easytrade',
+      body: AnimatedBuilder(
+        animation: _fadeAnimation ?? const AlwaysStoppedAnimation(1.0),
+        builder: (context, child) {
+          return Opacity(
+            opacity: _fadeAnimation?.value ?? 1.0,
+            child: Container(
+              width: size.width,
+              height: size.height,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [
+                    Color(0x3380F988), // %20 opaklık yeşil
+                    Color(0x33FFF41A), // %20 opaklık sarı
+                  ],
+                  stops: [0.0, 1.0],
+                ),
+              ),
+              child: SafeArea(
+                child: Stack(
+                  children: [
+                    // Üst metin
+                    Positioned(
+                      left: 24,
+                      right: 24,
+                      top: 24,
+                      child: _SplashTitle(),
+                    ),
+                    // Orta görsel
+                    Positioned.fill(
+                      child: Center(
+                        child: AnimatedOpacity(
+                          opacity: 1,
+                          duration: const Duration(milliseconds: 600),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _SplashCenterImage(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Alt CTA (slide to start)
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 24,
+                      child: Center(
+                        child: SlideToUnlock(
+                          width: MediaQuery.of(context).size.width - 32,
+                          height: 64,
+                          onUnlock: _goToLogin,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SplashTitle extends StatelessWidget {
+  const _SplashTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      text: const TextSpan(
+        style: TextStyle(
+          color: Colors.black,
+          fontFamily: 'Inter',
+          fontSize: 28,
+          height: 1.25,
+          fontWeight: FontWeight.w700,
         ),
+        children: [
+          const TextSpan(text: 'Easytrade\'de\n'),
+          const TextSpan(text: 'işletmenizi en az sizin\n'),
+          const TextSpan(text: 'kadar seviyoruz '),
+          TextSpan(
+            text: '!',
+            style: TextStyle(color: Color(0xFF16A34A)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SplashCenterImage extends StatelessWidget {
+  const _SplashCenterImage();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: MediaQuery.of(context).size.width * 0.7,
+      child: Image.asset(
+        'assets/images/Splash_Picture.png',
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
       ),
     );
   }

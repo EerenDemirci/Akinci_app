@@ -42,7 +42,7 @@ class AppTheme {
         ),
       ),
 
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.white, // Dialog kutularının arka plan rengi
         surfaceTintColor: AppColors.white, // Dialog kutularının yüzey ton rengi
         titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -205,7 +205,7 @@ class AppTheme {
           color: AppColors.white, // AppBar'daki icon renkleri (karanlık tema)
         ),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: Colors.grey[900], // Dialog kutularının arka plan rengi (karanlık tema)
         surfaceTintColor: Colors.grey[900], // Dialog kutularının yüzey ton rengi (karanlık tema)
         titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(

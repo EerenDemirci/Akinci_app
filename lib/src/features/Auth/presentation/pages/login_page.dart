@@ -1,16 +1,11 @@
-import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:synclist/gen/easy_localization_generator.dart';
+import 'dart:ui';
 import 'package:synclist/src/constant/custom_toast_notification.dart';
-import 'package:synclist/src/features/Auth/data/service/cf_turnstile_service.dart';
-import 'package:synclist/src/features/Auth/data/service/service.dart';
-import 'package:synclist/src/features/Auth/presentation/widgets/widgets.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:toastification/toastification.dart';
-import '../../../../widgets/app_button.dart';
-import '../../../../constant/app_dimensions.dart';
+import 'package:synclist/src/features/Auth/data/service/service.dart';
+import 'package:synclist/src/features/Auth/data/models/login_response_model.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -20,120 +15,387 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
+  bool _rememberMe = false;
+  bool _obscurePassword = true;
   bool _isLoading = false;
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   @override
-  void initState() {
-    CfTurnstileService.updateToken();
-
-    super.initState();
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
-  void _handleGoogleLogin() {
-    // Handle Google login
-    print('Google login pressed');
-    AuthService().loginWithGoogle(context).then((value) {
-      if (value!.hasException == false) {
-        context.go('/list');
-      } else {
-        customToastNotification(context, value.exception!.graphqlErrors.first.message, ToastificationType.error);
-      }
+  void _handleLogin() async {
+    final String email = _emailController.text.trim();
+    final String password = _passwordController.text;
+    final bool emailValid = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
+
+    if (email.isEmpty) {
+      customToastNotification(context, 'Lütfen e-postanızı girin', ToastificationType.error);
+      return;
+    }
+    if (!emailValid) {
+      customToastNotification(context, 'Lütfen geçerli bir e-posta girin', ToastificationType.error);
+      return;
+    }
+    if (password.isEmpty) {
+      customToastNotification(context, 'Lütfen şifrenizi girin', ToastificationType.error);
+      return;
+    }
+    if (password.length < 6) {
+      customToastNotification(context, 'Şifre en az 6 karakter olmalıdır', ToastificationType.error);
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
     });
+
+    try {
+      final response = await AuthService().login(email, password);
+      if (response?.success == true) {
+        await _saveUserInfo(response!);
+        customToastNotification(context, 'Giriş başarılı!', ToastificationType.success);
+        await Future.delayed(const Duration(milliseconds: 100));
+        if (mounted) {
+          // ignore: use_build_context_synchronously
+          context.go('/');
+        }
+      } else {
+        String errorMessage = response?.message ?? 'Giriş başarısız';
+        if (!emailValid) {
+          errorMessage = 'Böyle bir kullanıcı bulunmamaktadır';
+        } else if (errorMessage.contains('Unauthorized') || errorMessage.contains('Invalid credentials')) {
+          errorMessage = 'E-posta veya şifre hatalı';
+        }
+        customToastNotification(context, errorMessage, ToastificationType.error);
+      }
+    } on Exception catch (e) {
+      String errorMessage = e.toString().replaceAll('Exception: ', '');
+      customToastNotification(context, errorMessage, ToastificationType.error);
+    } catch (error) {
+      customToastNotification(context, 'Bir hata oluştu. Lütfen tekrar deneyin.', ToastificationType.error);
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
-  Future<void> _handleAppleLogin() async {
-    // Handle Apple login
-    print('Apple login pressed');
-    AuthService().loginWithApple(context).then((value) {
-      if (value!.hasException == false) {
-        context.go('/list');
-      } else {
-        customToastNotification(context, value.exception!.graphqlErrors.first.message, ToastificationType.error);
+  Future<void> _saveUserInfo(LoginResponseModel response) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final user = response.user ?? response.data.user;
+      if (user != null) {
+        await prefs.setString('user_name', user.name ?? 'Kullanıcı');
+        await prefs.setString('user_email', user.email ?? '');
+        await prefs.setString('user_phone', user.phoneNumber?.toString() ?? '');
+        await prefs.setString('user_avatar', user.avatarUrl ?? '');
       }
-    });
+      await prefs.setString('user_token', response.data.token);
+      await prefs.setBool('is_logged_in', true);
+    } catch (e) {
+      debugPrint('Error saving user info: $e');
+    }
+  }
+
+  void _handleRegister() {
+    // Kayıt sayfasına yönlendirme (sonra yapılacak)
+    // context.go('/register');
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = AdaptiveTheme.of(context);
-    final size = MediaQuery.of(context).size;
-
-    // Debug tema durumu
-    print('=== TEMA DEBUG ===');
-    print('AdaptiveTheme mode: ${theme.mode}');
-    print('System brightness: ${MediaQuery.of(context).platformBrightness}');
-    print('Current theme brightness: ${theme.theme.brightness}');
-    print('Scaffold background: ${theme.theme.scaffoldBackgroundColor}');
-    print('==================');
-
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Container(
-          width: size.width,
-          height: size.height,
-          padding: EdgeInsets.symmetric(horizontal: AppDimensions.paddingXL),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: size.height * 0.15),
-
-              // Header with logo and title
-              const LoginHeader(),
-
-              // Login Form
-              LoginForm(
-                emailController: _emailController,
-                passwordController: _passwordController,
-                formKey: _formKey,
+      body: Stack(
+        children: [
+          /// Arka plan blur renkler
+          Positioned(
+            left: -72,
+            top: 355,
+            child: Container(
+              width: 407,
+              height: 323,
+              decoration: BoxDecoration(
+                color: const Color.fromRGBO(128, 249, 136, 0.2),
+                borderRadius: BorderRadius.circular(200),
               ),
-              const SizedBox(height: AppDimensions.spacingL),
-
-              // Login Button
-              AppButton(
-                borderRadius: BorderRadius.circular(999.r),
-                text: LocaleKeys.login.tr(),
-                isLoading: _isLoading,
-                isFullWidth: true,
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    setState(() {
-                      _isLoading = true;
-                    });
-                    AuthService().login(_emailController.text, _passwordController.text).then((value) {
-                      setState(() {
-                        _isLoading = false;
-                      });
-                      if (value!.success == true) {
-                        // ignore: use_build_context_synchronously
-                        context.go('/fast-sale');
-                      } else {
-                        customToastNotification(
-                            // ignore: use_build_context_synchronously
-                            context,
-                            value.message,
-                            ToastificationType.error);
-                      }
-                    });
-                  }
-                },
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 148, sigmaY: 148),
+                child: Container(color: Colors.transparent),
               ),
-              const SizedBox(height: AppDimensions.spacingXL),
-
-              // Social Login Buttons
-              SocialLoginButtons(
-                onGooglePressed: _handleGoogleLogin,
-                onApplePressed: _handleAppleLogin,
-              ),
-              const Spacer(),
-
-              // Footer
-              const LoginFooter(),
-            ],
+            ),
           ),
+          Positioned(
+            left: 247,
+            top: 207,
+            child: Container(
+              width: 353,
+              height: 335,
+              decoration: BoxDecoration(
+                color: const Color.fromRGBO(255, 244, 26, 0.2),
+                borderRadius: BorderRadius.circular(200),
+              ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 148, sigmaY: 148),
+                child: Container(color: Colors.transparent),
+              ),
+            ),
+          ),
+          /// Sayfa içeriği
+          SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 80),
+                  // Başlık
+                  RichText(
+                    text: const TextSpan(
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontFamily: 'Inter',
+                        fontSize: 28,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      children: [
+                        TextSpan(text: 'Easytrade hesabın ile giriş yap hemen başla '),
+                        TextSpan(text: '!', style: TextStyle(color: Color(0xFF16A34A))),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 50),
+                  /// Email input
+                  const Text(
+                    "Email adresi",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: 'Dm Sans',
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _emailController,
+                    textAlignVertical: TextAlignVertical.center,
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
+                      filled: true,
+                      fillColor: const Color(0xFF2E7D32),
+                      hintText: "example@mail.com",
+                      hintStyle: const TextStyle(color: Color.fromARGB(179, 255, 255, 255)),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.5),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.5),
+                        borderSide: BorderSide.none,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.5),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  const SizedBox(height: 20),
+                  /// Password input
+                  const Text(
+                    "Şifre",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: 'Dm Sans',
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: _obscurePassword,
+                    textAlignVertical: TextAlignVertical.center,
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
+                      filled: true,
+                      fillColor: const Color(0xFF2E7D32),
+                      hintText: "********",
+                      hintStyle: const TextStyle(color: Colors.white70),
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                        color: Colors.white,
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.5),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.5),
+                        borderSide: BorderSide.none,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.5),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  const SizedBox(height: 15),
+                  /// Remember me + Forgot password
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          _AnimatedRoundCheckbox(
+                            value: _rememberMe,
+                            onChanged: (value) {
+                              setState(() {
+                                _rememberMe = value;
+                              });
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            "Beni Hatırla",
+                            style: TextStyle(fontFamily: 'Dm Sans', color: Colors.black),
+                          ),
+                        ],
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          // Parolamı unuttum işlemi
+                        },
+                        child: const Text(
+                          "Parolamı Unuttum",
+                          style: TextStyle(color: Color(0xFF2E7D32), fontFamily: 'Dm Sans'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 30),
+                  /// Login button
+                  Center(
+                    child: SizedBox(
+                      width: 255,
+                      height: 54,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E7D32),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(46),
+                          ),
+                        ),
+                        onPressed: _isLoading ? null : _handleLogin,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                "Giriş Yap",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.white,
+                                  fontFamily: 'Dm Sans',
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  /// Hesabın yok mu
+                  Center(
+                    child: GestureDetector(
+                      onTap: _handleRegister,
+                      child: Container(
+                        width: 256,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF292B2D),
+                          borderRadius: BorderRadius.circular(32),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            "Hesabın Yok Mu?",
+                            style: TextStyle(
+                              color: Color(0xFFF7F8FA),
+                              fontSize: 14,
+                              fontFamily: 'Dm Sans',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnimatedRoundCheckbox extends StatefulWidget {
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _AnimatedRoundCheckbox({
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  State<_AnimatedRoundCheckbox> createState() => _AnimatedRoundCheckboxState();
+}
+
+class _AnimatedRoundCheckboxState extends State<_AnimatedRoundCheckbox>
+    with SingleTickerProviderStateMixin {
+  @override
+  Widget build(BuildContext context) {
+    const double size = 24;
+    const Color activeColor = Color(0xFF2E7D32);
+    final Color effectiveBorderColor = widget.value ? activeColor : Colors.black;
+    return GestureDetector(
+      onTap: () => widget.onChanged(!widget.value),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: effectiveBorderColor,
+            width: 1.5,
+          ),
+          color: widget.value ? activeColor : Colors.transparent,
         ),
+        child: widget.value
+            ? Icon(
+                Icons.check,
+                size: size * 0.6,
+                color: Colors.white,
+              )
+            : null,
       ),
     );
   }

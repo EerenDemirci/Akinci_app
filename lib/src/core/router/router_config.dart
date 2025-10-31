@@ -28,6 +28,10 @@ import 'package:synclist/src/features/Settings/presentation/page/settings_page.d
 import 'package:synclist/src/features/Settings/presentation/page/profile_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/edit_profile_page.dart';
 import 'package:synclist/src/features/Splash/presentation/pages/splash_page.dart';
+import 'package:synclist/src/features/Home/presentation/pages/home_page.dart';
+import 'package:synclist/src/features/Invoice/presentation/pages/new_invoice_page.dart';
+import 'package:synclist/src/features/Settings/presentation/page/accounting_report_page.dart';
+import 'package:synclist/src/features/DailyReport/presentation/pages/daily_report_page.dart';
 import 'package:synclist/src/widgets/permission_widget_example.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -170,6 +174,14 @@ Future<GoRouter> createRouter() async {
         },
         routes: [
           GoRoute(
+            name: 'home',
+            path: '/',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(key: ValueKey('home'), child: HomePage());
+            },
+          ),
+          GoRoute(
             name: 'list',
             path: '/list',
             parentNavigatorKey: _shellNavigatorKey,
@@ -199,6 +211,30 @@ Future<GoRouter> createRouter() async {
             parentNavigatorKey: _shellNavigatorKey,
             pageBuilder: (context, state) {
               return const NoTransitionPage(key: ValueKey('retail'), child: RetailPageWrapper());
+            },
+          ),
+          GoRoute(
+            name: 'new-invoice',
+            path: '/new-invoice',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(key: ValueKey('new-invoice'), child: NewInvoicePage());
+            },
+          ),
+          GoRoute(
+            name: 'accounting-report',
+            path: '/accounting-report',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(key: ValueKey('accounting-report'), child: AccountingReportPage());
+            },
+          ),
+          GoRoute(
+            name: 'daily-report',
+            path: '/daily-report',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(key: ValueKey('daily-report'), child: DailyReportPage());
             },
           ),
         ],

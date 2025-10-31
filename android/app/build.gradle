@@ -93,18 +93,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug için signing config gerekmez
+        }
         release {
             minifyEnabled false   // ← R8'i kapatır
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            productFlavors{
-                dev {
-                    signingConfig signingConfigs.dev
-                }
-                prod {
-                    signingConfig signingConfigs.prod
-                }
-            }
         }
     }
 }

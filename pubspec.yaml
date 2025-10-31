@@ -152,8 +152,6 @@ dependencies:
 
 dev_dependencies:
   graphql_codegen: ^1.1.1
-
-  easy_localization_generator: ^0.3.0
   build_runner: ^2.4.14
   flutter_gen_runner: ^5.4.0
   flutter_lints: ^5.0.0

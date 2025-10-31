@@ -1,8 +1,7 @@
-import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:synclist/src/config/svg/svgs.dart';
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
 
 class Navbar extends StatefulWidget {
@@ -14,15 +13,28 @@ class Navbar extends StatefulWidget {
   State<Navbar> createState() => _NavbarState();
 }
 
-class _NavbarState extends State<Navbar> {
+class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   bool _isSelectionMode = false;
+  bool _isSidebarOpen = false;
+  late AnimationController _scaleController;
 
-  // Keep instances of each page to avoid rebuilding them on tab changes
+  final List<String> _labels = const [
+    'Ana Sayfa',
+    'Hızlı Satış',
+    'Fatura Oluştur',
+    'Muhasebe Raporu',
+    'Gün Sonu Raporu',
+  ];
 
   @override
   void initState() {
     super.initState();
+    _scaleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _updateIndexBasedOnLocation();
   }
 
   @override
@@ -36,11 +48,24 @@ class _NavbarState extends State<Navbar> {
   void _updateIndexBasedOnLocation() {
     setState(() {
       switch (widget.location) {
-        case '/fast-sale':
-          _currentIndex = 0;
+        case '/':
+          _currentIndex = 0; // Ana Sayfa
           break;
-        case '/profile':
-          _currentIndex = 1;
+        case '/fast-sale':
+          _currentIndex = 1; // Hızlı Satış
+          break;
+        case '/new-invoice':
+          _currentIndex = 2; // Fatura Oluştur
+          break;
+        case '/accounting-report':
+          _currentIndex = 3; // Muhasebe Raporu
+          break;
+        case '/daily-report':
+          _currentIndex = 4; // Gün Sonu Raporu
+          break;
+        default:
+          // Sidebar'dan gidilen sayfalar için -1 (hiçbir ikon seçili olmasın)
+          _currentIndex = -1;
           break;
       }
     });
@@ -52,22 +77,28 @@ class _NavbarState extends State<Navbar> {
     setState(() {
       _currentIndex = index;
     });
+    _scaleController.forward().then((_) => _scaleController.reverse());
 
-    // Update the URL for deep linking without causing a page reload
-    String path = '/fast-sale';
+    // Route yönlendirmeleri
+    String path = '/';
     switch (index) {
-      case 0:
+      case 0: // Ana Sayfa
+        path = '/';
+        break;
+      case 1: // Hızlı Satış
         path = '/fast-sale';
         break;
-      case 1:
-        path = '/retail';
+      case 2: // Fatura Oluştur
+        path = '/new-invoice';
         break;
-      case 2:
-        path = '/profile';
+      case 3: // Muhasebe Raporu
+        path = '/accounting-report';
+        break;
+      case 4: // Gün Sonu Raporu
+        path = '/daily-report';
         break;
     }
 
-    // Use replace instead of go to update URL without triggering a page reload
     context.replace(path);
   }
 
@@ -77,107 +108,358 @@ class _NavbarState extends State<Navbar> {
     });
   }
 
+  void _toggleSidebar() {
+    setState(() {
+      _isSidebarOpen = !_isSidebarOpen;
+    });
+  }
+
+  String _getPageTitle() {
+    // Sidebar'dan gidilen sayfalar için özel başlıklar (ileride eklenebilir)
+    if (_currentIndex >= 0 && _currentIndex < _labels.length) {
+      return _labels[_currentIndex];
+    }
+    return 'Easytrade'; // Default
+  }
+
+  Widget _buildTopBarGradient() {
+    return Container(
+      height: 70,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white,
+            Colors.white.withOpacity(0.98),
+            Colors.white.withOpacity(0.95),
+            Colors.white.withOpacity(0.88),
+            Colors.white.withOpacity(0.75),
+            Colors.white.withOpacity(0.55),
+            Colors.white.withOpacity(0.30),
+            Colors.white.withOpacity(0.12),
+            Colors.white.withOpacity(0.03),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.1, 0.2, 0.35, 0.50, 0.65, 0.78, 0.88, 0.95, 1.0],
+        ),
+      ),
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            color: Colors.transparent,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopBarIcons() {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Sol: Menü ikonu
+            IconButton(
+              icon: SvgPicture.asset(
+                'assets/icons/menu.svg',
+                width: 24,
+                height: 12,
+                colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+              ),
+              onPressed: _toggleSidebar,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+            // Orta: Sayfa adı
+            Text(
+              _getPageTitle(),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+            // Sağ: Bildirim ikonu
+            IconButton(
+              icon: SvgPicture.asset(
+                'assets/icons/bell (2).svg',
+                width: 20,
+                height: 20,
+                colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+              ),
+              onPressed: () {
+                // TODO: Bildirimler sayfasına yönlendir
+              },
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavBarItem({
+    required int index,
+    required String iconPath,
+    required double iconWidth,
+    required double iconHeight,
+    bool isCenter = false,
+  }) {
+    final bool isSelected = _currentIndex == index && _currentIndex != -1;
+
+    return GestureDetector(
+      onTap: () => _goOtherTab(index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutQuint,
+        padding: EdgeInsets.all(isCenter ? 10 : 8),
+        decoration: BoxDecoration(
+          color: isSelected && !isCenter
+              ? const Color(0xFF2E7D32).withOpacity(0.15)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(isCenter ? 20 : 20),
+          border: isSelected && !isCenter
+              ? Border.all(
+                  color: const Color(0xFF2E7D32).withOpacity(0.4),
+                  width: 1.0,
+                )
+              : null,
+        ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOutBack,
+          width: isCenter ? 36 : 28,
+          height: isCenter ? 36 : 28,
+          decoration: isCenter
+              ? BoxDecoration(
+                  color: isSelected
+                      ? const Color(0xFF2E7D32)
+                      : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF2E7D32),
+                    width: 2.5,
+                  ),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: const Color(0xFF2E7D32).withOpacity(0.4),
+                            blurRadius: 16,
+                            spreadRadius: 2,
+                          ),
+                        ]
+                      : null,
+                )
+              : const BoxDecoration(
+                  color: Colors.transparent,
+                  shape: BoxShape.circle,
+                ),
+          child: Center(
+            child: SvgPicture.asset(
+              iconPath,
+              width: isCenter ? iconWidth : iconWidth,
+              height: isCenter ? iconHeight : iconHeight,
+              colorFilter: ColorFilter.mode(
+                isCenter
+                    ? (isSelected ? Colors.white : const Color(0xFF2E7D32))
+                    : (isSelected ? const Color(0xFF2E7D32) : Colors.grey),
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNavBar() {
+    return Container(
+      height: 70,
+      margin: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.4),
+            blurRadius: 30,
+            offset: const Offset(0, 15),
+            spreadRadius: 2,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+            spreadRadius: 0,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.9),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Ana Sayfa
+                _buildNavBarItem(
+                  index: 0,
+                  iconPath: 'assets/icons/home.svg',
+                  iconWidth: 18,
+                  iconHeight: 18,
+                ),
+                // Hızlı Satış
+                _buildNavBarItem(
+                  index: 1,
+                  iconPath: 'assets/icons/cart-shopping-fast.svg',
+                  iconWidth: 18,
+                  iconHeight: 18,
+                ),
+                // Fatura Oluştur (Orta buton - özel tasarım)
+                _buildNavBarItem(
+                  index: 2,
+                  iconPath: 'assets/icons/memo-circle-check.svg',
+                  iconWidth: 16,
+                  iconHeight: 16,
+                  isCenter: true,
+                ),
+                // Muhasebe Raporu
+                _buildNavBarItem(
+                  index: 3,
+                  iconPath: 'assets/icons/chart-histogram.svg',
+                  iconWidth: 18,
+                  iconHeight: 18,
+                ),
+                // Gün Sonu Raporu
+                _buildNavBarItem(
+                  index: 4,
+                  iconPath: 'assets/icons/chart-pie-alt.svg',
+                  iconWidth: 18,
+                  iconHeight: 18,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scaleController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = AdaptiveTheme.of(context);
     return Scaffold(
-      body: NotificationListener<SelectionModeNotification>(
-        onNotification: (notification) {
-          _updateSelectionMode(notification.isSelectionMode);
-          return true;
-        },
-        child: widget.child,
-      ),
-      bottomNavigationBar: _isSelectionMode
-          ? null
-          : Container(
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
+      backgroundColor: Colors.white,
+      extendBody: true,
+      body: Stack(
+        children: [
+          // Ana içerik - scroll edilebilir içerik üst bar'ın arkasından geçer
+          NotificationListener<SelectionModeNotification>(
+            onNotification: (notification) {
+              _updateSelectionMode(notification.isSelectionMode);
+              return true;
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(top: 50),
+              child: widget.child,
+            ),
+          ),
+          // Üst bar gradient arka plan
+          Positioned(
+            height: 70,
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _buildTopBarGradient(),
+          ),
+          // Üst bar ikonlar (ayrı positioning)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _buildTopBarIcons(),
+          ),
+          // Sidebar overlay (blur efekti)
+          if (_isSidebarOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _toggleSidebar,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    color: Colors.black.withOpacity(0.3),
                   ),
-                ],
+                ),
               ),
-              child: ClipRRect(
-                child: Stack(
-                  children: [
-                    BottomNavigationBar(
-                      backgroundColor: theme.theme.brightness == Brightness.dark
-                          ? const Color.fromRGBO(28, 28, 30, 0.72)
-                          : Colors.white,
-                      currentIndex: _currentIndex,
-                      onTap: _goOtherTab,
-                      selectedItemColor: theme.theme.brightness == Brightness.dark ? Colors.white : Colors.black,
-                      unselectedItemColor: theme.theme.brightness == Brightness.dark ? Colors.grey : Colors.grey,
-                      type: BottomNavigationBarType.fixed,
-                      showSelectedLabels: false,
-                      showUnselectedLabels: false,
-                      selectedLabelStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      unselectedLabelStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      elevation: 0,
-                      items: [
-                        BottomNavigationBarItem(
-                          icon: AssetSvg.listicon.svg(
-                            // ignore: deprecated_member_use_from_same_package
-                            color: theme.theme.brightness == Brightness.dark ? Colors.white : Color(0xff6B7280),
-                            width: 40.r,
-                            height: 40.r,
-                          ),
-                          // ignore: deprecated_member_use_from_same_package
-                          activeIcon: AssetSvg.listicon.svg(color: theme.theme.primaryColor, width: 40.r, height: 40.r),
-                          label: 'List',
-                        ),
-                        BottomNavigationBarItem(
-                          icon: AssetSvg.retail.svg(
-                            // ignore: deprecated_member_use_from_same_package
-                            color: theme.theme.brightness == Brightness.dark ? Colors.white : Color(0xff6B7280),
-                            width: 40.r,
-                            height: 40.r,
-                          ),
-                          // ignore: deprecated_member_use_from_same_package
-                          activeIcon: AssetSvg.retail.svg(color: theme.theme.primaryColor, width: 40.r, height: 40.r),
-                          label: 'Perakende',
-                        ),
-                        BottomNavigationBarItem(
-                          icon: AssetSvg.profile.svg(
-                            // ignore: deprecated_member_use_from_same_package
-                            color: theme.theme.brightness == Brightness.dark ? Colors.white : Color(0xff6B7280),
-                            width: 40.r,
-                            height: 40.r,
-                          ),
-                          // ignore: deprecated_member_use_from_same_package
-                          activeIcon: AssetSvg.profile.svg(color: theme.theme.primaryColor, width: 40.r, height: 40.r),
-                          label: 'Profile',
-                        ),
-                      ],
+            ),
+          // Sidebar (şimdilik basit bir drawer, ileride sidebar.dart ile değiştirilebilir)
+          if (_isSidebarOpen)
+            Positioned(
+              left: 0,
+              top: 70,
+              bottom: 0,
+              width: MediaQuery.of(context).size.width * 0.75,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 10,
+                      offset: Offset(2, 0),
                     ),
-                    // Top indicator line for selected item
-                    Positioned(
-                      top: 0,
-                      left: MediaQuery.of(context).size.width / 2 * _currentIndex +
-                          MediaQuery.of(context).size.width / 4 -
-                          30,
-                      child: Container(
-                        width: 60,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: theme.theme.primaryColor,
-                          borderRadius: BorderRadius.circular(2),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Text(
+                        'Menü',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
                         ),
+                      ),
+                    ),
+                    // TODO: Sidebar menü öğeleri eklenecek
+                    const Expanded(
+                      child: Center(
+                        child: Text('Sidebar içeriği ileride eklenecek'),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
+        ],
+      ),
+      bottomNavigationBar: _isSelectionMode || _isSidebarOpen
+          ? null
+          : _buildBottomNavBar(),
     );
   }
 }
