@@ -1,0 +1,717 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import '../widgets/customer_selection_sheet.dart';
+import '../widgets/cashier_selection_sheet.dart';
+
+class CartPage extends StatefulWidget {
+  final Map<String, int> cartItems; // productId -> quantity
+  final List<Map<String, dynamic>> products; // Ürün listesi
+
+  const CartPage({
+    super.key,
+    required this.cartItems,
+    required this.products,
+  });
+
+  @override
+  State<CartPage> createState() => _CartPageState();
+}
+
+class _CartPageState extends State<CartPage> {
+  // MOCK DATA - Müşteri seçimi
+  String _selectedCustomerName = 'Perakende Müşteri';
+  String _selectedCustomerSubtitle = '(Depo)';
+
+  // MOCK DATA - Kasa durumu
+  bool _isCashierOpen = false;
+  String _selectedCashier = 'Varsayılan Kasa';
+
+  // MOCK DATA - Sepetteki indirim
+  double _cartDiscount = 0.0;
+
+  // MOCK DATA - Her ürün için indirim
+  final Map<String, double> _productDiscounts = {};
+
+  void _showCustomerSelection() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: CustomerSelectionSheet(
+          onCustomerSelected: (customer) {
+            if (customer != null) {
+              setState(() {
+                _selectedCustomerName = customer.name;
+                _selectedCustomerSubtitle = customer.code ?? '(Depo)';
+              });
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  void _showCashierSelection() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: CashierSelectionSheet(
+          isCashierOpen: _isCashierOpen,
+          onCashierSelected: (cashier, openingBalance) {
+            if (cashier != null) {
+              setState(() {
+                _selectedCashier = cashier.name;
+                _isCashierOpen = true;
+              });
+            }
+          },
+          onCloseDay: () {
+            setState(() {
+              _isCashierOpen = false;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cartItemList = widget.cartItems.entries
+        .where((entry) => entry.value > 0)
+        .map((entry) {
+      final product = widget.products.firstWhere((p) => p['id'] == entry.key);
+      return {
+        'product': product,
+        'quantity': entry.value,
+        'discount': _productDiscounts[entry.key] ?? 0.0,
+      };
+    }).toList();
+
+    final itemCount = cartItemList.length;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Müşteri ve Kasa seçimi kartları
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  // Müşteri seçimi kartı
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        _showCustomerSelection();
+                      },
+                      child: Container(
+                        height: 140,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[100],
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.12),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                              spreadRadius: 1,
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // İkon - ortada
+                            SvgPicture.asset(
+                              'assets/icons/customer.svg',
+                              width: 32,
+                              height: 32,
+                              colorFilter: ColorFilter.mode(
+                                Colors.grey[700]!,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            // Başlık - ortada
+                            Text(
+                              _selectedCustomerName,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            // Alt başlık - ortada
+                            Text(
+                              _selectedCustomerSubtitle,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey[700],
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            // Açıklama - ortada
+                            Text(
+                              'Müşteri değiştirmek için tıklayın',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey[600],
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Kasa seçimi kartı
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        _showCashierSelection();
+                      },
+                      child: Container(
+                        height: 140,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: _isCashierOpen
+                              ? Colors.green[50]
+                              : Colors.red[50],
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.12),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                              spreadRadius: 1,
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // İkon - ortada
+                            SvgPicture.asset(
+                              'assets/icons/safe.svg',
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.contain,
+                              colorFilter: ColorFilter.mode(
+                                _isCashierOpen
+                                    ? Colors.green[700]!
+                                    : Colors.red[700]!,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            // Başlık - ortada
+                            Text(
+                              _selectedCashier,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            // Açıklama - ortada
+                            Text(
+                              _isCashierOpen
+                                  ? 'Kasa açık'
+                                  : 'Kasa kapalı - Açmak için tıklayın',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: _isCashierOpen
+                                    ? Colors.green[700]
+                                    : Colors.red[700],
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Sepet içeriği
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                      spreadRadius: 2,
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.10),
+                      blurRadius: 12,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    // Sepet başlığı
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          // Geri butonu
+                          GestureDetector(
+                            onTap: () => context.pop(),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.grey[100],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back,
+                                size: 20,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          // Sepet başlığı
+                          const Text(
+                            'Sepet',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // Ürün sayısı badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[200],
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '$itemCount',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          // Sepeti iptal et butonu
+                          GestureDetector(
+                            onTap: () {
+                              // TODO: Sepeti iptal et
+                              context.pop();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.red[50],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.close,
+                                    size: 16,
+                                    color: Colors.red[600],
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Sepeti İptal Et',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.red[600],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // İndirim bilgisi
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Row(
+                        children: [
+                          const Text(
+                            'Sepette İndirim',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.visibility_outlined,
+                            size: 16,
+                            color: const Color(0xFF2E7D32),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${_cartDiscount.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF2E7D32),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Ürün listesi
+                    Expanded(
+                      child: cartItemList.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.shopping_cart_outlined,
+                                    size: 64,
+                                    color: Colors.grey[400],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Sepetiniz boş',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              itemCount: cartItemList.length,
+                              itemBuilder: (context, index) {
+                                final item = cartItemList[index];
+                                final product = item['product'] as Map<String, dynamic>;
+                                final quantity = item['quantity'] as int;
+                                final productDiscount =
+                                    item['discount'] as double;
+                                final productId = product['id'] as String;
+                                final productName = product['name'] as String;
+                                final productPrice =
+                                    product['price'] as double;
+                                final hasVAT = product['hasVAT'] as bool;
+                                final vatRate = 0; // MOCK DATA
+                                final itemTotal = (productPrice * quantity) -
+                                    productDiscount;
+
+                                return _buildCartItem(
+                                  productId: productId,
+                                  productName: productName,
+                                  productPrice: productPrice,
+                                  quantity: quantity,
+                                  hasVAT: hasVAT,
+                                  vatRate: vatRate,
+                                  discount: productDiscount,
+                                  itemTotal: itemTotal,
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Ödemeye Geç butonu
+            Container(
+              margin: const EdgeInsets.all(16),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2E7D32),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2E7D32).withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: GestureDetector(
+                onTap: () {
+                  if (itemCount > 0) {
+                    // TODO: Ödeme sayfasına git
+                  } else {
+                    // Sepette ürün yoksa uyarı göster
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Sepetiniz boş. Lütfen önce ürün ekleyin.'),
+                        backgroundColor: Colors.red,
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
+                child: Center(
+                  child: Text(
+                    'Ödemeye Geç',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: itemCount > 0 ? Colors.white : Colors.white70,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCartItem({
+    required String productId,
+    required String productName,
+    required double productPrice,
+    required int quantity,
+    required bool hasVAT,
+    required int vatRate,
+    required double discount,
+    required double itemTotal,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.grey[200]!,
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+            spreadRadius: 1,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Sol taraf: Ürün bilgileri
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Ürün adı
+                Text(
+                  productName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                // Fiyat ve KDV
+                Text(
+                  '${productPrice.toInt()} TRY${hasVAT ? ' (%$vatRate KDV)' : ''}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey[700],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                // İndirim (göz ikonu ile) - sol aşağıda, fiyatın altında
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      size: 14,
+                      color: const Color(0xFF2E7D32),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      discount.toStringAsFixed(2),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // Sağ taraf: Silme ikonu, toplam fiyat ve miktar seçici
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // Sağ üst: Silme ikonu
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    widget.cartItems[productId] = 0;
+                  });
+                },
+                child: Icon(
+                  Icons.close,
+                  size: 18,
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(height: 8),
+              // Toplam fiyat - sağda, yeşil
+              Text(
+                '${itemTotal.toInt()} TRY',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2E7D32),
+                ),
+              ),
+              const SizedBox(height: 6),
+              // Miktar seçici - sağda
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFF2E7D32),
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Azalt butonu
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          final current = widget.cartItems[productId] ?? 0;
+                          if (current > 1) {
+                            widget.cartItems[productId] = current - 1;
+                          } else {
+                            widget.cartItems[productId] = 0;
+                          }
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        child: Icon(
+                          Icons.remove,
+                          size: 16,
+                          color: const Color(0xFF2E7D32),
+                        ),
+                      ),
+                    ),
+                    // Miktar
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        quantity.toString(),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2E7D32),
+                        ),
+                      ),
+                    ),
+                    // Artır butonu
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          final current = widget.cartItems[productId] ?? 0;
+                          widget.cartItems[productId] = current + 1;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        child: const Icon(
+                          Icons.add,
+                          size: 16,
+                          color: Color(0xFF2E7D32),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+}
+

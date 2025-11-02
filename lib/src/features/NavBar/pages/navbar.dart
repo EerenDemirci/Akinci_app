@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
+import 'sidebar.dart';
 
 class Navbar extends StatefulWidget {
   const Navbar({super.key, required this.location, required this.child});
@@ -414,47 +415,11 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
                 ),
               ),
             ),
-          // Sidebar (şimdilik basit bir drawer, ileride sidebar.dart ile değiştirilebilir)
-          if (_isSidebarOpen)
-            Positioned(
-              left: 0,
-              top: 70,
-              bottom: 0,
-              width: MediaQuery.of(context).size.width * 0.75,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 10,
-                      offset: Offset(2, 0),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.all(20.0),
-                      child: Text(
-                        'Menü',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    // TODO: Sidebar menü öğeleri eklenecek
-                    const Expanded(
-                      child: Center(
-                        child: Text('Sidebar içeriği ileride eklenecek'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          // Sidebar
+          Sidebar(
+            isOpen: _isSidebarOpen,
+            onToggle: _toggleSidebar,
+          ),
         ],
       ),
       bottomNavigationBar: _isSelectionMode || _isSidebarOpen

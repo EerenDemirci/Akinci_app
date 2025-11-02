@@ -10,6 +10,7 @@ import 'package:synclist/src/features/Auth/presentation/pages/verify_register_pa
 import 'package:synclist/src/features/Auth/presentation/pages/forgot_password_page.dart';
 import 'package:synclist/src/features/Auth/presentation/pages/reset_password_verify_page.dart';
 import 'package:synclist/src/features/FastSale/presentation/pages/fast_sale_page.dart';
+import 'package:synclist/src/features/FastSale/presentation/pages/cart_page.dart';
 import 'package:synclist/src/features/List/presentation/pages/deleted_list_page.dart';
 import 'package:synclist/src/features/List/presentation/pages/list_detail_page.dart';
 import 'package:synclist/src/features/List/presentation/pages/list_page.dart';
@@ -235,6 +236,33 @@ Future<GoRouter> createRouter() async {
             parentNavigatorKey: _shellNavigatorKey,
             pageBuilder: (context, state) {
               return const NoTransitionPage(key: ValueKey('daily-report'), child: DailyReportPage());
+            },
+          ),
+          GoRoute(
+            name: 'cart',
+            path: '/cart',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final extra = state.extra as Map<String, dynamic>?;
+              if (extra != null &&
+                  extra.containsKey('cartItems') &&
+                  extra.containsKey('products')) {
+                return NoTransitionPage(
+                  key: const ValueKey('cart'),
+                  child: CartPage(
+                    cartItems: extra['cartItems'] as Map<String, int>,
+                    products: extra['products'] as List<Map<String, dynamic>>,
+                  ),
+                );
+              }
+              // Eğer veri yoksa boş sepet göster
+              return const NoTransitionPage(
+                key: ValueKey('cart'),
+                child: CartPage(
+                  cartItems: {},
+                  products: [],
+                ),
+              );
             },
           ),
         ],
