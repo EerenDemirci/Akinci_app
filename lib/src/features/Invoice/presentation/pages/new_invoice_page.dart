@@ -283,7 +283,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -346,7 +346,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -386,11 +386,11 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey[300]!),
-                  ),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -419,7 +419,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -447,21 +447,29 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                         // TODO: İndirim Vergi modalı
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
-                          color: Colors.grey[50],
-                          borderRadius: BorderRadius.circular(16),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.add, size: 16, color: Colors.grey[600]),
-                            const SizedBox(width: 4),
+                            Icon(Icons.add, size: 18, color: const Color(0xFF2E7D32)),
+                            const SizedBox(width: 6),
                             Text(
                               'İndirim Vergi',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[700],
+                                fontSize: 13,
+                                color: const Color(0xFF2E7D32),
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -485,7 +493,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.green[50],
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -517,7 +525,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.blue[50],
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -553,7 +561,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: Colors.yellow[50],
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           'Özet: ${_invoiceItems.length} farklı KDV oranı, indirimsiz fatura',
@@ -575,7 +583,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           decoration: BoxDecoration(
                             color: const Color(0xFF2E7D32),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -620,7 +628,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -723,7 +731,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -811,7 +819,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.grey[300]!),
                           boxShadow: [
                             BoxShadow(
@@ -847,11 +855,11 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[50],
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey[300]!),
-                      ),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -886,7 +894,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -920,10 +928,10 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                           });
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: Colors.grey[300]!),
                             boxShadow: [
                               BoxShadow(
@@ -935,15 +943,20 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.add, size: 16, color: const Color(0xFF2E7D32)),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Cari Bakiye Bilgisi Ekle',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: const Color(0xFF2E7D32),
-                                  fontWeight: FontWeight.w600,
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Cari Bakiye Bilgisi Ekle',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: const Color(0xFF2E7D32),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
                                 ),
                               ),
                             ],
@@ -961,10 +974,10 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                           });
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: Colors.grey[300]!),
                             boxShadow: [
                               BoxShadow(
@@ -976,15 +989,20 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.add, size: 16, color: const Color(0xFF2E7D32)),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Açıklama Ekle',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: const Color(0xFF2E7D32),
-                                  fontWeight: FontWeight.w600,
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Açıklama Ekle',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: const Color(0xFF2E7D32),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
                                 ),
                               ),
                             ],
@@ -1015,7 +1033,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: Colors.grey[50],
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1046,7 +1064,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: Colors.grey[50],
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1080,7 +1098,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.yellow[50],
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     'Bilgi: Buraya eklediğiniz açıklamalar fatura üzerinde görüntülenecek ve e-Fatura/e-Arşiv sistemine gönderilecektir. Her açıklama en fazla 255 karakter olabilir.',
@@ -1135,7 +1153,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.04),
@@ -1170,7 +1188,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -1198,21 +1216,29 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                   // TODO: İndirim Vergi modalı
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.add, size: 16, color: Colors.grey[600]),
-                      const SizedBox(width: 4),
+                      Icon(Icons.add, size: 18, color: const Color(0xFF2E7D32)),
+                      const SizedBox(width: 6),
                       Text(
                         'İndirim Vergi',
                         style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[700],
+                          fontSize: 13,
+                          color: const Color(0xFF2E7D32),
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -1236,7 +1262,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.green[50],
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1268,7 +1294,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.blue[50],
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1304,7 +1330,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.yellow[50],
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     'Özet: ${_invoiceItems.length} farklı KDV oranı, indirimsiz fatura',
@@ -1326,7 +1352,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
                       color: const Color(0xFF2E7D32),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1379,7 +1405,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.04),
@@ -1413,11 +1439,11 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
   Widget _buildProductCard(int index, InvoiceItem item) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1433,7 +1459,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: Colors.grey[300]!),
                     ),
                     child: Row(
@@ -1601,7 +1627,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.04),

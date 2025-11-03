@@ -116,11 +116,45 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   }
 
   String _getPageTitle() {
-    // Sidebar'dan gidilen sayfalar için özel başlıklar (ileride eklenebilir)
-    if (_currentIndex >= 0 && _currentIndex < _labels.length) {
-      return _labels[_currentIndex];
+    // Sidebar'dan gidilen sayfalar için özel başlıklar
+    switch (widget.location) {
+      case '/sales-invoices':
+        return 'Satış Faturaları';
+      case '/purchase-invoices':
+        return 'Alış Faturaları';
+      case '/invoice-inbox':
+        return 'Gelen Kutusu';
+      case '/customers':
+        return 'Tüm Müşteriler';
+      case '/add-customer':
+        return 'Yeni Müşteri Ekle';
+      case '/products':
+        return 'Tüm Ürünler';
+      default:
+        // Product detail route pattern check
+        if (widget.location.startsWith('/product-detail/')) {
+          return 'Ürün Detayı';
+        }
+        if (widget.location.startsWith('/edit-product/')) {
+          return 'Ürün Düzenle';
+        }
+        if (widget.location == '/add-product') {
+          return 'Yeni Ürün Ekle';
+        }
+        if (widget.location == '/financial-reports') {
+          return 'Finansal Raporlar';
+        }
+        if (widget.location == '/sales-reports') {
+          return 'Satış Raporları';
+        }
+        if (widget.location == '/customer-reports') {
+          return 'Müşteri Raporları';
+        }
+        if (_currentIndex >= 0 && _currentIndex < _labels.length) {
+          return _labels[_currentIndex];
+        }
+        return 'Easytrade'; // Default
     }
-    return 'Easytrade'; // Default
   }
 
   Widget _buildTopBarGradient() {
@@ -403,18 +437,36 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
             child: _buildTopBarIcons(),
           ),
           // Sidebar overlay (blur efekti)
-          if (_isSidebarOpen)
-            Positioned.fill(
-              child: GestureDetector(
-                onTap: _toggleSidebar,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    color: Colors.black.withOpacity(0.3),
-                  ),
-                ),
-              ),
-            ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: _isSidebarOpen
+                ? Positioned.fill(
+                    key: const ValueKey('overlay'),
+                    child: GestureDetector(
+                      onTap: _toggleSidebar,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0.0, end: 1.0),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                        builder: (context, value, child) {
+                          return Opacity(
+                            opacity: value,
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(
+                                sigmaX: 10 * value,
+                                sigmaY: 10 * value,
+                              ),
+                              child: Container(
+                                color: Colors.black.withOpacity(0.3 * value),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey('empty')),
+          ),
           // Sidebar
           Sidebar(
             isOpen: _isSidebarOpen,

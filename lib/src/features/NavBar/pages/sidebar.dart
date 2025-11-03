@@ -64,16 +64,15 @@ class _SidebarState extends State<Sidebar> {
                     children: [
                     // Şube Seçimi
                     _buildBranchSelection(),
-                    const SizedBox(height: 24),
                     // Menu Items
                     _buildMenuItem(Icons.dashboard, 'DASHBOARD', isExpandable: false),
                     const SizedBox(height: 8),
                     _buildExpandableMenuItem(Icons.receipt, 'FATURALAR', [
-                      'Tüm Faturalar',
-                      'Taslaklar',
-                      'Ödenmiş Faturalar',
-                      'Ödenmemiş Faturalar',
-                      'Vadesi Geçmiş Faturalar',
+                      'Yeni Satış Faturası',
+                      'Satış Faturaları',
+                      'Yeni Alış Faturası',
+                      'Alış Faturaları',
+                      'Gelen Kutusu',
                     ]),
                     const SizedBox(height: 8),
                     _buildExpandableMenuItem(Icons.people, 'MÜŞTERİLER', [
@@ -185,91 +184,103 @@ class _SidebarState extends State<Sidebar> {
 
   // Şube Seçimi Bölümü
   Widget _buildBranchSelection() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.grey[300]!,
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Başlık
-          Row(
-            children: [
-              Icon(
-                Icons.store,
-                color: const Color(0xFF2E7D32),
-                size: 20,
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: const Color(0xFF2E7D32),
+              width: 0.3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-              const SizedBox(width: 8),
-              const Text(
-                'Şube Seçimi',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Başlık
+              Row(
+                children: [
+                  Icon(
+                    Icons.business,
+                    color: const Color(0xFF2E7D32),
+                    size: 22,
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Şube Seçimi',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Dropdown
+              GestureDetector(
+                onTap: () {
+                  // TODO: Şube seçim dialogunu aç
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFFD9EAD3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.store,
+                        color: const Color(0xFF2E7D32),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _selectedBranch,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_down,
+                        color: Colors.grey[600],
+                        size: 20,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          // Dropdown
-          GestureDetector(
-            onTap: () {
-              // TODO: Şube seçim dialogunu aç
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: Colors.grey[300]!,
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.store_outlined,
-                    color: const Color(0xFF2E7D32),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      _selectedBranch,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    color: Colors.grey[600],
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 12),
+        // Divider - Kart ile menü öğeleri arasında
+        const Divider(
+          height: 20,
+          thickness: 1,
+          color: Color(0xFFE0E0E0),
+        ),
+        const SizedBox(height: 12),
+      ],
     );
   }
 
@@ -337,6 +348,58 @@ class _SidebarState extends State<Sidebar> {
         ),
       ),
     );
+  }
+
+  void _navigateToSubItem(String parentTitle, String subItem) {
+    if (parentTitle == 'FATURALAR') {
+      switch (subItem) {
+        case 'Yeni Satış Faturası':
+          context.go('/new-invoice');
+          break;
+        case 'Satış Faturaları':
+          context.go('/sales-invoices');
+          break;
+        case 'Yeni Alış Faturası':
+          context.go('/new-invoice');
+          break;
+        case 'Alış Faturaları':
+          context.go('/purchase-invoices');
+          break;
+        case 'Gelen Kutusu':
+          context.go('/invoice-inbox');
+          break;
+      }
+    } else if (parentTitle == 'MÜŞTERİLER') {
+      switch (subItem) {
+        case 'Tüm Müşteriler':
+          context.go('/customers');
+          break;
+        case 'Yeni Müşteri Ekle':
+          context.go('/add-customer');
+          break;
+      }
+    } else if (parentTitle == 'ÜRÜNLER') {
+      switch (subItem) {
+        case 'Tüm Ürünler':
+          context.go('/products');
+          break;
+        case 'Yeni Ürün Ekle':
+          context.go('/add-product');
+          break;
+      }
+    } else if (parentTitle == 'RAPORLAR') {
+      switch (subItem) {
+        case 'Finansal Raporlar':
+          context.go('/financial-reports');
+          break;
+        case 'Satış Raporları':
+          context.go('/sales-reports');
+          break;
+        case 'Müşteri Raporları':
+          context.go('/customer-reports');
+          break;
+      }
+    }
   }
 
   // Expandable Menu Item
@@ -447,15 +510,32 @@ class _SidebarState extends State<Sidebar> {
         // Sub Items
         AnimatedSize(
           duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
           child: isExpanded
               ? Column(
                   children: [
                     const SizedBox(height: 8),
-                    ...subItems.map((subItem) => Padding(
+                    ...subItems.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final subItem = entry.value;
+                      return TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0.0, end: 1.0),
+                        duration: Duration(milliseconds: 200 + (index * 30)),
+                        curve: Curves.easeOut,
+                        builder: (context, value, child) {
+                          return Opacity(
+                            opacity: value,
+                            child: Transform.translate(
+                              offset: Offset(0, 8 * (1 - value)),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: Padding(
                           padding: const EdgeInsets.only(bottom: 4),
                           child: GestureDetector(
                             onTap: () {
-                              // TODO: Route yönlendirmeleri
+                              _navigateToSubItem(title, subItem);
                               widget.onToggle();
                             },
                             child: Container(
@@ -490,11 +570,18 @@ class _SidebarState extends State<Sidebar> {
                                       ),
                                     ),
                                   ),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 14,
+                                    color: Colors.grey[400],
+                                  ),
                                 ],
                               ),
                             ),
                           ),
-                        )),
+                        ),
+                      );
+                    }).toList(),
                   ],
                 )
               : const SizedBox.shrink(),

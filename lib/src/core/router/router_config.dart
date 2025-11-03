@@ -31,8 +31,18 @@ import 'package:synclist/src/features/Settings/presentation/page/edit_profile_pa
 import 'package:synclist/src/features/Splash/presentation/pages/splash_page.dart';
 import 'package:synclist/src/features/Home/presentation/pages/home_page.dart';
 import 'package:synclist/src/features/Invoice/presentation/pages/new_invoice_page.dart';
+import 'package:synclist/src/features/Invoice/presentation/pages/invoice_list_page.dart';
+import 'package:synclist/src/features/Customer/presentation/pages/customer_list_page.dart';
+import 'package:synclist/src/features/Customer/presentation/pages/add_customer_page.dart';
+import 'package:synclist/src/features/Product/presentation/pages/product_list_page.dart';
+import 'package:synclist/src/features/Product/presentation/pages/product_detail_page.dart';
+import 'package:synclist/src/features/Product/presentation/pages/edit_product_page.dart';
+import 'package:synclist/src/features/Product/presentation/pages/add_product_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/accounting_report_page.dart';
 import 'package:synclist/src/features/DailyReport/presentation/pages/daily_report_page.dart';
+import 'package:synclist/src/features/Reports/presentation/pages/financial_reports_page.dart';
+import 'package:synclist/src/features/Reports/presentation/pages/sales_reports_page.dart';
+import 'package:synclist/src/features/Reports/presentation/pages/customer_reports_page.dart';
 import 'package:synclist/src/widgets/permission_widget_example.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -223,6 +233,107 @@ Future<GoRouter> createRouter() async {
             },
           ),
           GoRoute(
+            name: 'sales-invoices',
+            path: '/sales-invoices',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('sales-invoices'),
+                child: InvoiceListPage(type: InvoiceListType.sales),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'purchase-invoices',
+            path: '/purchase-invoices',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('purchase-invoices'),
+                child: InvoiceListPage(type: InvoiceListType.purchase),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'invoice-inbox',
+            path: '/invoice-inbox',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('invoice-inbox'),
+                child: InvoiceListPage(type: InvoiceListType.inbox),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'customers',
+            path: '/customers',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('customers'),
+                child: CustomerListPage(),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'add-customer',
+            path: '/add-customer',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('add-customer'),
+                child: AddCustomerPage(),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'products',
+            path: '/products',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('products'),
+                child: ProductListPage(),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'product-detail',
+            path: '/product-detail/:productId',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final productId = state.pathParameters['productId'] ?? '';
+              return NoTransitionPage(
+                key: ValueKey('product-detail-$productId'),
+                child: ProductDetailPage(productId: productId),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'edit-product',
+            path: '/edit-product/:productId',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final productId = state.pathParameters['productId'] ?? '';
+              return NoTransitionPage(
+                key: ValueKey('edit-product-$productId'),
+                child: EditProductPage(productId: productId),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'add-product',
+            path: '/add-product',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('add-product'),
+                child: AddProductPage(),
+              );
+            },
+          ),
+          GoRoute(
             name: 'accounting-report',
             path: '/accounting-report',
             parentNavigatorKey: _shellNavigatorKey,
@@ -236,6 +347,39 @@ Future<GoRouter> createRouter() async {
             parentNavigatorKey: _shellNavigatorKey,
             pageBuilder: (context, state) {
               return const NoTransitionPage(key: ValueKey('daily-report'), child: DailyReportPage());
+            },
+          ),
+          GoRoute(
+            name: 'financial-reports',
+            path: '/financial-reports',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('financial-reports'),
+                child: FinancialReportsPage(),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'sales-reports',
+            path: '/sales-reports',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('sales-reports'),
+                child: SalesReportsPage(),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'customer-reports',
+            path: '/customer-reports',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('customer-reports'),
+                child: CustomerReportsPage(),
+              );
             },
           ),
           GoRoute(
