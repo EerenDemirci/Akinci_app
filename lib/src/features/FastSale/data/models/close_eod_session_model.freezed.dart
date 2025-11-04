@@ -35,15 +35,15 @@ mixin _$CloseEodSessionModel {
   @JsonKey(name: "opened_by_user_name")
   String get openedByUserName => throw _privateConstructorUsedError;
   @JsonKey(name: "closed_by_user_id")
-  int get closedByUserId => throw _privateConstructorUsedError;
+  dynamic get closedByUserId => throw _privateConstructorUsedError;
   @JsonKey(name: "closed_by_user_name")
-  String get closedByUserName => throw _privateConstructorUsedError;
+  dynamic get closedByUserName => throw _privateConstructorUsedError;
   @JsonKey(name: "session_date")
-  DateTime get sessionDate => throw _privateConstructorUsedError;
+  String get sessionDate => throw _privateConstructorUsedError;
   @JsonKey(name: "opened_at")
-  DateTime get openedAt => throw _privateConstructorUsedError;
+  String get openedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "closed_at")
-  DateTime get closedAt => throw _privateConstructorUsedError;
+  dynamic get closedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "status")
   String get status => throw _privateConstructorUsedError;
   @JsonKey(name: "status_label")
@@ -65,7 +65,7 @@ mixin _$CloseEodSessionModel {
   @JsonKey(name: "calculated_total_refunds")
   String get calculatedTotalRefunds => throw _privateConstructorUsedError;
   @JsonKey(name: "expected_closing_balance")
-  int get expectedClosingBalance => throw _privateConstructorUsedError;
+  dynamic get expectedClosingBalance => throw _privateConstructorUsedError;
   @JsonKey(name: "actual_closing_balance")
   String get actualClosingBalance => throw _privateConstructorUsedError;
   @JsonKey(name: "discrepancy_amount")
@@ -75,7 +75,7 @@ mixin _$CloseEodSessionModel {
   @JsonKey(name: "notes_opening")
   dynamic get notesOpening => throw _privateConstructorUsedError;
   @JsonKey(name: "notes_closing")
-  String get notesClosing => throw _privateConstructorUsedError;
+  dynamic get notesClosing => throw _privateConstructorUsedError;
   @JsonKey(name: "currency")
   String get currency => throw _privateConstructorUsedError;
   @JsonKey(name: "currency_label")
@@ -83,9 +83,9 @@ mixin _$CloseEodSessionModel {
   @JsonKey(name: "currency_symbol")
   String get currencySymbol => throw _privateConstructorUsedError;
   @JsonKey(name: "created_at")
-  DateTime get createdAt => throw _privateConstructorUsedError;
+  String get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: "updated_at")
-  DateTime get updatedAt => throw _privateConstructorUsedError;
+  String get updatedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "reportDownloadUrl")
   String get reportDownloadUrl => throw _privateConstructorUsedError;
 
@@ -113,11 +113,11 @@ abstract class $CloseEodSessionModelCopyWith<$Res> {
       @JsonKey(name: "cash_box_name") String cashBoxName,
       @JsonKey(name: "opened_by_user_id") int openedByUserId,
       @JsonKey(name: "opened_by_user_name") String openedByUserName,
-      @JsonKey(name: "closed_by_user_id") int closedByUserId,
-      @JsonKey(name: "closed_by_user_name") String closedByUserName,
-      @JsonKey(name: "session_date") DateTime sessionDate,
-      @JsonKey(name: "opened_at") DateTime openedAt,
-      @JsonKey(name: "closed_at") DateTime closedAt,
+      @JsonKey(name: "closed_by_user_id") dynamic closedByUserId,
+      @JsonKey(name: "closed_by_user_name") dynamic closedByUserName,
+      @JsonKey(name: "session_date") String sessionDate,
+      @JsonKey(name: "opened_at") String openedAt,
+      @JsonKey(name: "closed_at") dynamic closedAt,
       @JsonKey(name: "status") String status,
       @JsonKey(name: "status_label") String statusLabel,
       @JsonKey(name: "opening_balance") String openingBalance,
@@ -129,17 +129,17 @@ abstract class $CloseEodSessionModelCopyWith<$Res> {
       @JsonKey(name: "calculated_cash_refunds") String calculatedCashRefunds,
       @JsonKey(name: "calculated_card_refunds") String calculatedCardRefunds,
       @JsonKey(name: "calculated_total_refunds") String calculatedTotalRefunds,
-      @JsonKey(name: "expected_closing_balance") int expectedClosingBalance,
+      @JsonKey(name: "expected_closing_balance") dynamic expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance") String actualClosingBalance,
       @JsonKey(name: "discrepancy_amount") String discrepancyAmount,
       @JsonKey(name: "total_transactions_count") int totalTransactionsCount,
       @JsonKey(name: "notes_opening") dynamic notesOpening,
-      @JsonKey(name: "notes_closing") String notesClosing,
+      @JsonKey(name: "notes_closing") dynamic notesClosing,
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
-      @JsonKey(name: "created_at") DateTime createdAt,
-      @JsonKey(name: "updated_at") DateTime updatedAt,
+      @JsonKey(name: "created_at") String createdAt,
+      @JsonKey(name: "updated_at") String updatedAt,
       @JsonKey(name: "reportDownloadUrl") String reportDownloadUrl});
 }
 
@@ -166,11 +166,11 @@ class _$CloseEodSessionModelCopyWithImpl<$Res,
     Object? cashBoxName = null,
     Object? openedByUserId = null,
     Object? openedByUserName = null,
-    Object? closedByUserId = null,
-    Object? closedByUserName = null,
+    Object? closedByUserId = freezed,
+    Object? closedByUserName = freezed,
     Object? sessionDate = null,
     Object? openedAt = null,
-    Object? closedAt = null,
+    Object? closedAt = freezed,
     Object? status = null,
     Object? statusLabel = null,
     Object? openingBalance = null,
@@ -181,12 +181,12 @@ class _$CloseEodSessionModelCopyWithImpl<$Res,
     Object? calculatedCashRefunds = null,
     Object? calculatedCardRefunds = null,
     Object? calculatedTotalRefunds = null,
-    Object? expectedClosingBalance = null,
+    Object? expectedClosingBalance = freezed,
     Object? actualClosingBalance = null,
     Object? discrepancyAmount = null,
     Object? totalTransactionsCount = null,
     Object? notesOpening = freezed,
-    Object? notesClosing = null,
+    Object? notesClosing = freezed,
     Object? currency = null,
     Object? currencyLabel = null,
     Object? currencySymbol = null,
@@ -223,26 +223,26 @@ class _$CloseEodSessionModelCopyWithImpl<$Res,
           ? _value.openedByUserName
           : openedByUserName // ignore: cast_nullable_to_non_nullable
               as String,
-      closedByUserId: null == closedByUserId
+      closedByUserId: freezed == closedByUserId
           ? _value.closedByUserId
           : closedByUserId // ignore: cast_nullable_to_non_nullable
-              as int,
-      closedByUserName: null == closedByUserName
+              as dynamic,
+      closedByUserName: freezed == closedByUserName
           ? _value.closedByUserName
           : closedByUserName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       sessionDate: null == sessionDate
           ? _value.sessionDate
           : sessionDate // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as String,
       openedAt: null == openedAt
           ? _value.openedAt
           : openedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      closedAt: null == closedAt
+              as String,
+      closedAt: freezed == closedAt
           ? _value.closedAt
           : closedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as dynamic,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -283,10 +283,10 @@ class _$CloseEodSessionModelCopyWithImpl<$Res,
           ? _value.calculatedTotalRefunds
           : calculatedTotalRefunds // ignore: cast_nullable_to_non_nullable
               as String,
-      expectedClosingBalance: null == expectedClosingBalance
+      expectedClosingBalance: freezed == expectedClosingBalance
           ? _value.expectedClosingBalance
           : expectedClosingBalance // ignore: cast_nullable_to_non_nullable
-              as int,
+              as dynamic,
       actualClosingBalance: null == actualClosingBalance
           ? _value.actualClosingBalance
           : actualClosingBalance // ignore: cast_nullable_to_non_nullable
@@ -303,10 +303,10 @@ class _$CloseEodSessionModelCopyWithImpl<$Res,
           ? _value.notesOpening
           : notesOpening // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      notesClosing: null == notesClosing
+      notesClosing: freezed == notesClosing
           ? _value.notesClosing
           : notesClosing // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       currency: null == currency
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
@@ -322,11 +322,11 @@ class _$CloseEodSessionModelCopyWithImpl<$Res,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as String,
       updatedAt: null == updatedAt
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as String,
       reportDownloadUrl: null == reportDownloadUrl
           ? _value.reportDownloadUrl
           : reportDownloadUrl // ignore: cast_nullable_to_non_nullable
@@ -351,11 +351,11 @@ abstract class _$$CloseEodSessionModelImplCopyWith<$Res>
       @JsonKey(name: "cash_box_name") String cashBoxName,
       @JsonKey(name: "opened_by_user_id") int openedByUserId,
       @JsonKey(name: "opened_by_user_name") String openedByUserName,
-      @JsonKey(name: "closed_by_user_id") int closedByUserId,
-      @JsonKey(name: "closed_by_user_name") String closedByUserName,
-      @JsonKey(name: "session_date") DateTime sessionDate,
-      @JsonKey(name: "opened_at") DateTime openedAt,
-      @JsonKey(name: "closed_at") DateTime closedAt,
+      @JsonKey(name: "closed_by_user_id") dynamic closedByUserId,
+      @JsonKey(name: "closed_by_user_name") dynamic closedByUserName,
+      @JsonKey(name: "session_date") String sessionDate,
+      @JsonKey(name: "opened_at") String openedAt,
+      @JsonKey(name: "closed_at") dynamic closedAt,
       @JsonKey(name: "status") String status,
       @JsonKey(name: "status_label") String statusLabel,
       @JsonKey(name: "opening_balance") String openingBalance,
@@ -367,17 +367,17 @@ abstract class _$$CloseEodSessionModelImplCopyWith<$Res>
       @JsonKey(name: "calculated_cash_refunds") String calculatedCashRefunds,
       @JsonKey(name: "calculated_card_refunds") String calculatedCardRefunds,
       @JsonKey(name: "calculated_total_refunds") String calculatedTotalRefunds,
-      @JsonKey(name: "expected_closing_balance") int expectedClosingBalance,
+      @JsonKey(name: "expected_closing_balance") dynamic expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance") String actualClosingBalance,
       @JsonKey(name: "discrepancy_amount") String discrepancyAmount,
       @JsonKey(name: "total_transactions_count") int totalTransactionsCount,
       @JsonKey(name: "notes_opening") dynamic notesOpening,
-      @JsonKey(name: "notes_closing") String notesClosing,
+      @JsonKey(name: "notes_closing") dynamic notesClosing,
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
-      @JsonKey(name: "created_at") DateTime createdAt,
-      @JsonKey(name: "updated_at") DateTime updatedAt,
+      @JsonKey(name: "created_at") String createdAt,
+      @JsonKey(name: "updated_at") String updatedAt,
       @JsonKey(name: "reportDownloadUrl") String reportDownloadUrl});
 }
 
@@ -401,11 +401,11 @@ class __$$CloseEodSessionModelImplCopyWithImpl<$Res>
     Object? cashBoxName = null,
     Object? openedByUserId = null,
     Object? openedByUserName = null,
-    Object? closedByUserId = null,
-    Object? closedByUserName = null,
+    Object? closedByUserId = freezed,
+    Object? closedByUserName = freezed,
     Object? sessionDate = null,
     Object? openedAt = null,
-    Object? closedAt = null,
+    Object? closedAt = freezed,
     Object? status = null,
     Object? statusLabel = null,
     Object? openingBalance = null,
@@ -416,12 +416,12 @@ class __$$CloseEodSessionModelImplCopyWithImpl<$Res>
     Object? calculatedCashRefunds = null,
     Object? calculatedCardRefunds = null,
     Object? calculatedTotalRefunds = null,
-    Object? expectedClosingBalance = null,
+    Object? expectedClosingBalance = freezed,
     Object? actualClosingBalance = null,
     Object? discrepancyAmount = null,
     Object? totalTransactionsCount = null,
     Object? notesOpening = freezed,
-    Object? notesClosing = null,
+    Object? notesClosing = freezed,
     Object? currency = null,
     Object? currencyLabel = null,
     Object? currencySymbol = null,
@@ -458,26 +458,26 @@ class __$$CloseEodSessionModelImplCopyWithImpl<$Res>
           ? _value.openedByUserName
           : openedByUserName // ignore: cast_nullable_to_non_nullable
               as String,
-      closedByUserId: null == closedByUserId
+      closedByUserId: freezed == closedByUserId
           ? _value.closedByUserId
           : closedByUserId // ignore: cast_nullable_to_non_nullable
-              as int,
-      closedByUserName: null == closedByUserName
+              as dynamic,
+      closedByUserName: freezed == closedByUserName
           ? _value.closedByUserName
           : closedByUserName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       sessionDate: null == sessionDate
           ? _value.sessionDate
           : sessionDate // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as String,
       openedAt: null == openedAt
           ? _value.openedAt
           : openedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      closedAt: null == closedAt
+              as String,
+      closedAt: freezed == closedAt
           ? _value.closedAt
           : closedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as dynamic,
       status: null == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
@@ -518,10 +518,10 @@ class __$$CloseEodSessionModelImplCopyWithImpl<$Res>
           ? _value.calculatedTotalRefunds
           : calculatedTotalRefunds // ignore: cast_nullable_to_non_nullable
               as String,
-      expectedClosingBalance: null == expectedClosingBalance
+      expectedClosingBalance: freezed == expectedClosingBalance
           ? _value.expectedClosingBalance
           : expectedClosingBalance // ignore: cast_nullable_to_non_nullable
-              as int,
+              as dynamic,
       actualClosingBalance: null == actualClosingBalance
           ? _value.actualClosingBalance
           : actualClosingBalance // ignore: cast_nullable_to_non_nullable
@@ -538,10 +538,10 @@ class __$$CloseEodSessionModelImplCopyWithImpl<$Res>
           ? _value.notesOpening
           : notesOpening // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      notesClosing: null == notesClosing
+      notesClosing: freezed == notesClosing
           ? _value.notesClosing
           : notesClosing // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       currency: null == currency
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
@@ -557,11 +557,11 @@ class __$$CloseEodSessionModelImplCopyWithImpl<$Res>
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as String,
       updatedAt: null == updatedAt
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as String,
       reportDownloadUrl: null == reportDownloadUrl
           ? _value.reportDownloadUrl
           : reportDownloadUrl // ignore: cast_nullable_to_non_nullable
@@ -643,19 +643,19 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
   final String openedByUserName;
   @override
   @JsonKey(name: "closed_by_user_id")
-  final int closedByUserId;
+  final dynamic closedByUserId;
   @override
   @JsonKey(name: "closed_by_user_name")
-  final String closedByUserName;
+  final dynamic closedByUserName;
   @override
   @JsonKey(name: "session_date")
-  final DateTime sessionDate;
+  final String sessionDate;
   @override
   @JsonKey(name: "opened_at")
-  final DateTime openedAt;
+  final String openedAt;
   @override
   @JsonKey(name: "closed_at")
-  final DateTime closedAt;
+  final dynamic closedAt;
   @override
   @JsonKey(name: "status")
   final String status;
@@ -688,7 +688,7 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
   final String calculatedTotalRefunds;
   @override
   @JsonKey(name: "expected_closing_balance")
-  final int expectedClosingBalance;
+  final dynamic expectedClosingBalance;
   @override
   @JsonKey(name: "actual_closing_balance")
   final String actualClosingBalance;
@@ -703,7 +703,7 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
   final dynamic notesOpening;
   @override
   @JsonKey(name: "notes_closing")
-  final String notesClosing;
+  final dynamic notesClosing;
   @override
   @JsonKey(name: "currency")
   final String currency;
@@ -715,10 +715,10 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
   final String currencySymbol;
   @override
   @JsonKey(name: "created_at")
-  final DateTime createdAt;
+  final String createdAt;
   @override
   @JsonKey(name: "updated_at")
-  final DateTime updatedAt;
+  final String updatedAt;
   @override
   @JsonKey(name: "reportDownloadUrl")
   final String reportDownloadUrl;
@@ -746,16 +746,15 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
                 other.openedByUserId == openedByUserId) &&
             (identical(other.openedByUserName, openedByUserName) ||
                 other.openedByUserName == openedByUserName) &&
-            (identical(other.closedByUserId, closedByUserId) ||
-                other.closedByUserId == closedByUserId) &&
-            (identical(other.closedByUserName, closedByUserName) ||
-                other.closedByUserName == closedByUserName) &&
+            const DeepCollectionEquality()
+                .equals(other.closedByUserId, closedByUserId) &&
+            const DeepCollectionEquality()
+                .equals(other.closedByUserName, closedByUserName) &&
             (identical(other.sessionDate, sessionDate) ||
                 other.sessionDate == sessionDate) &&
             (identical(other.openedAt, openedAt) ||
                 other.openedAt == openedAt) &&
-            (identical(other.closedAt, closedAt) ||
-                other.closedAt == closedAt) &&
+            const DeepCollectionEquality().equals(other.closedAt, closedAt) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.statusLabel, statusLabel) ||
                 other.statusLabel == statusLabel) &&
@@ -777,8 +776,8 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
                 other.calculatedCardRefunds == calculatedCardRefunds) &&
             (identical(other.calculatedTotalRefunds, calculatedTotalRefunds) ||
                 other.calculatedTotalRefunds == calculatedTotalRefunds) &&
-            (identical(other.expectedClosingBalance, expectedClosingBalance) ||
-                other.expectedClosingBalance == expectedClosingBalance) &&
+            const DeepCollectionEquality()
+                .equals(other.expectedClosingBalance, expectedClosingBalance) &&
             (identical(other.actualClosingBalance, actualClosingBalance) ||
                 other.actualClosingBalance == actualClosingBalance) &&
             (identical(other.discrepancyAmount, discrepancyAmount) ||
@@ -787,8 +786,8 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
                 other.totalTransactionsCount == totalTransactionsCount) &&
             const DeepCollectionEquality()
                 .equals(other.notesOpening, notesOpening) &&
-            (identical(other.notesClosing, notesClosing) ||
-                other.notesClosing == notesClosing) &&
+            const DeepCollectionEquality()
+                .equals(other.notesClosing, notesClosing) &&
             (identical(other.currency, currency) ||
                 other.currency == currency) &&
             (identical(other.currencyLabel, currencyLabel) ||
@@ -814,11 +813,11 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
         cashBoxName,
         openedByUserId,
         openedByUserName,
-        closedByUserId,
-        closedByUserName,
+        const DeepCollectionEquality().hash(closedByUserId),
+        const DeepCollectionEquality().hash(closedByUserName),
         sessionDate,
         openedAt,
-        closedAt,
+        const DeepCollectionEquality().hash(closedAt),
         status,
         statusLabel,
         openingBalance,
@@ -829,12 +828,12 @@ class _$CloseEodSessionModelImpl implements _CloseEodSessionModel {
         calculatedCashRefunds,
         calculatedCardRefunds,
         calculatedTotalRefunds,
-        expectedClosingBalance,
+        const DeepCollectionEquality().hash(expectedClosingBalance),
         actualClosingBalance,
         discrepancyAmount,
         totalTransactionsCount,
         const DeepCollectionEquality().hash(notesOpening),
-        notesClosing,
+        const DeepCollectionEquality().hash(notesClosing),
         currency,
         currencyLabel,
         currencySymbol,
@@ -871,12 +870,12 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
       @JsonKey(name: "opened_by_user_id") required final int openedByUserId,
       @JsonKey(name: "opened_by_user_name")
       required final String openedByUserName,
-      @JsonKey(name: "closed_by_user_id") required final int closedByUserId,
+      @JsonKey(name: "closed_by_user_id") required final dynamic closedByUserId,
       @JsonKey(name: "closed_by_user_name")
-      required final String closedByUserName,
-      @JsonKey(name: "session_date") required final DateTime sessionDate,
-      @JsonKey(name: "opened_at") required final DateTime openedAt,
-      @JsonKey(name: "closed_at") required final DateTime closedAt,
+      required final dynamic closedByUserName,
+      @JsonKey(name: "session_date") required final String sessionDate,
+      @JsonKey(name: "opened_at") required final String openedAt,
+      @JsonKey(name: "closed_at") required final dynamic closedAt,
       @JsonKey(name: "status") required final String status,
       @JsonKey(name: "status_label") required final String statusLabel,
       @JsonKey(name: "opening_balance") required final String openingBalance,
@@ -895,7 +894,7 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
       @JsonKey(name: "calculated_total_refunds")
       required final String calculatedTotalRefunds,
       @JsonKey(name: "expected_closing_balance")
-      required final int expectedClosingBalance,
+      required final dynamic expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance")
       required final String actualClosingBalance,
       @JsonKey(name: "discrepancy_amount")
@@ -903,12 +902,12 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
       @JsonKey(name: "total_transactions_count")
       required final int totalTransactionsCount,
       @JsonKey(name: "notes_opening") required final dynamic notesOpening,
-      @JsonKey(name: "notes_closing") required final String notesClosing,
+      @JsonKey(name: "notes_closing") required final dynamic notesClosing,
       @JsonKey(name: "currency") required final String currency,
       @JsonKey(name: "currency_label") required final String currencyLabel,
       @JsonKey(name: "currency_symbol") required final String currencySymbol,
-      @JsonKey(name: "created_at") required final DateTime createdAt,
-      @JsonKey(name: "updated_at") required final DateTime updatedAt,
+      @JsonKey(name: "created_at") required final String createdAt,
+      @JsonKey(name: "updated_at") required final String updatedAt,
       @JsonKey(name: "reportDownloadUrl")
       required final String reportDownloadUrl}) = _$CloseEodSessionModelImpl;
 
@@ -938,19 +937,19 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
   String get openedByUserName;
   @override
   @JsonKey(name: "closed_by_user_id")
-  int get closedByUserId;
+  dynamic get closedByUserId;
   @override
   @JsonKey(name: "closed_by_user_name")
-  String get closedByUserName;
+  dynamic get closedByUserName;
   @override
   @JsonKey(name: "session_date")
-  DateTime get sessionDate;
+  String get sessionDate;
   @override
   @JsonKey(name: "opened_at")
-  DateTime get openedAt;
+  String get openedAt;
   @override
   @JsonKey(name: "closed_at")
-  DateTime get closedAt;
+  dynamic get closedAt;
   @override
   @JsonKey(name: "status")
   String get status;
@@ -983,7 +982,7 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
   String get calculatedTotalRefunds;
   @override
   @JsonKey(name: "expected_closing_balance")
-  int get expectedClosingBalance;
+  dynamic get expectedClosingBalance;
   @override
   @JsonKey(name: "actual_closing_balance")
   String get actualClosingBalance;
@@ -998,7 +997,7 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
   dynamic get notesOpening;
   @override
   @JsonKey(name: "notes_closing")
-  String get notesClosing;
+  dynamic get notesClosing;
   @override
   @JsonKey(name: "currency")
   String get currency;
@@ -1010,10 +1009,10 @@ abstract class _CloseEodSessionModel implements CloseEodSessionModel {
   String get currencySymbol;
   @override
   @JsonKey(name: "created_at")
-  DateTime get createdAt;
+  String get createdAt;
   @override
   @JsonKey(name: "updated_at")
-  DateTime get updatedAt;
+  String get updatedAt;
   @override
   @JsonKey(name: "reportDownloadUrl")
   String get reportDownloadUrl;

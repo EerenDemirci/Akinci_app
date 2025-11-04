@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
+import '../bloc/home_bloc.dart';
+import '../../../Retail/data/models/list_retail_sales_model.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,39 +18,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
-  // MOCK DATA - Ay verileri
-  final Map<String, dynamic> _monthlyData = {
-    'total_amount': 153264.56,
-    'growth_percentage': 11.23,
-    'currency': 'TRY',
-  };
-
-  // MOCK DATA - Satış listesi (görseldeki tasarıma göre)
-  final List<Map<String, dynamic>> _mockSalesList = [
-    {
-      'id': 'EAS-2025-00018',
-      'customer': 'Perakende Müşteri (Merkez Şube)',
-      'date': '19/10/2025 06:59',
-      'amount': 45025.0,
-      'status': 'Tamamlandı',
-    },
-    {
-      'id': 'EAS-2025-00017',
-      'customer': 'Mehmet Avcı',
-      'date': '14/10/2025 19:21',
-      'amount': 180000.0,
-      'status': 'Tamamlandı',
-    },
-    {
-      'id': 'EAS-2025-00016',
-      'customer': 'Kemal Kuru',
-      'date': '14/10/2025 09:04',
-      'amount': 135000.0,
-      'status': 'Tamamlandı',
-    },
-  ];
-
-  // MOCK DATA - Pie chart verileri (Performans)
+  // MOCK DATA - Pie chart verileri (Performans) - API yok, mock data kalıyor
   final List<PieChartSectionData> _pieChartData = [
     PieChartSectionData(
       color: const Color(0xFFFFC107), // Sarı - Toplam Gelir
@@ -94,7 +66,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     ),
   ];
 
-  // MOCK DATA - Pie chart legend verileri
+  // MOCK DATA - Pie chart legend verileri - API yok, mock data kalıyor
   final List<Map<String, dynamic>> _pieChartLegend = [
     {'color': Color(0xFFFFC107), 'label': 'Toplam Gelir', 'amount': 63399.0},
     {'color': Color(0xFFE91E63), 'label': 'Ürün Maliyeti', 'amount': 31789.0},
@@ -113,6 +85,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fadeController.forward();
+    
+    // Verileri yükle
+    context.read<HomeBloc>().add(const LoadHomeDataEvent());
   }
 
   @override
@@ -126,32 +101,76 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 100.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Ay Verileri bölümü
-              _buildMonthlyDataSection(),
-              const SizedBox(height: 24),
-              // Mağaza Sıralaması/Yıllık Özetler bölümü
-              _buildStoreRankingSection(),
-            ],
-          ),
+        child: BlocBuilder<HomeBloc, HomeState>(
+          builder: (context, state) {
+            if (state is HomeLoading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+
+            if (state is HomeError) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      state.message,
+                      style: TextStyle(color: Colors.red[600]),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<HomeBloc>().add(const RefreshHomeDataEvent());
+                      },
+                      child: const Text('Yeniden Dene'),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            if (state is HomeLoaded) {
+              return RefreshIndicator(
+                onRefresh: () async {
+                  context.read<HomeBloc>().add(const RefreshHomeDataEvent());
+                  await Future.delayed(const Duration(seconds: 1));
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 100.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Ay Verileri bölümü
+                      _buildMonthlyDataSection(state),
+                      const SizedBox(height: 24),
+                      // Son Satışlar bölümü
+                      _buildStoreRankingSection(state),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return const SizedBox.shrink();
+          },
         ),
       ),
     );
   }
 
-  Widget _buildMonthlyDataSection() {
-    // MOCK DATA - Mevcut ay adını al
+  Widget _buildMonthlyDataSection(HomeLoaded state) {
     final now = DateTime.now();
     final monthNames = [
       'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
       'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
     ];
     final currentMonth = monthNames[now.month - 1];
+
+    // Para birimi sembolü
+    final currencySymbol = state.currency == 'TRY' ? '₺' : state.currency == 'USD' ? '\$' : state.currency == 'EUR' ? '€' : '₺';
 
     return Column(
       children: [
@@ -168,7 +187,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         const SizedBox(height: 8),
         // Toplam tutar - ortalanmış
         Text(
-          '₺ ${_monthlyData['total_amount'].toStringAsFixed(2)}',
+          '$currencySymbol ${state.monthlyTotalAmount.toStringAsFixed(2)}',
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 32,
@@ -177,37 +196,40 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           ),
         ),
         const SizedBox(height: 8),
-        // Yüzde artış - ortalanmış
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2E7D32).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.trending_up,
-                  size: 16,
-                  color: Color(0xFF2E7D32),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  '${_monthlyData['growth_percentage'].toStringAsFixed(2)}%',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF2E7D32),
+        // Yüzde artış - ortalanmış (varsa)
+        if (state.growthPercentage != null)
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: state.growthPercentage! >= 0
+                    ? const Color(0xFF2E7D32).withOpacity(0.1)
+                    : Colors.red.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    state.growthPercentage! >= 0 ? Icons.trending_up : Icons.trending_down,
+                    size: 16,
+                    color: state.growthPercentage! >= 0 ? const Color(0xFF2E7D32) : Colors.red,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Text(
+                    '${state.growthPercentage!.toStringAsFixed(2)}%',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: state.growthPercentage! >= 0 ? const Color(0xFF2E7D32) : Colors.red,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         const SizedBox(height: 16),
-        // Grafik
+        // Grafik (şimdilik mock data - gelecekte gerçek veriler eklenecek)
         _buildAreaChart(),
       ],
     );
@@ -329,7 +351,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 show: true,
                 getDotPainter: (spot, percent, barData, index) {
                   if (index == 2) {
-                    // Aug noktası (mevcut ay)
                     return FlDotCirclePainter(
                       radius: 6,
                       color: Colors.white,
@@ -363,7 +384,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildStoreRankingSection() {
+  Widget _buildStoreRankingSection(HomeLoaded state) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -468,18 +489,59 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         FadeTransition(
           opacity: _fadeAnimation,
           child: _selectedTab == 'Satışlar'
-              ? _buildSalesList()
+              ? _buildSalesList(state.recentSales)
               : _buildPieChart(),
         ),
       ],
     );
   }
 
-  // MOCK DATA - Satış listesi widget'ı (görseldeki tasarıma göre)
-  Widget _buildSalesList() {
+  // Gerçek veri ile satış listesi widget'ı
+  Widget _buildSalesList(List<ListRetailSalesModel> sales) {
+    if (sales.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(32),
+        child: Center(
+          child: Text(
+            'Henüz satış bulunmuyor',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Sadece ilk 5 satışı göster
+    final displaySales = sales.take(5).toList();
+
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: _mockSalesList.map((sale) {
+      children: [
+        ...displaySales.map((sale) {
+        // Tarih formatla
+        final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
+        final formattedDate = dateFormat.format(sale.saleDate.toLocal());
+
+        // Tutar parse et
+        final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+
+        // Status label
+        String statusLabel = 'Tamamlandı';
+        if (sale.status == 'draft') {
+          statusLabel = 'Taslak';
+        } else if (sale.status == 'completed') {
+          statusLabel = 'Tamamlandı';
+        } else if (sale.status == 'voided') {
+          statusLabel = 'İptal Edildi';
+        } else if (sale.status == 'returned') {
+          statusLabel = 'İade Edildi';
+        }
+
+        // Para birimi sembolü
+        final currencySymbol = sale.currency == 'TRY' ? '₺' : sale.currency == 'USD' ? '\$' : sale.currency == 'EUR' ? '€' : '₺';
+
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
@@ -519,7 +581,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   children: [
                     // Satış ID (bold)
                     Text(
-                      sale['id'] as String,
+                      sale.saleNumber,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -529,7 +591,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     const SizedBox(height: 4),
                     // Müşteri adı
                     Text(
-                      sale['customer'] as String,
+                      sale.customer.fullName,
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey[600],
@@ -539,7 +601,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     const SizedBox(height: 2),
                     // Tarih
                     Text(
-                      sale['date'] as String,
+                      formattedDate,
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.grey[500],
@@ -554,7 +616,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 children: [
                   // Tutar
                   Text(
-                    '₺${(sale['amount'] as double).toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
+                    '$currencySymbol${amount.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -570,7 +632,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      sale['status'] as String,
+                      statusLabel,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -583,11 +645,42 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ],
           ),
         );
-      }).toList(),
+        }).toList(),
+        // "Daha Fazla" butonu (5'ten fazla satış varsa)
+        if (sales.length > 5)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  // TODO: Tüm satışlar sayfasına yönlendirme eklenecek
+                  // Navigator.push(context, MaterialPageRoute(builder: (context) => AllSalesPage()));
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E7D32),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
+                ),
+                child: const Text(
+                  'Daha Fazla',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
-  // MOCK DATA - Pie chart widget'ı
+  // MOCK DATA - Pie chart widget'ı (Performans verileri için API yok)
   Widget _buildPieChart() {
     return Container(
       padding: const EdgeInsets.all(16),

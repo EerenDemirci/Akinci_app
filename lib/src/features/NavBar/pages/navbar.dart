@@ -130,6 +130,8 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         return 'Yeni Müşteri Ekle';
       case '/products':
         return 'Tüm Ürünler';
+      case '/settings':
+        return 'Ayarlar';
       default:
         // Product detail route pattern check
         if (widget.location.startsWith('/product-detail/')) {
@@ -317,7 +319,7 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
       height: 70,
       margin: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 15),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(40),
         color: Colors.white,
         boxShadow: [
           BoxShadow(
@@ -341,13 +343,13 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(40),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.9),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(40),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,

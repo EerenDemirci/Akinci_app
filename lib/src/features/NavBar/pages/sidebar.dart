@@ -134,7 +134,8 @@ class _SidebarState extends State<Sidebar> {
               // Ayarlar İkonu
               GestureDetector(
                 onTap: () {
-                  // TODO: Ayarlar sayfasına yönlendir
+                  context.go('/settings');
+                  widget.onToggle();
                 },
                 child: Container(
                   width: 36,

@@ -52,14 +52,14 @@ class $AssetsFontsGen {
 
   /// List of all assets
   List<String> get values => [
-        dMSansRegular,
-        interRegular,
-        montserratBold,
-        montserratRegular,
-        plusJakartaSansRegular,
-        robotoRegular,
-        urbanistRegular
-      ];
+    dMSansRegular,
+    interRegular,
+    montserratBold,
+    montserratRegular,
+    plusJakartaSansRegular,
+    robotoRegular,
+    urbanistRegular,
+  ];
 }
 
 class $AssetsIconsGen {
@@ -78,8 +78,47 @@ class $AssetsIconsGen {
   /// File path: assets/icons/back.svg
   SvgGenImage get back => const SvgGenImage('assets/icons/back.svg');
 
+  /// File path: assets/icons/barcode.svg
+  SvgGenImage get barcode => const SvgGenImage('assets/icons/barcode.svg');
+
+  /// File path: assets/icons/bell (1).svg
+  SvgGenImage get bell1 => const SvgGenImage('assets/icons/bell (1).svg');
+
+  /// File path: assets/icons/bell (2).svg
+  SvgGenImage get bell2 => const SvgGenImage('assets/icons/bell (2).svg');
+
+  /// File path: assets/icons/bell.svg
+  SvgGenImage get bell => const SvgGenImage('assets/icons/bell.svg');
+
+  /// File path: assets/icons/bigcase.svg
+  SvgGenImage get bigcase => const SvgGenImage('assets/icons/bigcase.svg');
+
+  /// File path: assets/icons/camera.svg
+  SvgGenImage get camera => const SvgGenImage('assets/icons/camera.svg');
+
+  /// File path: assets/icons/cart-shopping-fast.svg
+  SvgGenImage get cartShoppingFast =>
+      const SvgGenImage('assets/icons/cart-shopping-fast.svg');
+
+  /// File path: assets/icons/case-icon.svg
+  SvgGenImage get caseIcon => const SvgGenImage('assets/icons/case-icon.svg');
+
+  /// File path: assets/icons/cash.svg
+  SvgGenImage get cash => const SvgGenImage('assets/icons/cash.svg');
+
+  /// File path: assets/icons/chart-histogram.svg
+  SvgGenImage get chartHistogram =>
+      const SvgGenImage('assets/icons/chart-histogram.svg');
+
+  /// File path: assets/icons/chart-pie-alt.svg
+  SvgGenImage get chartPieAlt =>
+      const SvgGenImage('assets/icons/chart-pie-alt.svg');
+
   /// File path: assets/icons/copy.svg
   SvgGenImage get copy => const SvgGenImage('assets/icons/copy.svg');
+
+  /// File path: assets/icons/customer.svg
+  SvgGenImage get customer => const SvgGenImage('assets/icons/customer.svg');
 
   /// File path: assets/icons/deleted.svg
   SvgGenImage get deleted => const SvgGenImage('assets/icons/deleted.svg');
@@ -95,6 +134,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/facebook.svg
   SvgGenImage get facebook => const SvgGenImage('assets/icons/facebook.svg');
 
+  /// File path: assets/icons/filter.svg
+  SvgGenImage get filter => const SvgGenImage('assets/icons/filter.svg');
+
   /// File path: assets/icons/fish.svg
   SvgGenImage get fish => const SvgGenImage('assets/icons/fish.svg');
 
@@ -108,6 +150,9 @@ class $AssetsIconsGen {
   SvgGenImage get helpcenter =>
       const SvgGenImage('assets/icons/helpcenter.svg');
 
+  /// File path: assets/icons/home.svg
+  SvgGenImage get home => const SvgGenImage('assets/icons/home.svg');
+
   /// File path: assets/icons/insta.svg
   SvgGenImage get insta => const SvgGenImage('assets/icons/insta.svg');
 
@@ -120,6 +165,13 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/listicon.svg
   SvgGenImage get listicon => const SvgGenImage('assets/icons/listicon.svg');
+
+  /// File path: assets/icons/memo-circle-check.svg
+  SvgGenImage get memoCircleCheck =>
+      const SvgGenImage('assets/icons/memo-circle-check.svg');
+
+  /// File path: assets/icons/menu.svg
+  SvgGenImage get menu => const SvgGenImage('assets/icons/menu.svg');
 
   /// File path: assets/icons/personadd.svg
   SvgGenImage get personadd => const SvgGenImage('assets/icons/personadd.svg');
@@ -135,6 +187,9 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/role.svg
   SvgGenImage get role => const SvgGenImage('assets/icons/role.svg');
+
+  /// File path: assets/icons/safe.svg
+  SvgGenImage get safe => const SvgGenImage('assets/icons/safe.svg');
 
   /// File path: assets/icons/search.svg
   SvgGenImage get search => const SvgGenImage('assets/icons/search.svg');
@@ -170,43 +225,68 @@ class $AssetsIconsGen {
 
   /// List of all assets
   List<SvgGenImage> get values => [
-        ads,
-        apple,
-        attachement,
-        back,
-        copy,
-        deleted,
-        deletedlist,
-        deleteperson,
-        facebook,
-        fish,
-        ggl,
-        hand,
-        helpcenter,
-        insta,
-        letter,
-        listhistory,
-        listicon,
-        personadd,
-        profile,
-        puanla,
-        retail,
-        role,
-        search,
-        seeprice,
-        selectedlist,
-        setting,
-        sharedperson,
-        sort,
-        star,
-        stone,
-        telegram,
-        wp
-      ];
+    ads,
+    apple,
+    attachement,
+    back,
+    barcode,
+    bell1,
+    bell2,
+    bell,
+    bigcase,
+    camera,
+    cartShoppingFast,
+    caseIcon,
+    cash,
+    chartHistogram,
+    chartPieAlt,
+    copy,
+    customer,
+    deleted,
+    deletedlist,
+    deleteperson,
+    facebook,
+    filter,
+    fish,
+    ggl,
+    hand,
+    helpcenter,
+    home,
+    insta,
+    letter,
+    listhistory,
+    listicon,
+    memoCircleCheck,
+    menu,
+    personadd,
+    profile,
+    puanla,
+    retail,
+    role,
+    safe,
+    search,
+    seeprice,
+    selectedlist,
+    setting,
+    sharedperson,
+    sort,
+    star,
+    stone,
+    telegram,
+    wp,
+  ];
 }
 
 class $AssetsImagesGen {
   const $AssetsImagesGen();
+
+  /// File path: assets/images/Splash_Picture.png
+  AssetGenImage get splashPicturePng =>
+      const AssetGenImage('assets/images/Splash_Picture.png');
+
+  /// File path: assets/images/Splash_Picture.svg
+  SvgGenImage get splashPictureSvg =>
+      const SvgGenImage('assets/images/Splash_Picture.svg');
 
   /// File path: assets/images/almond_milk.png
   AssetGenImage get almondMilk =>
@@ -221,19 +301,30 @@ class $AssetsImagesGen {
       const AssetGenImage('assets/images/profile_placeholder.png');
 
   /// List of all assets
-  List<AssetGenImage> get values =>
-      [almondMilk, kampanyademo, profilePlaceholder];
+  List<dynamic> get values => [
+    splashPicturePng,
+    splashPictureSvg,
+    almondMilk,
+    kampanyademo,
+    profilePlaceholder,
+  ];
 }
 
 class $AssetsLogoGen {
   const $AssetsLogoGen();
+
+  /// File path: assets/logo/appstore.png
+  AssetGenImage get appstore => const AssetGenImage('assets/logo/appstore.png');
+
+  /// File path: assets/logo/logo.jpg
+  AssetGenImage get logo => const AssetGenImage('assets/logo/logo.jpg');
 
   /// File path: assets/logo/playstore.png
   AssetGenImage get playstore =>
       const AssetGenImage('assets/logo/playstore.png');
 
   /// List of all assets
-  List<AssetGenImage> get values => [playstore];
+  List<AssetGenImage> get values => [appstore, logo, playstore];
 }
 
 class $AssetsTranslationsGen {
@@ -261,11 +352,7 @@ class Assets {
 }
 
 class AssetGenImage {
-  const AssetGenImage(
-    this._assetName, {
-    this.size,
-    this.flavors = const {},
-  });
+  const AssetGenImage(this._assetName, {this.size, this.flavors = const {}});
 
   final String _assetName;
 
@@ -325,15 +412,8 @@ class AssetGenImage {
     );
   }
 
-  ImageProvider provider({
-    AssetBundle? bundle,
-    String? package,
-  }) {
-    return AssetImage(
-      _assetName,
-      bundle: bundle,
-      package: package,
-    );
+  ImageProvider provider({AssetBundle? bundle, String? package}) {
+    return AssetImage(_assetName, bundle: bundle, package: package);
   }
 
   String get path => _assetName;
@@ -342,17 +422,11 @@ class AssetGenImage {
 }
 
 class SvgGenImage {
-  const SvgGenImage(
-    this._assetName, {
-    this.size,
-    this.flavors = const {},
-  }) : _isVecFormat = false;
+  const SvgGenImage(this._assetName, {this.size, this.flavors = const {}})
+    : _isVecFormat = false;
 
-  const SvgGenImage.vec(
-    this._assetName, {
-    this.size,
-    this.flavors = const {},
-  }) : _isVecFormat = true;
+  const SvgGenImage.vec(this._assetName, {this.size, this.flavors = const {}})
+    : _isVecFormat = true;
 
   final String _assetName;
   final Size? size;
@@ -406,7 +480,8 @@ class SvgGenImage {
       placeholderBuilder: placeholderBuilder,
       semanticsLabel: semanticsLabel,
       excludeFromSemantics: excludeFromSemantics,
-      colorFilter: colorFilter ??
+      colorFilter:
+          colorFilter ??
           (color == null ? null : ColorFilter.mode(color, colorBlendMode)),
       clipBehavior: clipBehavior,
       cacheColorFilter: cacheColorFilter,

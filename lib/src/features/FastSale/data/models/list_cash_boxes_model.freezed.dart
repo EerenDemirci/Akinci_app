@@ -46,6 +46,8 @@ mixin _$ListCashBoxesModel {
   Branch get branch => throw _privateConstructorUsedError;
   @JsonKey(name: "has_active_session")
   bool get hasActiveSession => throw _privateConstructorUsedError;
+  @JsonKey(name: "active_session")
+  ActiveSession? get activeSession => throw _privateConstructorUsedError;
 
   /// Serializes this ListCashBoxesModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -76,11 +78,13 @@ abstract class $ListCashBoxesModelCopyWith<$Res> {
       @JsonKey(name: "created_at") DateTime createdAt,
       @JsonKey(name: "updated_at") DateTime updatedAt,
       @JsonKey(name: "branch") Branch branch,
-      @JsonKey(name: "has_active_session") bool hasActiveSession});
+      @JsonKey(name: "has_active_session") bool hasActiveSession,
+      @JsonKey(name: "active_session") ActiveSession? activeSession});
 
   $TypeCopyWith<$Res> get type;
   $CurrencyCopyWith<$Res> get currency;
   $BranchCopyWith<$Res> get branch;
+  $ActiveSessionCopyWith<$Res>? get activeSession;
 }
 
 /// @nodoc
@@ -111,6 +115,7 @@ class _$ListCashBoxesModelCopyWithImpl<$Res, $Val extends ListCashBoxesModel>
     Object? updatedAt = null,
     Object? branch = null,
     Object? hasActiveSession = null,
+    Object? activeSession = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -165,6 +170,10 @@ class _$ListCashBoxesModelCopyWithImpl<$Res, $Val extends ListCashBoxesModel>
           ? _value.hasActiveSession
           : hasActiveSession // ignore: cast_nullable_to_non_nullable
               as bool,
+      activeSession: freezed == activeSession
+          ? _value.activeSession
+          : activeSession // ignore: cast_nullable_to_non_nullable
+              as ActiveSession?,
     ) as $Val);
   }
 
@@ -197,6 +206,20 @@ class _$ListCashBoxesModelCopyWithImpl<$Res, $Val extends ListCashBoxesModel>
       return _then(_value.copyWith(branch: value) as $Val);
     });
   }
+
+  /// Create a copy of ListCashBoxesModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ActiveSessionCopyWith<$Res>? get activeSession {
+    if (_value.activeSession == null) {
+      return null;
+    }
+
+    return $ActiveSessionCopyWith<$Res>(_value.activeSession!, (value) {
+      return _then(_value.copyWith(activeSession: value) as $Val);
+    });
+  }
 }
 
 /// @nodoc
@@ -220,7 +243,8 @@ abstract class _$$ListCashBoxesModelImplCopyWith<$Res>
       @JsonKey(name: "created_at") DateTime createdAt,
       @JsonKey(name: "updated_at") DateTime updatedAt,
       @JsonKey(name: "branch") Branch branch,
-      @JsonKey(name: "has_active_session") bool hasActiveSession});
+      @JsonKey(name: "has_active_session") bool hasActiveSession,
+      @JsonKey(name: "active_session") ActiveSession? activeSession});
 
   @override
   $TypeCopyWith<$Res> get type;
@@ -228,6 +252,8 @@ abstract class _$$ListCashBoxesModelImplCopyWith<$Res>
   $CurrencyCopyWith<$Res> get currency;
   @override
   $BranchCopyWith<$Res> get branch;
+  @override
+  $ActiveSessionCopyWith<$Res>? get activeSession;
 }
 
 /// @nodoc
@@ -256,6 +282,7 @@ class __$$ListCashBoxesModelImplCopyWithImpl<$Res>
     Object? updatedAt = null,
     Object? branch = null,
     Object? hasActiveSession = null,
+    Object? activeSession = freezed,
   }) {
     return _then(_$ListCashBoxesModelImpl(
       id: null == id
@@ -310,6 +337,10 @@ class __$$ListCashBoxesModelImplCopyWithImpl<$Res>
           ? _value.hasActiveSession
           : hasActiveSession // ignore: cast_nullable_to_non_nullable
               as bool,
+      activeSession: freezed == activeSession
+          ? _value.activeSession
+          : activeSession // ignore: cast_nullable_to_non_nullable
+              as ActiveSession?,
     ));
   }
 }
@@ -330,7 +361,8 @@ class _$ListCashBoxesModelImpl implements _ListCashBoxesModel {
       @JsonKey(name: "created_at") required this.createdAt,
       @JsonKey(name: "updated_at") required this.updatedAt,
       @JsonKey(name: "branch") required this.branch,
-      @JsonKey(name: "has_active_session") required this.hasActiveSession});
+      @JsonKey(name: "has_active_session") required this.hasActiveSession,
+      @JsonKey(name: "active_session") this.activeSession});
 
   factory _$ListCashBoxesModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ListCashBoxesModelImplFromJson(json);
@@ -374,10 +406,13 @@ class _$ListCashBoxesModelImpl implements _ListCashBoxesModel {
   @override
   @JsonKey(name: "has_active_session")
   final bool hasActiveSession;
+  @override
+  @JsonKey(name: "active_session")
+  final ActiveSession? activeSession;
 
   @override
   String toString() {
-    return 'ListCashBoxesModel(id: $id, name: $name, type: $type, currency: $currency, branchId: $branchId, color: $color, iban: $iban, isActive: $isActive, balance: $balance, createdAt: $createdAt, updatedAt: $updatedAt, branch: $branch, hasActiveSession: $hasActiveSession)';
+    return 'ListCashBoxesModel(id: $id, name: $name, type: $type, currency: $currency, branchId: $branchId, color: $color, iban: $iban, isActive: $isActive, balance: $balance, createdAt: $createdAt, updatedAt: $updatedAt, branch: $branch, hasActiveSession: $hasActiveSession, activeSession: $activeSession)';
   }
 
   @override
@@ -403,7 +438,9 @@ class _$ListCashBoxesModelImpl implements _ListCashBoxesModel {
                 other.updatedAt == updatedAt) &&
             (identical(other.branch, branch) || other.branch == branch) &&
             (identical(other.hasActiveSession, hasActiveSession) ||
-                other.hasActiveSession == hasActiveSession));
+                other.hasActiveSession == hasActiveSession) &&
+            (identical(other.activeSession, activeSession) ||
+                other.activeSession == activeSession));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -422,7 +459,8 @@ class _$ListCashBoxesModelImpl implements _ListCashBoxesModel {
       createdAt,
       updatedAt,
       branch,
-      hasActiveSession);
+      hasActiveSession,
+      activeSession);
 
   /// Create a copy of ListCashBoxesModel
   /// with the given fields replaced by the non-null parameter values.
@@ -455,8 +493,9 @@ abstract class _ListCashBoxesModel implements ListCashBoxesModel {
       @JsonKey(name: "created_at") required final DateTime createdAt,
       @JsonKey(name: "updated_at") required final DateTime updatedAt,
       @JsonKey(name: "branch") required final Branch branch,
-      @JsonKey(name: "has_active_session")
-      required final bool hasActiveSession}) = _$ListCashBoxesModelImpl;
+      @JsonKey(name: "has_active_session") required final bool hasActiveSession,
+      @JsonKey(name: "active_session")
+      final ActiveSession? activeSession}) = _$ListCashBoxesModelImpl;
 
   factory _ListCashBoxesModel.fromJson(Map<String, dynamic> json) =
       _$ListCashBoxesModelImpl.fromJson;
@@ -500,12 +539,440 @@ abstract class _ListCashBoxesModel implements ListCashBoxesModel {
   @override
   @JsonKey(name: "has_active_session")
   bool get hasActiveSession;
+  @override
+  @JsonKey(name: "active_session")
+  ActiveSession? get activeSession;
 
   /// Create a copy of ListCashBoxesModel
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$ListCashBoxesModelImplCopyWith<_$ListCashBoxesModelImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+ActiveSession _$ActiveSessionFromJson(Map<String, dynamic> json) {
+  return _ActiveSession.fromJson(json);
+}
+
+/// @nodoc
+mixin _$ActiveSession {
+  @JsonKey(name: "id")
+  int get id => throw _privateConstructorUsedError;
+  @JsonKey(name: "session_date")
+  DateTime get sessionDate => throw _privateConstructorUsedError;
+  @JsonKey(name: "opened_at")
+  DateTime get openedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: "status")
+  ActiveSessionStatus get status => throw _privateConstructorUsedError;
+
+  /// Serializes this ActiveSession to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of ActiveSession
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $ActiveSessionCopyWith<ActiveSession> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $ActiveSessionCopyWith<$Res> {
+  factory $ActiveSessionCopyWith(
+          ActiveSession value, $Res Function(ActiveSession) then) =
+      _$ActiveSessionCopyWithImpl<$Res, ActiveSession>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: "id") int id,
+      @JsonKey(name: "session_date") DateTime sessionDate,
+      @JsonKey(name: "opened_at") DateTime openedAt,
+      @JsonKey(name: "status") ActiveSessionStatus status});
+
+  $ActiveSessionStatusCopyWith<$Res> get status;
+}
+
+/// @nodoc
+class _$ActiveSessionCopyWithImpl<$Res, $Val extends ActiveSession>
+    implements $ActiveSessionCopyWith<$Res> {
+  _$ActiveSessionCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of ActiveSession
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? sessionDate = null,
+    Object? openedAt = null,
+    Object? status = null,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as int,
+      sessionDate: null == sessionDate
+          ? _value.sessionDate
+          : sessionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      openedAt: null == openedAt
+          ? _value.openedAt
+          : openedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as ActiveSessionStatus,
+    ) as $Val);
+  }
+
+  /// Create a copy of ActiveSession
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ActiveSessionStatusCopyWith<$Res> get status {
+    return $ActiveSessionStatusCopyWith<$Res>(_value.status, (value) {
+      return _then(_value.copyWith(status: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$ActiveSessionImplCopyWith<$Res>
+    implements $ActiveSessionCopyWith<$Res> {
+  factory _$$ActiveSessionImplCopyWith(
+          _$ActiveSessionImpl value, $Res Function(_$ActiveSessionImpl) then) =
+      __$$ActiveSessionImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: "id") int id,
+      @JsonKey(name: "session_date") DateTime sessionDate,
+      @JsonKey(name: "opened_at") DateTime openedAt,
+      @JsonKey(name: "status") ActiveSessionStatus status});
+
+  @override
+  $ActiveSessionStatusCopyWith<$Res> get status;
+}
+
+/// @nodoc
+class __$$ActiveSessionImplCopyWithImpl<$Res>
+    extends _$ActiveSessionCopyWithImpl<$Res, _$ActiveSessionImpl>
+    implements _$$ActiveSessionImplCopyWith<$Res> {
+  __$$ActiveSessionImplCopyWithImpl(
+      _$ActiveSessionImpl _value, $Res Function(_$ActiveSessionImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of ActiveSession
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? sessionDate = null,
+    Object? openedAt = null,
+    Object? status = null,
+  }) {
+    return _then(_$ActiveSessionImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as int,
+      sessionDate: null == sessionDate
+          ? _value.sessionDate
+          : sessionDate // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      openedAt: null == openedAt
+          ? _value.openedAt
+          : openedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as ActiveSessionStatus,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$ActiveSessionImpl implements _ActiveSession {
+  const _$ActiveSessionImpl(
+      {@JsonKey(name: "id") required this.id,
+      @JsonKey(name: "session_date") required this.sessionDate,
+      @JsonKey(name: "opened_at") required this.openedAt,
+      @JsonKey(name: "status") required this.status});
+
+  factory _$ActiveSessionImpl.fromJson(Map<String, dynamic> json) =>
+      _$$ActiveSessionImplFromJson(json);
+
+  @override
+  @JsonKey(name: "id")
+  final int id;
+  @override
+  @JsonKey(name: "session_date")
+  final DateTime sessionDate;
+  @override
+  @JsonKey(name: "opened_at")
+  final DateTime openedAt;
+  @override
+  @JsonKey(name: "status")
+  final ActiveSessionStatus status;
+
+  @override
+  String toString() {
+    return 'ActiveSession(id: $id, sessionDate: $sessionDate, openedAt: $openedAt, status: $status)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$ActiveSessionImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.sessionDate, sessionDate) ||
+                other.sessionDate == sessionDate) &&
+            (identical(other.openedAt, openedAt) ||
+                other.openedAt == openedAt) &&
+            (identical(other.status, status) || other.status == status));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, id, sessionDate, openedAt, status);
+
+  /// Create a copy of ActiveSession
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$ActiveSessionImplCopyWith<_$ActiveSessionImpl> get copyWith =>
+      __$$ActiveSessionImplCopyWithImpl<_$ActiveSessionImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$ActiveSessionImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _ActiveSession implements ActiveSession {
+  const factory _ActiveSession(
+          {@JsonKey(name: "id") required final int id,
+          @JsonKey(name: "session_date") required final DateTime sessionDate,
+          @JsonKey(name: "opened_at") required final DateTime openedAt,
+          @JsonKey(name: "status") required final ActiveSessionStatus status}) =
+      _$ActiveSessionImpl;
+
+  factory _ActiveSession.fromJson(Map<String, dynamic> json) =
+      _$ActiveSessionImpl.fromJson;
+
+  @override
+  @JsonKey(name: "id")
+  int get id;
+  @override
+  @JsonKey(name: "session_date")
+  DateTime get sessionDate;
+  @override
+  @JsonKey(name: "opened_at")
+  DateTime get openedAt;
+  @override
+  @JsonKey(name: "status")
+  ActiveSessionStatus get status;
+
+  /// Create a copy of ActiveSession
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$ActiveSessionImplCopyWith<_$ActiveSessionImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+ActiveSessionStatus _$ActiveSessionStatusFromJson(Map<String, dynamic> json) {
+  return _ActiveSessionStatus.fromJson(json);
+}
+
+/// @nodoc
+mixin _$ActiveSessionStatus {
+  @JsonKey(name: "value")
+  String get value => throw _privateConstructorUsedError;
+  @JsonKey(name: "label")
+  String get label => throw _privateConstructorUsedError;
+
+  /// Serializes this ActiveSessionStatus to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of ActiveSessionStatus
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $ActiveSessionStatusCopyWith<ActiveSessionStatus> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $ActiveSessionStatusCopyWith<$Res> {
+  factory $ActiveSessionStatusCopyWith(
+          ActiveSessionStatus value, $Res Function(ActiveSessionStatus) then) =
+      _$ActiveSessionStatusCopyWithImpl<$Res, ActiveSessionStatus>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: "value") String value,
+      @JsonKey(name: "label") String label});
+}
+
+/// @nodoc
+class _$ActiveSessionStatusCopyWithImpl<$Res, $Val extends ActiveSessionStatus>
+    implements $ActiveSessionStatusCopyWith<$Res> {
+  _$ActiveSessionStatusCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of ActiveSessionStatus
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? value = null,
+    Object? label = null,
+  }) {
+    return _then(_value.copyWith(
+      value: null == value
+          ? _value.value
+          : value // ignore: cast_nullable_to_non_nullable
+              as String,
+      label: null == label
+          ? _value.label
+          : label // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$ActiveSessionStatusImplCopyWith<$Res>
+    implements $ActiveSessionStatusCopyWith<$Res> {
+  factory _$$ActiveSessionStatusImplCopyWith(_$ActiveSessionStatusImpl value,
+          $Res Function(_$ActiveSessionStatusImpl) then) =
+      __$$ActiveSessionStatusImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: "value") String value,
+      @JsonKey(name: "label") String label});
+}
+
+/// @nodoc
+class __$$ActiveSessionStatusImplCopyWithImpl<$Res>
+    extends _$ActiveSessionStatusCopyWithImpl<$Res, _$ActiveSessionStatusImpl>
+    implements _$$ActiveSessionStatusImplCopyWith<$Res> {
+  __$$ActiveSessionStatusImplCopyWithImpl(_$ActiveSessionStatusImpl _value,
+      $Res Function(_$ActiveSessionStatusImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of ActiveSessionStatus
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? value = null,
+    Object? label = null,
+  }) {
+    return _then(_$ActiveSessionStatusImpl(
+      value: null == value
+          ? _value.value
+          : value // ignore: cast_nullable_to_non_nullable
+              as String,
+      label: null == label
+          ? _value.label
+          : label // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$ActiveSessionStatusImpl implements _ActiveSessionStatus {
+  const _$ActiveSessionStatusImpl(
+      {@JsonKey(name: "value") required this.value,
+      @JsonKey(name: "label") required this.label});
+
+  factory _$ActiveSessionStatusImpl.fromJson(Map<String, dynamic> json) =>
+      _$$ActiveSessionStatusImplFromJson(json);
+
+  @override
+  @JsonKey(name: "value")
+  final String value;
+  @override
+  @JsonKey(name: "label")
+  final String label;
+
+  @override
+  String toString() {
+    return 'ActiveSessionStatus(value: $value, label: $label)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$ActiveSessionStatusImpl &&
+            (identical(other.value, value) || other.value == value) &&
+            (identical(other.label, label) || other.label == label));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, value, label);
+
+  /// Create a copy of ActiveSessionStatus
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$ActiveSessionStatusImplCopyWith<_$ActiveSessionStatusImpl> get copyWith =>
+      __$$ActiveSessionStatusImplCopyWithImpl<_$ActiveSessionStatusImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$ActiveSessionStatusImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _ActiveSessionStatus implements ActiveSessionStatus {
+  const factory _ActiveSessionStatus(
+          {@JsonKey(name: "value") required final String value,
+          @JsonKey(name: "label") required final String label}) =
+      _$ActiveSessionStatusImpl;
+
+  factory _ActiveSessionStatus.fromJson(Map<String, dynamic> json) =
+      _$ActiveSessionStatusImpl.fromJson;
+
+  @override
+  @JsonKey(name: "value")
+  String get value;
+  @override
+  @JsonKey(name: "label")
+  String get label;
+
+  /// Create a copy of ActiveSessionStatus
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$ActiveSessionStatusImplCopyWith<_$ActiveSessionStatusImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 

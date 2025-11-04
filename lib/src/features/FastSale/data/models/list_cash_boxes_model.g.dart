@@ -22,6 +22,10 @@ _$ListCashBoxesModelImpl _$$ListCashBoxesModelImplFromJson(
       updatedAt: DateTime.parse(json['updated_at'] as String),
       branch: Branch.fromJson(json['branch'] as Map<String, dynamic>),
       hasActiveSession: json['has_active_session'] as bool,
+      activeSession: json['active_session'] == null
+          ? null
+          : ActiveSession.fromJson(
+              json['active_session'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$ListCashBoxesModelImplToJson(
@@ -40,6 +44,38 @@ Map<String, dynamic> _$$ListCashBoxesModelImplToJson(
       'updated_at': instance.updatedAt.toIso8601String(),
       'branch': instance.branch,
       'has_active_session': instance.hasActiveSession,
+      'active_session': instance.activeSession,
+    };
+
+_$ActiveSessionImpl _$$ActiveSessionImplFromJson(Map<String, dynamic> json) =>
+    _$ActiveSessionImpl(
+      id: (json['id'] as num).toInt(),
+      sessionDate: DateTime.parse(json['session_date'] as String),
+      openedAt: DateTime.parse(json['opened_at'] as String),
+      status:
+          ActiveSessionStatus.fromJson(json['status'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$$ActiveSessionImplToJson(_$ActiveSessionImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'session_date': instance.sessionDate.toIso8601String(),
+      'opened_at': instance.openedAt.toIso8601String(),
+      'status': instance.status,
+    };
+
+_$ActiveSessionStatusImpl _$$ActiveSessionStatusImplFromJson(
+        Map<String, dynamic> json) =>
+    _$ActiveSessionStatusImpl(
+      value: json['value'] as String,
+      label: json['label'] as String,
+    );
+
+Map<String, dynamic> _$$ActiveSessionStatusImplToJson(
+        _$ActiveSessionStatusImpl instance) =>
+    <String, dynamic>{
+      'value': instance.value,
+      'label': instance.label,
     };
 
 _$BranchImpl _$$BranchImplFromJson(Map<String, dynamic> json) => _$BranchImpl(

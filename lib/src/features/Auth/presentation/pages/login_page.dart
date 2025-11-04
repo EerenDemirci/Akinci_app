@@ -6,6 +6,7 @@ import 'package:synclist/src/features/Auth/data/models/login_response_model.dart
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:synclist/src/core/network/config.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -97,6 +98,18 @@ class _LoginPageState extends State<LoginPage> {
       }
       await prefs.setString('user_token', response.data.token);
       await prefs.setBool('is_logged_in', true);
+      
+      // "Beni Hatırla" durumunu kaydet
+      await Config.storage.write(key: 'remember_me', value: _rememberMe ? 'true' : 'false');
+      
+      // Eğer "Beni Hatırla" aktif değilse, token'ı sadece session için tut (uygulama kapanınca silinmez ama kontrol edilir)
+      if (!_rememberMe) {
+        // "Beni Hatırla" aktif değilse, token'ı işaretle
+        await Config.storage.write(key: 'session_only', value: 'true');
+      } else {
+        // "Beni Hatırla" aktifse, session_only flag'ini kaldır
+        await Config.storage.delete(key: 'session_only');
+      }
     } catch (e) {
       debugPrint('Error saving user info: $e');
     }

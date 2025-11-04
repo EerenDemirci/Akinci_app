@@ -581,6 +581,29 @@ class AuthService {
       return null;
     }
   }
+
+  Future<bool> logout() async {
+    try {
+      final result = await RestApiService.instance.dio.post('/auth/logout');
+      if (result.statusCode == 200) {
+        if (kDebugMode) {
+          print('Logout başarılı: ${result.data}');
+        }
+        return true;
+      } else {
+        if (kDebugMode) {
+          print('Logout hatası: ${result.statusCode}');
+        }
+        return false;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("🔥 Logout HATA: $e");
+      }
+      // Hata olsa bile logout işlemini devam ettir
+      return false;
+    }
+  }
 }
 
 String generateNonce([int length = 16]) {

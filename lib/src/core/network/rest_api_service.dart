@@ -22,6 +22,7 @@ class RestApiService {
       connectTimeout: const Duration(seconds: 60),
       receiveTimeout: const Duration(seconds: 60),
       sendTimeout: const Duration(seconds: 60),
+      listFormat: ListFormat.multiCompatible, // List parametrelerini filters[]=value1&filters[]=value2 formatında gönder
       validateStatus: (status) {
         return status! < 500;
       },
@@ -31,6 +32,12 @@ class RestApiService {
     dio.interceptors.add(
       InterceptorsWrapper(
         onError: (error, handler) async {
+          // Eğer skipRetry flag'i varsa, retry mekanizmasını atla
+          if (error.requestOptions.extra['skipRetry'] == true) {
+            print('⚠️ skipRetry flag set, skipping retry mechanism');
+            return handler.next(error);
+          }
+          
           if (error.type == DioExceptionType.connectionTimeout ||
               error.type == DioExceptionType.receiveTimeout ||
               error.type == DioExceptionType.sendTimeout ||
@@ -39,22 +46,35 @@ class RestApiService {
             final options = error.requestOptions;
             final retryCount = options.extra['retryCount'] ?? 0;
             if (retryCount < 3) {
+              print('🔄 Retrying request (attempt ${retryCount + 1}/3)');
               options.extra['retryCount'] = retryCount + 1;
               await Future.delayed(Duration(seconds: (2 * (retryCount + 1)).toInt()));
               try {
+                // QueryParameters'ı orijinal haliyle kullan - Dio BaseOptions'daki listFormat'ı kullanacak
+                // Eğer queryParameters null veya boşsa, yeni bir Map oluştur
+                final queryParams = options.queryParameters.isNotEmpty 
+                    ? Map<String, dynamic>.from(options.queryParameters)
+                    : <String, dynamic>{};
+                
                 final response = await dio.request(
                   options.path,
                   options: Options(
                     method: options.method,
                     headers: options.headers,
+                    extra: options.extra,
+                    listFormat: ListFormat.multiCompatible, // Retry'da da ListFormat'i koru
+                    // BaseOptions'daki listFormat ayarını override et
                   ),
                   data: options.data,
-                  queryParameters: options.queryParameters,
+                  queryParameters: queryParams,
                 );
                 return handler.resolve(response);
               } catch (e) {
+                print('❌ Retry failed: $e');
                 return handler.next(error);
               }
+            } else {
+              print('❌ Max retries reached (3), giving up');
             }
           }
           return handler.next(error);
@@ -84,19 +104,46 @@ class RestApiService {
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
         final accessToken = await Config.storage.read(key: 'access_token');
-        if (kDebugMode) {
-          print('accessToken: ${accessToken != null ? '***' : 'null'}');
-        }
+        
+        // Accept header'ını ekle - API JSON bekliyor
+        options.headers['Accept'] = 'application/json';
 
         if (accessToken != null && accessToken.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $accessToken';
+          if (kDebugMode) {
+            print('✅ Authorization header eklendi: Bearer ${accessToken.substring(0, accessToken.length > 10 ? 10 : accessToken.length)}...');
+          }
         } else {
           options.headers.remove('Authorization');
+          if (kDebugMode) {
+            print('⚠️ Access token bulunamadı - Authorization header gönderilmedi');
+          }
         }
 
         handler.next(options);
       },
       onResponse: (response, handler) {
+        // HTML yanıt kontrolü
+        final contentType = response.headers.value('content-type');
+        if (contentType != null && contentType.contains('text/html')) {
+          if (kDebugMode) {
+            print('⚠️ HTML yanıt alındı!');
+            print('   URL: ${response.requestOptions.uri}');
+            print('   Method: ${response.requestOptions.method}');
+            print('   Content-Type: $contentType');
+            print('   Status Code: ${response.statusCode}');
+            print('   Query Parameters: ${response.requestOptions.queryParameters}');
+            print('   Response Body (first 200 chars): ${response.data.toString().length > 200 ? response.data.toString().substring(0, 200) : response.data}');
+          }
+          // HTML yanıtı JSON hatasına dönüştür
+          final error = DioException(
+            requestOptions: response.requestOptions,
+            response: response,
+            type: DioExceptionType.badResponse,
+            error: 'Sunucudan HTML yanıtı alındı. API endpoint\'i kontrol edin. Status: ${response.statusCode}',
+          );
+          return handler.reject(error);
+        }
         handler.next(response);
       },
       onError: (error, handler) async {

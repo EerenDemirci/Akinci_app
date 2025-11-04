@@ -658,34 +658,54 @@ class _CartRowState extends State<_CartRow> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      constraints: const BoxConstraints(
+        minHeight: 120, // Minimum yükseklik - iki satırlı isimler için yeterli alan
+      ),
       decoration: BoxDecoration(
         border: Border.all(color: theme.dividerColor),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(widget.item.title, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(widget.item.note, style: theme.textTheme.labelSmall),
+                    Text(
+                      widget.item.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        height: 1.3, // Satır yüksekliği - iki satır için optimize
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.item.note,
+                      style: theme.textTheme.labelSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
               IconButton(
                 onPressed: widget.onRemove,
                 icon: const Icon(Icons.close_rounded),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
               )
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(

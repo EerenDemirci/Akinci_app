@@ -68,6 +68,9 @@ Future main() async {
 
   // Initialize Cloudflare Turnstile
 
+  // NOT: Kamera izni UI context gerektirdiği için main.dart'ta istenmiyor
+  // İzin isteği barkod okutma sayfası açıldığında yapılıyor (barcode_scanner_page.dart)
+
   // Initialize Firebase Messaging
   try {
     // Request notification permissions

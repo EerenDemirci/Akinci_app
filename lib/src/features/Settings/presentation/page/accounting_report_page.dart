@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:synclist/src/features/Accounting/data/models/accounting_data_model.dart';
+import 'package:synclist/src/features/Accounting/data/repositories/accounting_repository.dart';
+import 'package:synclist/src/features/Accounting/presentation/bloc/accounting_bloc.dart';
 
 enum FilterPeriod { today, week, month, year }
 
@@ -9,120 +13,129 @@ class AccountingReportPage extends StatefulWidget {
   State<AccountingReportPage> createState() => _AccountingReportPageState();
 }
 
+class AccountingReportPageWrapper extends StatelessWidget {
+  const AccountingReportPageWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => AccountingBloc(
+        accountingRepository: AccountingRepository(),
+      )..add(_getInitialEvent()),
+      child: const AccountingReportPage(),
+    );
+  }
+
+  LoadAccountingDataEvent _getInitialEvent() {
+    final now = DateTime.now();
+    final startDate = DateTime(now.year, now.month, now.day);
+    final endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    return LoadAccountingDataEvent(startDate: startDate, endDate: endDate);
+  }
+}
+
 class _AccountingReportPageState extends State<AccountingReportPage> {
   FilterPeriod _selectedPeriod = FilterPeriod.today;
-
-  // MOCK DATA - Bugün için veriler
-  final Map<FilterPeriod, AccountingData> _mockData = {
-    FilterPeriod.today: AccountingData(
-      totalSales: 0,
-      transactionCount: 0,
-      averageSale: 0,
-      incomingInvoices: 0,
-      customerBalance: 140,
-      totalExpense: 5000,
-      dailyTrend: [
-        {'day': 'Pzt', 'value': 800},
-        {'day': 'Sal', 'value': 1200},
-        {'day': 'Çar', 'value': 1500},
-        {'day': 'Per', 'value': 1000},
-        {'day': 'Cum', 'value': 1800},
-        {'day': 'Cmt', 'value': 2200},
-        {'day': 'Paz', 'value': 1900},
-      ],
-    ),
-    // MOCK DATA - Bu Hafta için veriler
-    FilterPeriod.week: AccountingData(
-      totalSales: 12500,
-      transactionCount: 48,
-      averageSale: 260,
-      incomingInvoices: 8500,
-      customerBalance: 240,
-      totalExpense: 15000,
-      dailyTrend: [
-        {'day': 'Pzt', 'value': 1800},
-        {'day': 'Sal', 'value': 2200},
-        {'day': 'Çar', 'value': 2500},
-        {'day': 'Per', 'value': 2000},
-        {'day': 'Cum', 'value': 2800},
-        {'day': 'Cmt', 'value': 3200},
-        {'day': 'Paz', 'value': 2900},
-      ],
-    ),
-    // MOCK DATA - Bu Ay için veriler
-    FilterPeriod.month: AccountingData(
-      totalSales: 87500,
-      transactionCount: 325,
-      averageSale: 269,
-      incomingInvoices: 62500,
-      customerBalance: 1250,
-      totalExpense: 95000,
-      dailyTrend: [
-        {'day': 'Hf 1', 'value': 18000},
-        {'day': 'Hf 2', 'value': 22000},
-        {'day': 'Hf 3', 'value': 25000},
-        {'day': 'Hf 4', 'value': 22500},
-      ],
-    ),
-    // MOCK DATA - Bu Yıl için veriler
-    FilterPeriod.year: AccountingData(
-      totalSales: 985000,
-      transactionCount: 3850,
-      averageSale: 256,
-      incomingInvoices: 725000,
-      customerBalance: 15400,
-      totalExpense: 1150000,
-      dailyTrend: [
-        {'day': 'Oca', 'value': 75000},
-        {'day': 'Şub', 'value': 82000},
-        {'day': 'Mar', 'value': 88000},
-        {'day': 'Nis', 'value': 95000},
-        {'day': 'May', 'value': 102000},
-        {'day': 'Haz', 'value': 98000},
-        {'day': 'Tem', 'value': 105000},
-        {'day': 'Ağu', 'value': 112000},
-        {'day': 'Eyl', 'value': 108000},
-        {'day': 'Eki', 'value': 115000},
-        {'day': 'Kas', 'value': 110000},
-        {'day': 'Ara', 'value': 116000},
-      ],
-    ),
-  };
-
-  AccountingData get _currentData => _mockData[_selectedPeriod]!;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Filtreleme Butonları
-              _buildFilterButtons(),
-              
-              const SizedBox(height: 24),
-              
-              // Toplam Satış
-              _buildTotalSales(),
-              
-              const SizedBox(height: 24),
-              
-              // Satış Detayları
-              _buildSalesDetails(),
-              
-              const SizedBox(height: 24),
-              
-              // Günlük Satış Trendi
-              _buildDailyTrendChart(),
-            ],
-          ),
+        child: BlocBuilder<AccountingBloc, AccountingState>(
+          builder: (context, state) {
+            if (state is AccountingLoading) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+
+            if (state is AccountingError) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      state.message,
+                      style: TextStyle(color: Colors.red[600]),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        _loadData();
+                      },
+                      child: const Text('Yeniden Dene'),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            AccountingData? currentData;
+            if (state is AccountingLoaded) {
+              currentData = state.accountingData;
+            }
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Filtreleme Butonları
+                  _buildFilterButtons(),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Toplam Satış
+                  _buildTotalSales(currentData),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Satış Detayları
+                  _buildSalesDetails(currentData),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Günlük Satış Trendi
+                  if (currentData != null) _buildDailyTrendChart(currentData),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
+  }
+
+  void _loadData() {
+    final now = DateTime.now();
+    DateTime startDate;
+    DateTime endDate;
+
+    switch (_selectedPeriod) {
+      case FilterPeriod.today:
+        startDate = DateTime(now.year, now.month, now.day);
+        endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        break;
+      case FilterPeriod.week:
+        final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+        startDate = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+        endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        break;
+      case FilterPeriod.month:
+        startDate = DateTime(now.year, now.month, 1);
+        endDate = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+        break;
+      case FilterPeriod.year:
+        startDate = DateTime(now.year, 1, 1);
+        endDate = DateTime(now.year, 12, 31, 23, 59, 59);
+        break;
+    }
+
+    context.read<AccountingBloc>().add(
+          LoadAccountingDataEvent(startDate: startDate, endDate: endDate),
+        );
   }
 
   Widget _buildFilterButtons() {
@@ -173,6 +186,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
         setState(() {
           _selectedPeriod = period;
         });
+        _loadData();
       },
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -198,7 +212,11 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
     );
   }
 
-  Widget _buildTotalSales() {
+  Widget _buildTotalSales(AccountingData? data) {
+    if (data == null) {
+      return const SizedBox.shrink();
+    }
+
     return Center(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -214,7 +232,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            '₺${_currentData.totalSales.toStringAsFixed(0)}',
+            '₺${data.totalSales.toStringAsFixed(0)}',
             style: const TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
@@ -223,7 +241,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            '${_currentData.transactionCount} İşlem',
+            '${data.transactionCount} İşlem',
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey[600],
@@ -234,7 +252,11 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
     );
   }
 
-  Widget _buildSalesDetails() {
+  Widget _buildSalesDetails(AccountingData? data) {
+    if (data == null) {
+      return const SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -252,7 +274,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             Expanded(
               child: _buildDetailCard(
                 title: 'Ortalama Satış',
-                value: _currentData.averageSale,
+                value: data.averageSale,
                 color: const Color(0xFF7B2CBF), // Mor
                 icon: Icons.bar_chart,
               ),
@@ -261,7 +283,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             Expanded(
               child: _buildDetailCard(
                 title: 'Gelen Faturalar',
-                value: _currentData.incomingInvoices,
+                value: data.incomingInvoices,
                 color: const Color(0xFF2196F3), // Mavi
                 icon: Icons.receipt,
               ),
@@ -274,7 +296,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             Expanded(
               child: _buildDetailCard(
                 title: 'Müşteri Bakiyesi',
-                value: _currentData.customerBalance,
+                value: data.customerBalance,
                 color: const Color(0xFF2E7D32), // Yeşil
                 icon: Icons.account_balance_wallet,
               ),
@@ -283,7 +305,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             Expanded(
               child: _buildDetailCard(
                 title: 'Toplam Gider',
-                value: _currentData.totalExpense,
+                value: data.totalExpense,
                 color: const Color(0xFFE53935), // Kırmızı
                 icon: Icons.trending_down,
               ),
@@ -348,8 +370,11 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
     );
   }
 
-  Widget _buildDailyTrendChart() {
-    final trendData = _currentData.dailyTrend;
+  Widget _buildDailyTrendChart(AccountingData data) {
+    final trendData = data.dailyTrend;
+    if (trendData.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final maxValue = trendData.map((e) => e['value'] as int).reduce((a, b) => a > b ? a : b);
     
     return Column(
@@ -482,7 +507,10 @@ class TrendChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (data.isEmpty) return;
+    if (data.isEmpty || data.length < 2) return;
+    
+    // maxValue 0 ise NaN hatası önlemek için
+    if (maxValue <= 0) return;
 
     final paint = Paint()
       ..color = color
@@ -499,15 +527,26 @@ class TrendChartPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final spacing = size.width / (data.length - 1);
+    if (spacing.isNaN || spacing.isInfinite) return;
+    
     final points = <Offset>[];
 
     for (int i = 0; i < data.length; i++) {
-      final value = (data[i]['value'] as int).toDouble();
-      final normalizedValue = value / maxValue;
+      final value = (data[i]['value'] as int?)?.toDouble() ?? 0.0;
+      final normalizedValue = maxValue > 0 ? (value / maxValue) : 0.0;
       final x = i * spacing;
       final y = size.height - (normalizedValue * size.height);
+      
+      // NaN kontrolü
+      if (x.isNaN || x.isInfinite || y.isNaN || y.isInfinite) {
+        continue;
+      }
+      
       points.add(Offset(x, y));
     }
+    
+    // En az 2 nokta olmalı
+    if (points.length < 2) return;
 
     // Fill area under line
     final fillPath = Path();
@@ -572,23 +611,3 @@ class TrendChartPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
 
-// MOCK DATA CLASS - Filtreleme periyoduna göre veri tutmak için
-class AccountingData {
-  final double totalSales;
-  final int transactionCount;
-  final double averageSale;
-  final double incomingInvoices;
-  final double customerBalance;
-  final double totalExpense;
-  final List<Map<String, dynamic>> dailyTrend;
-
-  AccountingData({
-    required this.totalSales,
-    required this.transactionCount,
-    required this.averageSale,
-    required this.incomingInvoices,
-    required this.customerBalance,
-    required this.totalExpense,
-    required this.dailyTrend,
-  });
-}

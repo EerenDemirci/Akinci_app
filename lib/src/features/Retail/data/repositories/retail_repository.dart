@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:synclist/src/core/network/base_response.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
 import 'package:synclist/src/features/Retail/data/models/list_retail_sales_model.dart';
@@ -15,10 +16,13 @@ class RetailRepository extends IRetailRepository {
   Future<BaseResponse<List<ListRetailSalesModel>>?> getListRetailSales(
       String? direction, List<String>? filters, int page, int perPage, String search, String sort) async {
     try {
+      // Per_page maksimum 100 ile sınırlandır (API limiti)
+      final int limitedPerPage = perPage > 100 ? 100 : perPage;
+      
       // Build query parameters map
       final Map<String, dynamic> queryParams = {
         'page': page,
-        'per_page': perPage,
+        'per_page': limitedPerPage,
         'search': search,
       };
 
@@ -35,10 +39,22 @@ class RetailRepository extends IRetailRepository {
         queryParams['sort'] = sort;
       }
 
+      if (kDebugMode) {
+        print('📤 Retail Sales API Request:');
+        print('   URL: /company/retail-sales');
+        print('   Query Params: $queryParams');
+      }
+      
       final result = await RestApiService.instance.dio.get(
         '/company/retail-sales',
         queryParameters: queryParams,
       );
+      
+      if (kDebugMode) {
+        print('📥 Retail Sales API Response:');
+        print('   Status Code: ${result.statusCode}');
+        print('   Content-Type: ${result.headers.value('content-type')}');
+      }
 
       // Handle non-JSON (e.g., HTML) responses gracefully
       final dynamic body = result.data;

@@ -3,6 +3,8 @@ import '../../../../widgets/app_card.dart';
 import '../../../../constant/app_dimensions.dart';
 import '../../../../config/theme/colors.dart';
 import 'package:go_router/go_router.dart';
+import '../../../Auth/data/service/service.dart';
+import '../../../../core/network/config.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -50,7 +52,7 @@ class _SettingsPageState extends State<SettingsPage> {
             _buildAboutSection(),
             SizedBox(height: AppDimensions.spacingXL),
             _buildLogoutButton(),
-            SizedBox(height: AppDimensions.spacingXL),
+            const SizedBox(height: 100),
           ],
         ),
       ),
@@ -417,8 +419,18 @@ class _SettingsPageState extends State<SettingsPage> {
           _showConfirmationDialog(
             'Çıkış Yap',
             'Hesabınızdan çıkış yapmak istediğinize emin misiniz?',
-            onConfirm: () {
-              context.go('/login');
+            onConfirm: () async {
+              // Logout API çağrısı yap
+              final authService = AuthService();
+              await authService.logout();
+              
+              // Local storage'ı temizle
+              await Config.storage.deleteAll();
+              
+              // Splash sayfasına yönlendir
+              if (context.mounted) {
+                context.go('/login');
+              }
             },
           );
         },

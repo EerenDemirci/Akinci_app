@@ -32,15 +32,15 @@ class CloseEodSessionModel with _$CloseEodSessionModel {
         @JsonKey(name: "opened_by_user_name")
         required String openedByUserName,
         @JsonKey(name: "closed_by_user_id")
-        required int closedByUserId,
+        required dynamic closedByUserId,
         @JsonKey(name: "closed_by_user_name")
-        required String closedByUserName,
+        required dynamic closedByUserName,
         @JsonKey(name: "session_date")
-        required DateTime sessionDate,
+        required String sessionDate,
         @JsonKey(name: "opened_at")
-        required DateTime openedAt,
+        required String openedAt,
         @JsonKey(name: "closed_at")
-        required DateTime closedAt,
+        required dynamic closedAt,
         @JsonKey(name: "status")
         required String status,
         @JsonKey(name: "status_label")
@@ -62,7 +62,7 @@ class CloseEodSessionModel with _$CloseEodSessionModel {
         @JsonKey(name: "calculated_total_refunds")
         required String calculatedTotalRefunds,
         @JsonKey(name: "expected_closing_balance")
-        required int expectedClosingBalance,
+        required dynamic expectedClosingBalance,
         @JsonKey(name: "actual_closing_balance")
         required String actualClosingBalance,
         @JsonKey(name: "discrepancy_amount")
@@ -72,7 +72,7 @@ class CloseEodSessionModel with _$CloseEodSessionModel {
         @JsonKey(name: "notes_opening")
         required dynamic notesOpening,
         @JsonKey(name: "notes_closing")
-        required String notesClosing,
+        required dynamic notesClosing,
         @JsonKey(name: "currency")
         required String currency,
         @JsonKey(name: "currency_label")
@@ -80,9 +80,9 @@ class CloseEodSessionModel with _$CloseEodSessionModel {
         @JsonKey(name: "currency_symbol")
         required String currencySymbol,
         @JsonKey(name: "created_at")
-        required DateTime createdAt,
+        required String createdAt,
         @JsonKey(name: "updated_at")
-        required DateTime updatedAt,
+        required String updatedAt,
         @JsonKey(name: "reportDownloadUrl")
         required String reportDownloadUrl,
     }) = _CloseEodSessionModel;

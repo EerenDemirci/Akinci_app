@@ -1,6 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import '../Blocs/fastSaleBloc/fastsale_bloc.dart';
+import '../../data/models/list_products_model.dart';
+import '../../data/repositories/fast_sale_repository.dart';
 
 class FastSalePage extends StatefulWidget {
   const FastSalePage({super.key});
@@ -11,49 +16,57 @@ class FastSalePage extends StatefulWidget {
 
 class _FastSalePageState extends State<FastSalePage> {
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _barcodeController = TextEditingController();
+  Timer? _debounceTimer;
+  final int _perPage = 50;
+  final FastSaleRepository _repository = FastSaleRepository();
 
-  // MOCK DATA - Sepet (dinamik - _selectedQuantities'ten oluşuyor)
-  // Sepet artık _selectedQuantities ile yönetiliyor
+  // Sepet (dinamik - her ürün için miktar)
+  final Map<int, int> _selectedQuantities = {}; // productId -> quantity (sepet)
 
-  // MOCK DATA - Ürün listesi
-  final List<Map<String, dynamic>> _products = [
-    {
-      'id': '1',
-      'name': 'Gofret',
-      'stock': -1, // Negatif stok
-      'price': 20.0,
-      'hasVAT': true,
-    },
-    {
-      'id': '2',
-      'name': 'Bulgur',
-      'stock': 31,
-      'price': 45.0,
-      'hasVAT': true,
-    },
-    {
-      'id': '3',
-      'name': 'Ekmek',
-      'stock': 21,
-      'price': 15.0,
-      'hasVAT': true,
-    },
-    {
-      'id': '4',
-      'name': 'Eti Canga',
-      'stock': 105,
-      'price': 40.0,
-      'hasVAT': true,
-    },
-  ];
-
-  // MOCK DATA - Sepet (dinamik - her ürün için miktar)
-  final Map<String, int> _selectedQuantities = {}; // productId -> quantity (sepet)
+  @override
+  void initState() {
+    super.initState();
+    // Sayfa açıldığında ürünleri yükle
+    context.read<FastsaleBloc>().add(
+          const FastsaleEvent.getListProducts(
+            null, // direction
+            null, // filters
+            1, // page
+            50, // perPage
+            '', // search
+            'name', // sort
+          ),
+        );
+    
+    // Arama için debounce ekle
+    _searchController.addListener(_onSearchChanged);
+  }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
+    _barcodeController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      final searchQuery = _searchController.text.trim();
+      context.read<FastsaleBloc>().add(
+            FastsaleEvent.getListProducts(
+              null, // direction
+              null, // filters
+              1, // page - arama yapıldığında 1. sayfaya dön
+              _perPage, // perPage
+              searchQuery, // search
+              'name', // sort
+            ),
+          );
+    });
   }
 
   int _getCartItemCount() {
@@ -61,19 +74,25 @@ class _FastSalePageState extends State<FastSalePage> {
     return _selectedQuantities.values.fold(0, (sum, qty) => sum + qty);
   }
 
-  double _getCartTotal() {
+  double _getCartTotal(List<ListProductsModel> products) {
     // Sepet toplam fiyatı (_selectedQuantities'ten hesaplanıyor)
     double total = 0.0;
     _selectedQuantities.forEach((productId, quantity) {
       if (quantity > 0) {
-        final product = _products.firstWhere((p) => p['id'] == productId);
-        total += (product['price'] as double) * quantity;
+        try {
+          final product = products.firstWhere((p) => p.id == productId);
+          // Fiyat direkt TL cinsinde geliyor (int olarak)
+          final price = (product.retailSellingPrice ?? 0).toDouble();
+          total += price * quantity;
+        } catch (e) {
+          // Ürün bulunamadı, atla
+        }
       }
     });
     return total;
   }
 
-  void _addToCart(String productId) {
+  void _addToCart(int productId) {
     // Sepete ekle - 1 adet ekler
     setState(() {
       final current = _selectedQuantities[productId] ?? 0;
@@ -83,14 +102,14 @@ class _FastSalePageState extends State<FastSalePage> {
     });
   }
 
-  void _removeFromCart(String productId) {
+  void _removeFromCart(int productId) {
     // Sepetten çıkar - tüm miktarı sıfırlar
     setState(() {
       _selectedQuantities[productId] = 0;
     });
   }
 
-  void _increaseQuantity(String productId) {
+  void _increaseQuantity(int productId) {
     // Miktarı artır - sepet anlık güncellenir
     setState(() {
       final current = _selectedQuantities[productId] ?? 0;
@@ -98,7 +117,7 @@ class _FastSalePageState extends State<FastSalePage> {
     });
   }
 
-  void _decreaseQuantity(String productId) {
+  void _decreaseQuantity(int productId) {
     // Miktarı azalt - sepet anlık güncellenir
     setState(() {
       final current = _selectedQuantities[productId] ?? 0;
@@ -113,7 +132,9 @@ class _FastSalePageState extends State<FastSalePage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
+        child: BlocBuilder<FastsaleBloc, FastsaleState>(
+          builder: (context, state) {
+            return Column(
           children: [
             // Arama çubuğu ve butonlar
             Padding(
@@ -181,9 +202,7 @@ class _FastSalePageState extends State<FastSalePage> {
                       // Barkod Okut
                       Expanded(
                         child: GestureDetector(
-                          onTap: () {
-                            // TODO: Barkod okutma işlevi
-                          },
+                          onTap: () => _showBarcodeDialog(),
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
@@ -274,11 +293,23 @@ class _FastSalePageState extends State<FastSalePage> {
                   const SizedBox(height: 12),
                   // Sepet özeti barı
                   GestureDetector(
-                    onTap: () {
-                      context.push('/cart', extra: {
+                    onTap: () async {
+                      final products = state.maybeWhen(
+                        loaded: (products) => products,
+                        orElse: () => <ListProductsModel>[],
+                      );
+                      // Sepet sayfasına git ve result'ı bekle
+                      final result = await context.push<Map<int, int>>('/cart', extra: {
                         'cartItems': _selectedQuantities,
-                        'products': _products,
+                        'products': products,
                       });
+                      // Sepet sayfasından dönen güncellenmiş miktarları al
+                      if (result != null) {
+                        setState(() {
+                          _selectedQuantities.clear();
+                          _selectedQuantities.addAll(result);
+                        });
+                      }
                     },
                     child: Container(
                       width: double.infinity,
@@ -323,7 +354,7 @@ class _FastSalePageState extends State<FastSalePage> {
                           Row(
                             children: [
                               Text(
-                                'Toplam: ₺${_getCartTotal().toStringAsFixed(2)}',
+                                'Toplam: ₺${_getCartTotal(state.maybeWhen(loaded: (products) => products, orElse: () => [])).toStringAsFixed(2)}',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -347,37 +378,85 @@ class _FastSalePageState extends State<FastSalePage> {
             ),
             // Ürün listesi
             Expanded(
-              child: GridView.builder(
-                padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.92,
+              child: state.when(
+                loading: () => const Center(
+                  child: CircularProgressIndicator(),
                 ),
-                itemCount: _products.length,
-                itemBuilder: (context, index) {
-                  final product = _products[index];
-                  final productId = product['id'] as String;
-                  // Sepet miktarı (_selectedQuantities'ten alınıyor)
-                  final quantity = _selectedQuantities[productId] ?? 0;
-                  
-                  return _buildProductCard(product, quantity);
+                error: (message) => Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        message,
+                        style: TextStyle(color: Colors.red[600]),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          context.read<FastsaleBloc>().add(
+                                const FastsaleEvent.getListProducts(
+                                  null,
+                                  null,
+                                  1,
+                                  50,
+                                  '',
+                                  'name',
+                                ),
+                              );
+                        },
+                        child: const Text('Yeniden Dene'),
+                      ),
+                    ],
+                  ),
+                ),
+                loaded: (products) {
+                  if (products.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'Ürün bulunamadı',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                      ),
+                    );
+                  }
+                  return GridView.builder(
+                    padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.92,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+                      // Sepet miktarı (_selectedQuantities'ten alınıyor)
+                      final quantity = _selectedQuantities[product.id] ?? 0;
+                      
+                      return _buildProductCard(product, quantity);
+                    },
+                  );
                 },
               ),
             ),
           ],
+        );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildProductCard(Map<String, dynamic> product, int quantity) {
-    final productId = product['id'] as String;
-    final name = product['name'] as String;
-    final stock = product['stock'] as int;
-    final price = product['price'] as double;
-    final hasVAT = product['hasVAT'] as bool;
+  Widget _buildProductCard(ListProductsModel product, int quantity) {
+    final productId = product.id;
+    final name = product.name;
+    final stock = product.stockQuantity ?? -1;
+    // Fiyat direkt TL cinsinde geliyor (int olarak)
+    final price = (product.retailSellingPrice ?? 0).toDouble();
+    final hasVAT = product.retailTaxRate != null && (product.retailTaxRate?.percentage ?? 0) > 0;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -427,7 +506,7 @@ class _FastSalePageState extends State<FastSalePage> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '${price.toInt()} ₺',
+                '₺${price.toStringAsFixed(2)}',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -554,5 +633,238 @@ class _FastSalePageState extends State<FastSalePage> {
         ],
       ),
     );
+  }
+
+  Future<void> _showBarcodeDialog() async {
+    // Kamera ile barkod okutma sayfasına git
+    if (!mounted) return;
+    
+    final result = await context.push<String>('/barcode-scanner');
+    
+    if (result != null && result.isNotEmpty && mounted) {
+      await _processBarcode(result);
+    }
+  }
+
+  Future<void> _processBarcode(String barcode) async {
+    print('[LOG] ============================================');
+    print('[LOG] 📱 BARKOD İŞLEMİ BAŞLADI');
+    print('[LOG] ============================================');
+    print('[LOG] 📋 Okunan Barkod Değeri: "$barcode"');
+    print('[LOG] 📋 Barkod Uzunluğu: ${barcode.length} karakter');
+    print('[LOG] 📋 İşlem Zamanı: ${DateTime.now().toIso8601String()}');
+    
+    // Loading göster
+    if (!mounted) {
+      print('[LOG] ❌ Widget mounted değil, işlem iptal edildi');
+      return;
+    }
+    
+    BuildContext? dialogContext;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogBuildContext) {
+        dialogContext = dialogBuildContext;
+        return const Center(child: CircularProgressIndicator());
+      },
+    );
+
+    try {
+      print('[LOG] 🔄 API çağrısı başlatılıyor...');
+      print('[LOG]    Mode: recognize_with_quantity');
+      print('[LOG]    Endpoint: /utils/barcode/process');
+      
+      // recognize_with_quantity modunu kullan (ürün tanıma + miktar hesaplama)
+      final response = await _repository.processBarcode(barcode, 'recognize_with_quantity');
+
+      if (!mounted) {
+        print('[LOG] ❌ Widget mounted değil (API çağrısından sonra), işlem iptal edildi');
+        return;
+      }
+      
+      // Loading dialog'u kapat - context'i kontrol ederek güvenli hale getir
+      if (dialogContext != null && mounted) {
+        try {
+          Navigator.of(dialogContext!, rootNavigator: true).pop();
+          print('[LOG] ✅ Loading dialog kapatıldı');
+        } catch (e) {
+          print('[LOG] ⚠️ Loading dialog kapatılırken hata: $e');
+        }
+      }
+
+      print('[LOG] 📥 API Response alındı');
+      print('[LOG]    Response null mu? ${response == null}');
+      
+      if (response == null) {
+        print('[LOG] ❌ API Response null - Hata oluştu');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Barkod okunurken bir hata oluştu'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      print('[LOG] 📊 API Response Detayları:');
+      print('[LOG]    Success: ${response.success}');
+      print('[LOG]    Message: ${response.message ?? "null"}');
+      print('[LOG]    Data null mu? ${response.data == null}');
+
+      // API'den başarısız response geldi (success: false)
+      if (response.success != true) {
+        print('[LOG] ❌ API başarısız response döndü');
+        print('[LOG]    Success: ${response.success}');
+        print('[LOG]    Message: ${response.message ?? "null"}');
+        print('[LOG]    Data: ${response.data}');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                response.message ?? 'Barkod okunurken bir hata oluştu',
+              ),
+              backgroundColor: Colors.orange,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+        return;
+      }
+
+      final barcodeData = response.data;
+      print('[LOG] 📦 BarcodeData detayları:');
+      print('[LOG]    BarcodeData null mu? ${barcodeData == null}');
+      
+      if (barcodeData == null || barcodeData.product == null) {
+        print('[LOG] ❌ BarcodeData veya Product null');
+        print('[LOG]    BarcodeData: ${barcodeData != null ? "var" : "null"}');
+        print('[LOG]    Product: ${barcodeData?.product != null ? "var" : "null"}');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Bu barkod için ürün bulunamadı'),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+        return;
+      }
+
+      final product = barcodeData.product!;
+      print('[LOG] ✅ Ürün bulundu!');
+      print('[LOG] 📦 Ürün Detayları:');
+      print('[LOG]    ID: ${product.id}');
+      print('[LOG]    Adı: ${product.name}');
+      print('[LOG]    SKU: ${product.sku ?? "null"}');
+      print('[LOG]    Barkod: ${product.barcode ?? "null"}');
+      print('[LOG]    Tartılı mı? ${product.isWeighted}');
+      print('[LOG]    Fiyat: ${product.retailSellingPrice}');
+      print('[LOG]    Para Birimi: ${product.retailCurrency}');
+      
+      // Miktarı hesapla (tartılı ürünler için barkoddan, normal ürünler için 1)
+      int quantity = 1;
+      print('[LOG] 🔢 Miktar Hesaplama:');
+      print('[LOG]    Scanned Quantity (raw): ${barcodeData.scannedQuantity}');
+      
+      if (barcodeData.scannedQuantity != null && barcodeData.scannedQuantity!.isNotEmpty) {
+        final scannedQty = double.tryParse(barcodeData.scannedQuantity ?? '1');
+        quantity = scannedQty?.round() ?? 1;
+        if (quantity <= 0) quantity = 1; // Minimum 1 adet
+        print('[LOG]    Parsed Quantity: $quantity');
+      } else {
+        print('[LOG]    Scanned Quantity boş, varsayılan: 1');
+      }
+      
+      print('[LOG]    Final Quantity: $quantity');
+
+      // Sepete ekle
+      final currentQuantity = _selectedQuantities[product.id] ?? 0;
+      print('[LOG] 🛒 Sepet İşlemleri:');
+      print('[LOG]    Mevcut Miktar: $currentQuantity');
+      print('[LOG]    Eklenecek Miktar: $quantity');
+      
+      setState(() {
+        _selectedQuantities[product.id] = currentQuantity + quantity;
+      });
+      
+      final newQuantity = _selectedQuantities[product.id] ?? 0;
+      print('[LOG]    Yeni Toplam Miktar: $newQuantity');
+
+      // Başarı mesajı göster
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${product.name} sepete eklendi (${quantity} adet)',
+            ),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+        print('[LOG] ✅ Başarı mesajı gösterildi');
+      }
+
+      // Ürün listesini güncelle (yeni ürün eklenmiş olabilir)
+      if (mounted) {
+        print('[LOG] 🔄 Ürün listesi güncelleniyor...');
+        context.read<FastsaleBloc>().add(
+              const FastsaleEvent.getListProducts(
+                null,
+                null,
+                1,
+                50,
+                '',
+                'name',
+              ),
+            );
+        print('[LOG] ✅ Ürün listesi güncelleme eventi gönderildi');
+      }
+      
+      print('[LOG] ============================================');
+      print('[LOG] ✅ BARKOD İŞLEMİ BAŞARIYLA TAMAMLANDI');
+      print('[LOG] ============================================');
+    } catch (e, stackTrace) {
+      print('[LOG] ============================================');
+      print('[LOG] ❌ BARKOD İŞLEMİNDE HATA OLUŞTU');
+      print('[LOG] ============================================');
+      print('[LOG] ❌ Hata Türü: ${e.runtimeType}');
+      print('[LOG] ❌ Hata Mesajı: $e');
+      print('[LOG] ❌ Stack Trace:');
+      print('[LOG] $stackTrace');
+      print('[LOG] ============================================');
+      
+      if (!mounted) {
+        print('[LOG] ❌ Widget mounted değil, işlem iptal edildi');
+        return;
+      }
+      
+      // Loading dialog'u kapat - context'i kontrol ederek güvenli hale getir
+      if (dialogContext != null && mounted) {
+        try {
+          Navigator.of(dialogContext!, rootNavigator: true).pop();
+          print('[LOG] ✅ Loading dialog kapatıldı (hata durumunda)');
+        } catch (_) {
+          print('[LOG] ⚠️ Loading dialog zaten kapatılmış');
+        }
+      }
+      
+      if (mounted) {
+        final errorMessage = e.toString().length > 100 ? e.toString().substring(0, 100) + "..." : e.toString();
+        print('[LOG] 📱 Kullanıcıya hata mesajı gösteriliyor: $errorMessage');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Barkod okunurken bir hata oluştu: $errorMessage'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
   }
 }

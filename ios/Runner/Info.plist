@@ -41,9 +41,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Access to the camera is required to take a profile photo and photograph items.</string>
+	<string>Barkod okutmak ve ürün fotoğrafı çekmek için kameraya erişim gereklidir.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Access to the photo library is required to save taken photos.</string>
+	<string>Çekilen fotoğrafları kaydetmek için fotoğraf kütüphanesine erişim gereklidir.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Galeriden fotoğraf seçmek için fotoğraf kütüphanesine erişim gereklidir.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

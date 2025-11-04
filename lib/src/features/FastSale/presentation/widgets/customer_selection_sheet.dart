@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../data/models/list_customers_model.dart';
+import '../../data/repositories/fast_sale_repository.dart';
 
 class Customer {
   final String id;
@@ -29,55 +32,207 @@ class CustomerSelectionSheet extends StatefulWidget {
 
 class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   final TextEditingController _searchController = TextEditingController();
+  final FastSaleRepository _repository = FastSaleRepository();
+  Timer? _debounceTimer;
+  
   List<Customer> _customers = [];
-  List<Customer> _filteredCustomers = [];
+  bool _isLoading = false;
+  String? _errorMessage;
+  int _currentPage = 1;
+  final int _perPage = 50;
+  bool _hasMore = true;
 
   @override
   void initState() {
     super.initState();
-    _loadDummyCustomers();
-    _filteredCustomers = _customers;
-    _searchController.addListener(_filterCustomers);
+    _loadCustomers();
+    _searchController.addListener(_onSearchChanged);
   }
 
-  void _loadDummyCustomers() {
-    // Mock veriler - görseldeki gibi
-    _customers = [
-      const Customer(
-        id: '8677',
-        name: 'Perakende Müşteri (Depo)',
-        code: '#8677',
-        balance: 0.00,
-      ),
-      const Customer(
-        id: '8670',
-        name: 'Kemal Kuru',
-        code: '#8670',
-        balance: 140.00,
-      ),
-      const Customer(
-        id: '8669',
-        name: 'Mehmet Avcı',
-        code: '#8669',
-        balance: 0.00,
-      ),
-      const Customer(
-        id: '8668',
-        name: 'Perakende Müşteri (Merkez Şube)',
-        code: '#8668',
-        balance: 0.00,
-      ),
-    ];
-  }
-
-  void _filterCustomers() {
-    final query = _searchController.text.toLowerCase();
-    setState(() {
-      _filteredCustomers = _customers.where((customer) {
-        return customer.name.toLowerCase().contains(query) || 
-               (customer.code?.toLowerCase().contains(query) ?? false);
-      }).toList();
+  void _onSearchChanged() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      _currentPage = 1;
+      _customers.clear();
+      _hasMore = true;
+      _loadCustomers();
     });
+  }
+
+  Future<void> _loadCustomers() async {
+    if (_isLoading || !_hasMore) return;
+    
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await _repository.getListCustomers(
+        _currentPage,
+        _perPage,
+        _searchController.text.trim(),
+      );
+
+      if (response != null && response.success == true) {
+        final customers = response.data ?? [];
+        
+        // API'den gelen müşterileri Customer objesine çevir
+        final newCustomers = customers.map((customerModel) {
+          // balance.balance String olarak geliyor (örn: "0.000")
+          final balanceStr = customerModel.balance.balance;
+          final balance = double.tryParse(balanceStr) ?? 0.0;
+          return Customer(
+            id: customerModel.id.toString(),
+            name: customerModel.fullName,
+            code: '#${customerModel.id}',
+            balance: balance,
+          );
+        }).toList();
+
+        setState(() {
+          _customers.addAll(newCustomers);
+          _hasMore = newCustomers.length == _perPage; // Daha fazla sayfa var mı?
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _errorMessage = response?.message ?? 'Müşteriler yüklenirken bir hata oluştu';
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Müşteriler yüklenirken bir hata oluştu: $e';
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _loadMore() {
+    if (!_isLoading && _hasMore) {
+      _currentPage++;
+      _loadCustomers();
+    }
+  }
+
+  Widget _buildCustomerList() {
+    if (_isLoading && _customers.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(40),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_errorMessage != null && _customers.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 64,
+                color: Colors.red[400],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                _errorMessage!,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey[600],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  _currentPage = 1;
+                  _customers.clear();
+                  _hasMore = true;
+                  _loadCustomers();
+                },
+                child: const Text('Yeniden Dene'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_customers.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.person_search_rounded,
+                size: 64,
+                color: Colors.grey[400],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Müşteri bulunamadı',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      shrinkWrap: true,
+      itemCount: _customers.length + (_hasMore ? 1 : 0),
+      separatorBuilder: (context, index) {
+        if (index == _customers.length - 1) return const SizedBox.shrink();
+        return const SizedBox(height: 12);
+      },
+      itemBuilder: (context, index) {
+        if (index == _customers.length) {
+          // Load more indicator
+          return _isLoading
+              ? const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : GestureDetector(
+                  onTap: _loadMore,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    child: const Center(
+                      child: Text(
+                        'Daha Fazla Yükle',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2E7D32),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+        }
+        
+        final customer = _customers[index];
+        return _CustomerTile(
+          customer: customer,
+          onTap: () {
+            widget.onCustomerSelected?.call(customer);
+            Navigator.of(context).pop();
+          },
+        );
+      },
+    );
   }
 
   void _showNewCustomerDialog() {
@@ -89,6 +244,8 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     super.dispose();
   }
@@ -259,46 +416,7 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
 
           // Müşteri listesi
           Flexible(
-            child: _filteredCustomers.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(40),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.person_search_rounded,
-                            size: 64,
-                            color: Colors.grey[400],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Müşteri bulunamadı',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    shrinkWrap: true,
-                    itemCount: _filteredCustomers.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final customer = _filteredCustomers[index];
-                      return _CustomerTile(
-                        customer: customer,
-                        onTap: () {
-                          widget.onCustomerSelected?.call(customer);
-                          Navigator.of(context).pop();
-                        },
-                      );
-                    },
-                  ),
+            child: _buildCustomerList(),
           ),
 
           const SizedBox(height: 20),

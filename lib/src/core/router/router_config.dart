@@ -11,6 +11,8 @@ import 'package:synclist/src/features/Auth/presentation/pages/forgot_password_pa
 import 'package:synclist/src/features/Auth/presentation/pages/reset_password_verify_page.dart';
 import 'package:synclist/src/features/FastSale/presentation/pages/fast_sale_page.dart';
 import 'package:synclist/src/features/FastSale/presentation/pages/cart_page.dart';
+import 'package:synclist/src/features/FastSale/presentation/pages/barcode_scanner_page.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 import 'package:synclist/src/features/List/presentation/pages/deleted_list_page.dart';
 import 'package:synclist/src/features/List/presentation/pages/list_detail_page.dart';
 import 'package:synclist/src/features/List/presentation/pages/list_page.dart';
@@ -38,7 +40,7 @@ import 'package:synclist/src/features/Product/presentation/pages/product_list_pa
 import 'package:synclist/src/features/Product/presentation/pages/product_detail_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/edit_product_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/add_product_page.dart';
-import 'package:synclist/src/features/Settings/presentation/page/accounting_report_page.dart';
+import 'package:synclist/src/features/Settings/presentation/page/accounting_report_page.dart' show AccountingReportPageWrapper;
 import 'package:synclist/src/features/DailyReport/presentation/pages/daily_report_page.dart';
 import 'package:synclist/src/features/Reports/presentation/pages/financial_reports_page.dart';
 import 'package:synclist/src/features/Reports/presentation/pages/sales_reports_page.dart';
@@ -48,14 +50,28 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/NavBar/pages/navbar.dart';
+import '../../core/network/config.dart';
 
 final _rootNavigatorKey = NavigationService().navigatorKey;
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 Future<GoRouter> createRouter() async {
+  // Token ve remember_me kontrolü yaparak initial location'ı belirle
+  final token = await Config.storage.read(key: 'access_token');
+  final rememberMe = await Config.storage.read(key: 'remember_me');
+  
+  String initialLocation;
+  if (token != null && rememberMe == 'true') {
+    // Token var ve "Beni Hatırla" aktifse direkt ana sayfa
+    initialLocation = '/';
+  } else {
+    // Token yok veya "Beni Hatırla" aktif değilse login
+    initialLocation = '/login';
+  }
+  
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/splash',
+    initialLocation: initialLocation,
     routes: [
       GoRoute(
         path: '/splash',
@@ -64,10 +80,6 @@ Future<GoRouter> createRouter() async {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginPage(),
-      ),
-      GoRoute(
-        path: '/settings',
-        builder: (context, state) => const SettingsPage(),
       ),
       GoRoute(
         path: '/permission-widget-example',
@@ -172,6 +184,10 @@ Future<GoRouter> createRouter() async {
           }
           return RetailDetailPageWrapper(saleId: saleId);
         },
+      ),
+      GoRoute(
+        path: '/barcode-scanner',
+        builder: (context, state) => const BarcodeScannerPage(),
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
@@ -338,7 +354,7 @@ Future<GoRouter> createRouter() async {
             path: '/accounting-report',
             parentNavigatorKey: _shellNavigatorKey,
             pageBuilder: (context, state) {
-              return const NoTransitionPage(key: ValueKey('accounting-report'), child: AccountingReportPage());
+              return const NoTransitionPage(key: ValueKey('accounting-report'), child: AccountingReportPageWrapper());
             },
           ),
           GoRoute(
@@ -394,8 +410,8 @@ Future<GoRouter> createRouter() async {
                 return NoTransitionPage(
                   key: const ValueKey('cart'),
                   child: CartPage(
-                    cartItems: extra['cartItems'] as Map<String, int>,
-                    products: extra['products'] as List<Map<String, dynamic>>,
+                    cartItems: extra['cartItems'] as Map<int, int>,
+                    products: (extra['products'] as List).cast<ListProductsModel>(),
                   ),
                 );
               }
@@ -406,6 +422,17 @@ Future<GoRouter> createRouter() async {
                   cartItems: {},
                   products: [],
                 ),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'settings',
+            path: '/settings',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('settings'),
+                child: SettingsPage(),
               );
             },
           ),

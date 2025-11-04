@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/models/list_products_model.dart';
 import '../widgets/customer_selection_sheet.dart';
 import '../widgets/cashier_selection_sheet.dart';
 
 class CartPage extends StatefulWidget {
-  final Map<String, int> cartItems; // productId -> quantity
-  final List<Map<String, dynamic>> products; // Ürün listesi
+  final Map<int, int> cartItems; // productId -> quantity (int olarak)
+  final List<ListProductsModel> products; // Ürün listesi (model objesi)
 
   const CartPage({
     super.key,
@@ -19,19 +20,29 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  // MOCK DATA - Müşteri seçimi
+  // Müşteri seçimi
   String _selectedCustomerName = 'Perakende Müşteri';
   String _selectedCustomerSubtitle = '(Depo)';
 
-  // MOCK DATA - Kasa durumu
+  // Kasa durumu
   bool _isCashierOpen = false;
   String _selectedCashier = 'Varsayılan Kasa';
 
-  // MOCK DATA - Sepetteki indirim
+  // Sepetteki indirim
   double _cartDiscount = 0.0;
 
-  // MOCK DATA - Her ürün için indirim
+  // Her ürün için indirim
   final Map<String, double> _productDiscounts = {};
+  
+  // Sepet miktarları (state olarak tutuluyor - güncellemeler burada yapılacak)
+  late Map<int, int> _cartItems;
+  
+  @override
+  void initState() {
+    super.initState();
+    // Widget'tan gelen cartItems'ı kopyala (state için)
+    _cartItems = Map<int, int>.from(widget.cartItems);
+  }
 
   void _showCustomerSelection() {
     showModalBottomSheet(
@@ -71,13 +82,14 @@ class _CartPageState extends State<CartPage> {
             if (cashier != null) {
               setState(() {
                 _selectedCashier = cashier.name;
-                _isCashierOpen = true;
+                _isCashierOpen = cashier.hasActiveSession;
               });
             }
           },
           onCloseDay: () {
             setState(() {
               _isCashierOpen = false;
+              _selectedCashier = 'Varsayılan Kasa'; // Reset
             });
           },
         ),
@@ -87,16 +99,23 @@ class _CartPageState extends State<CartPage> {
 
   @override
   Widget build(BuildContext context) {
-    final cartItemList = widget.cartItems.entries
+    // _cartItems state'inden oku (güncel miktarlar burada)
+    final cartItemList = _cartItems.entries
         .where((entry) => entry.value > 0)
         .map((entry) {
-      final product = widget.products.firstWhere((p) => p['id'] == entry.key);
-      return {
-        'product': product,
-        'quantity': entry.value,
-        'discount': _productDiscounts[entry.key] ?? 0.0,
-      };
-    }).toList();
+      try {
+        final product = widget.products.firstWhere((p) => p.id == entry.key);
+        return {
+          'product': product,
+          'quantity': entry.value,
+          'discount': _productDiscounts[entry.key.toString()] ?? 0.0,
+        };
+      } catch (e) {
+        // Ürün bulunamadı, atla
+        print('⚠️ Product not found in cart: ${entry.key}');
+        return null;
+      }
+    }).whereType<Map<String, dynamic>>().toList();
 
     final itemCount = cartItemList.length;
 
@@ -255,7 +274,7 @@ class _CartPageState extends State<CartPage> {
                             // Açıklama - ortada
                             Text(
                               _isCashierOpen
-                                  ? 'Kasa açık'
+                                  ? 'Kasa açık - Kapatmak için tıklayın'
                                   : 'Kasa kapalı - Açmak için tıklayın',
                               style: TextStyle(
                                 fontSize: 10,
@@ -306,7 +325,10 @@ class _CartPageState extends State<CartPage> {
                         children: [
                           // Geri butonu
                           GestureDetector(
-                            onTap: () => context.pop(),
+                            onTap: () {
+                              // Güncellenmiş sepet miktarlarını geri döndür
+                              context.pop(_cartItems);
+                            },
                             child: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
@@ -352,8 +374,9 @@ class _CartPageState extends State<CartPage> {
                           // Sepeti iptal et butonu
                           GestureDetector(
                             onTap: () {
-                              // TODO: Sepeti iptal et
-                              context.pop();
+                              // Sepeti iptal et - tüm miktarları 0 yap
+                              final emptyCart = <int, int>{};
+                              context.pop(emptyCart);
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -446,22 +469,19 @@ class _CartPageState extends State<CartPage> {
                               itemCount: cartItemList.length,
                               itemBuilder: (context, index) {
                                 final item = cartItemList[index];
-                                final product = item['product'] as Map<String, dynamic>;
+                                final product = item['product'] as ListProductsModel;
                                 final quantity = item['quantity'] as int;
-                                final productDiscount =
-                                    item['discount'] as double;
-                                final productId = product['id'] as String;
-                                final productName = product['name'] as String;
-                                final productPrice =
-                                    product['price'] as double;
-                                final hasVAT = product['hasVAT'] as bool;
-                                final vatRate = 0; // MOCK DATA
-                                final itemTotal = (productPrice * quantity) -
-                                    productDiscount;
+                                final productDiscount = item['discount'] as double;
+                                
+                                // Fiyat direkt TL cinsinde geliyor (int olarak)
+                                final productPrice = (product.retailSellingPrice ?? 0).toDouble();
+                                final hasVAT = product.retailTaxRate != null && (product.retailTaxRate?.percentage ?? 0) > 0;
+                                final vatRate = product.retailTaxRate?.percentage ?? 0;
+                                final itemTotal = (productPrice * quantity) - productDiscount;
 
                                 return _buildCartItem(
-                                  productId: productId,
-                                  productName: productName,
+                                  productId: product.id.toString(),
+                                  productName: product.name,
                                   productPrice: productPrice,
                                   quantity: quantity,
                                   hasVAT: hasVAT,
@@ -537,7 +557,10 @@ class _CartPageState extends State<CartPage> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      constraints: const BoxConstraints(
+        minHeight: 120, // Minimum yükseklik - iki satırlı isimler için yeterli alan
+      ),
       decoration: BoxDecoration(
         color: Colors.grey[50],
         borderRadius: BorderRadius.circular(12),
@@ -566,6 +589,7 @@ class _CartPageState extends State<CartPage> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 // Ürün adı
                 Text(
@@ -574,9 +598,12 @@ class _CartPageState extends State<CartPage> {
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
+                    height: 1.3, // Satır yüksekliği - iki satır için optimize
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 // Fiyat ve KDV
                 Text(
                   '${productPrice.toInt()} TRY${hasVAT ? ' (%$vatRate KDV)' : ''}',
@@ -586,7 +613,7 @@ class _CartPageState extends State<CartPage> {
                     color: Colors.grey[700],
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 // İndirim (göz ikonu ile) - sol aşağıda, fiyatın altında
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -611,14 +638,19 @@ class _CartPageState extends State<CartPage> {
             ),
           ),
           // Sağ taraf: Silme ikonu, toplam fiyat ve miktar seçici
+          const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
             children: [
               // Sağ üst: Silme ikonu
               GestureDetector(
                 onTap: () {
                   setState(() {
-                    widget.cartItems[productId] = 0;
+                    final id = int.tryParse(productId);
+                    if (id != null) {
+                      _cartItems[id] = 0;
+                    }
                   });
                 },
                 child: Icon(
@@ -627,7 +659,7 @@ class _CartPageState extends State<CartPage> {
                   color: Colors.grey[600],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               // Toplam fiyat - sağda, yeşil
               Text(
                 '${itemTotal.toInt()} TRY',
@@ -637,7 +669,7 @@ class _CartPageState extends State<CartPage> {
                   color: Color(0xFF2E7D32),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               // Miktar seçici - sağda
               Container(
                 decoration: BoxDecoration(
@@ -655,11 +687,14 @@ class _CartPageState extends State<CartPage> {
                     GestureDetector(
                       onTap: () {
                         setState(() {
-                          final current = widget.cartItems[productId] ?? 0;
-                          if (current > 1) {
-                            widget.cartItems[productId] = current - 1;
-                          } else {
-                            widget.cartItems[productId] = 0;
+                          final id = int.tryParse(productId);
+                          if (id != null) {
+                            final current = _cartItems[id] ?? 0;
+                            if (current > 1) {
+                              _cartItems[id] = current - 1;
+                            } else {
+                              _cartItems[id] = 0;
+                            }
                           }
                         });
                       },
@@ -689,8 +724,11 @@ class _CartPageState extends State<CartPage> {
                     GestureDetector(
                       onTap: () {
                         setState(() {
-                          final current = widget.cartItems[productId] ?? 0;
-                          widget.cartItems[productId] = current + 1;
+                          final id = int.tryParse(productId);
+                          if (id != null) {
+                            final current = _cartItems[id] ?? 0;
+                            _cartItems[id] = current + 1;
+                          }
                         });
                       },
                       child: Container(

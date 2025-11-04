@@ -17,6 +17,8 @@ import 'package:synclist/src/features/List/presentation/Blocs/listBloc/sharing_a
 import 'package:synclist/src/features/Retail/data/repositories/retail_repository.dart';
 import 'package:synclist/src/features/Retail/presentation/bloc/retail_bloc.dart';
 import 'package:synclist/src/features/Retail/presentation/bloc/retail_detail_bloc.dart';
+import 'package:synclist/src/features/Home/data/repository/home_repository.dart';
+import 'package:synclist/src/features/Home/presentation/bloc/home_bloc.dart';
 import 'package:synclist/src/features/Settings/data/repository/settings_repository.dart';
 import 'package:synclist/src/features/Settings/presentation/Blocs/bloc/get_user_bloc.dart';
 import 'package:flutter/material.dart';
@@ -115,6 +117,11 @@ class _MyAppState extends State<MyApp> {
           RepositoryProvider(create: (context) => SettingsRepository()),
           RepositoryProvider(create: (context) => FastSaleRepository()),
           RepositoryProvider(create: (context) => RetailRepository()),
+          RepositoryProvider(
+            create: (context) => HomeRepository(
+              retailRepository: context.read<RetailRepository>(),
+            ),
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -163,6 +170,11 @@ class _MyAppState extends State<MyApp> {
             BlocProvider(
               create: (context) => ActiveListEodBloc(fastSaleRepository: context.read<FastSaleRepository>())
                 ..add(ActiveListEodEvent.getListActiveEod()),
+            ),
+            BlocProvider(
+              create: (context) => HomeBloc(
+                homeRepository: context.read<HomeRepository>(),
+              ),
             ),
           ],
           child: ScreenUtilInit(

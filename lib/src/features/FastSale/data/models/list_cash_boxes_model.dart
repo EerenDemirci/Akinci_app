@@ -28,9 +28,32 @@ class ListCashBoxesModel with _$ListCashBoxesModel {
     @JsonKey(name: "updated_at") required DateTime updatedAt,
     @JsonKey(name: "branch") required Branch branch,
     @JsonKey(name: "has_active_session") required bool hasActiveSession,
+    @JsonKey(name: "active_session") ActiveSession? activeSession,
   }) = _ListCashBoxesModel;
 
   factory ListCashBoxesModel.fromJson(Map<String, dynamic> json) => _$ListCashBoxesModelFromJson(json);
+}
+
+@freezed
+class ActiveSession with _$ActiveSession {
+  const factory ActiveSession({
+    @JsonKey(name: "id") required int id,
+    @JsonKey(name: "session_date") required DateTime sessionDate,
+    @JsonKey(name: "opened_at") required DateTime openedAt,
+    @JsonKey(name: "status") required ActiveSessionStatus status,
+  }) = _ActiveSession;
+
+  factory ActiveSession.fromJson(Map<String, dynamic> json) => _$ActiveSessionFromJson(json);
+}
+
+@freezed
+class ActiveSessionStatus with _$ActiveSessionStatus {
+  const factory ActiveSessionStatus({
+    @JsonKey(name: "value") required String value,
+    @JsonKey(name: "label") required String label,
+  }) = _ActiveSessionStatus;
+
+  factory ActiveSessionStatus.fromJson(Map<String, dynamic> json) => _$ActiveSessionStatusFromJson(json);
 }
 
 @freezed

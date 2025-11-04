@@ -5,6 +5,7 @@ import 'package:synclist/src/config/svg/svgs.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/core/network/config.dart';
 import 'package:synclist/src/features/Settings/presentation/Blocs/bloc/get_user_bloc.dart';
+import 'package:synclist/src/features/Auth/data/service/service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -523,11 +524,19 @@ class _MenuSection extends StatelessWidget {
               ),
             ),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(context).pop();
-                Config.storage.deleteAll();
+                
+                // Logout API çağrısı yap
+                final authService = AuthService();
+                await authService.logout();
+                
+                // Local storage'ı temizle
+                await Config.storage.deleteAll();
 
-                context.go('/splash');
+                if (context.mounted) {
+                  context.go('/login');
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.error,
