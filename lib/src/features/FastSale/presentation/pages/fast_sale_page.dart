@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../Blocs/fastSaleBloc/fastsale_bloc.dart';
+import '../Blocs/fastSaleBloc/handler/get_list_handler.dart';
 import '../../data/models/list_products_model.dart';
 import '../../data/repositories/fast_sale_repository.dart';
 
@@ -14,12 +15,14 @@ class FastSalePage extends StatefulWidget {
   State<FastSalePage> createState() => _FastSalePageState();
 }
 
-class _FastSalePageState extends State<FastSalePage> {
+class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _barcodeController = TextEditingController();
   Timer? _debounceTimer;
   final int _perPage = 50;
   final FastSaleRepository _repository = FastSaleRepository();
+  DateTime? _lastLoadTime; // Son yükleme zamanı
+  bool _isFirstLoad = true; // İlk yükleme kontrolü
 
   // Sepet (dinamik - her ürün için miktar)
   final Map<int, int> _selectedQuantities = {}; // productId -> quantity (sepet)
@@ -27,42 +30,78 @@ class _FastSalePageState extends State<FastSalePage> {
   @override
   void initState() {
     super.initState();
-    // Sayfa açıldığında ürünleri yükle
-    context.read<FastsaleBloc>().add(
-          const FastsaleEvent.getListProducts(
-            null, // direction
-            null, // filters
-            1, // page
-            50, // perPage
-            '', // search
-            'name', // sort
-          ),
-        );
+    WidgetsBinding.instance.addObserver(this);
+    
+    // Sayfa açıldığında ürünleri yükle (cache varsa cache'den, yoksa API'den)
+    _loadProducts();
     
     // Arama için debounce ekle
     _searchController.addListener(_onSearchChanged);
   }
+  
+  void _loadProducts({bool forceRefresh = false}) {
+    // Eğer sayfa yenileme isteniyorsa cache'i temizle
+    if (forceRefresh) {
+      GetListHandler.clearProductCache();
+    }
+    
+    _lastLoadTime = DateTime.now();
+    
+    context.read<FastsaleBloc>().add(
+      const FastsaleEvent.getListProducts(
+        null, // direction
+        null, // filters
+        1, // page
+        50, // perPage
+        '', // search
+        'name', // sort
+      ),
+    );
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounceTimer?.cancel();
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     _barcodeController.dispose();
     super.dispose();
   }
+  
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Uygulama tekrar foreground'a geldiğinde ve son yüklemeden 5 saniye geçmişse ürünleri yenile
+    if (state == AppLifecycleState.resumed && _lastLoadTime != null && !_isFirstLoad) {
+      final timeSinceLastLoad = DateTime.now().difference(_lastLoadTime!);
+      if (timeSinceLastLoad.inSeconds > 5) {
+        _loadProducts(forceRefresh: true);
+      }
+    }
+  }
+  
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // İlk yükleme tamamlandığında işaretle
+    if (_isFirstLoad) {
+      _isFirstLoad = false;
+    }
+  }
 
   void _onSearchChanged() {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       final searchQuery = _searchController.text.trim();
+      // Yerel filtreleme için bloc'a event gönder
+      // Handler yerel filtreleme yapacak
       context.read<FastsaleBloc>().add(
             FastsaleEvent.getListProducts(
               null, // direction
               null, // filters
-              1, // page - arama yapıldığında 1. sayfaya dön
+              1, // page
               _perPage, // perPage
-              searchQuery, // search
+              searchQuery, // search - handler bunu yerel filtreleme için kullanacak
               'name', // sort
             ),
           );
@@ -295,7 +334,7 @@ class _FastSalePageState extends State<FastSalePage> {
                   GestureDetector(
                     onTap: () async {
                       final products = state.maybeWhen(
-                        loaded: (products) => products,
+                        loaded: (products, allProducts) => products,
                         orElse: () => <ListProductsModel>[],
                       );
                       // Sepet sayfasına git ve result'ı bekle
@@ -354,7 +393,7 @@ class _FastSalePageState extends State<FastSalePage> {
                           Row(
                             children: [
                               Text(
-                                'Toplam: ₺${_getCartTotal(state.maybeWhen(loaded: (products) => products, orElse: () => [])).toStringAsFixed(2)}',
+                                'Toplam: ₺${_getCartTotal(state.maybeWhen(loaded: (products, allProducts) => products, orElse: () => [])).toStringAsFixed(2)}',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -410,34 +449,67 @@ class _FastSalePageState extends State<FastSalePage> {
                     ],
                   ),
                 ),
-                loaded: (products) {
+                loaded: (products, allProducts) {
+                  // Arama yapıldıysa ve sonuç boşsa "Ürün bulunamadı" mesajı göster
+                  final isSearching = _searchController.text.trim().isNotEmpty;
                   if (products.isEmpty) {
                     return Center(
-                      child: Text(
-                        'Ürün bulunamadı',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 14,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            isSearching ? 'Arama sonucu bulunamadı' : 'Ürün bulunamadı',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 16,
+                            ),
+                          ),
+                          if (isSearching) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Arama: "${_searchController.text.trim()}"',
+                              style: TextStyle(
+                                color: Colors.grey[500],
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     );
                   }
-                  return GridView.builder(
-                    padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.92,
-                    ),
-                    itemCount: products.length,
-                    itemBuilder: (context, index) {
-                      final product = products[index];
-                      // Sepet miktarı (_selectedQuantities'ten alınıyor)
-                      final quantity = _selectedQuantities[product.id] ?? 0;
-                      
-                      return _buildProductCard(product, quantity);
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      // Cache'i temizle ve ürünleri yeniden yükle
+                      _loadProducts(forceRefresh: true);
+                      // Yükleme işleminin tamamlanması için kısa bir bekleme
+                      await Future.delayed(const Duration(milliseconds: 500));
                     },
+                    color: const Color(0xFF2E7D32),
+                    child: GridView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(), // Pull-to-refresh için gerekli
+                      padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        childAspectRatio: 0.92,
+                      ),
+                      itemCount: products.length,
+                      itemBuilder: (context, index) {
+                        final product = products[index];
+                        // Sepet miktarı (_selectedQuantities'ten alınıyor)
+                        final quantity = _selectedQuantities[product.id] ?? 0;
+                        
+                        return _buildProductCard(product, quantity);
+                      },
+                    ),
                   );
                 },
               ),
@@ -479,54 +551,65 @@ class _FastSalePageState extends State<FastSalePage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Ürün adı
-          Text(
-            name,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          // Stok bilgisi
-          Text(
-            'Stok: ${stock < 0 ? stock : '$stock adet'}',
-            style: TextStyle(
-              fontSize: 12,
-              color: stock < 0 ? Colors.red : Colors.grey[600],
+          // Ürün adı - sabit 2 satır yüksekliği
+          SizedBox(
+            height: 48, // 2 satır için sabit yükseklik (16px font * 1.5 line height * 2 satır)
+            child: Text(
+              name,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+                height: 1.5, // Satır yüksekliği
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(height: 4),
-          // Fiyat
+          const SizedBox(height: 6),
+          // Fiyat ve Stok bilgisi (aynı satırda)
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                '₺${price.toStringAsFixed(2)}',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E7D32),
-                ),
-              ),
-              if (hasVAT)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Text(
-                    '(%KDV)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
+              // Fiyat (sol taraf)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '₺${price.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2E7D32),
                     ),
                   ),
+                  if (hasVAT)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Text(
+                        '(%KDV)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              // Stok bilgisi (sağ taraf)
+              Text(
+                'Stok: ${stock < 0 ? stock : '$stock adet'}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: stock < 0 ? Colors.red : Colors.grey[600],
                 ),
+              ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           // Miktar seçici (görseldeki gibi)
           Container(
             height: 28,
@@ -590,7 +673,7 @@ class _FastSalePageState extends State<FastSalePage> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           // Sepete ekle / Sepetten çıkar butonu
           GestureDetector(
             onTap: () {

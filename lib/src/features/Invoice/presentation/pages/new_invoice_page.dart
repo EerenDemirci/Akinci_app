@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../FastSale/presentation/widgets/customer_selection_sheet.dart';
+import '../widgets/product_selection_sheet.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class NewInvoicePage extends StatefulWidget {
@@ -61,7 +62,12 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      clipBehavior: Clip.antiAlias,
       builder: (context) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -71,6 +77,55 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             if (customer != null) {
               setState(() {
                 _selectedCustomerName = customer.name;
+              });
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  void _showProductSelection(int index) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: ProductSelectionSheet(
+          onProductSelected: (product) {
+            if (product != null) {
+              setState(() {
+                final item = _invoiceItems[index];
+                // Ürün bilgilerini doldur
+                item.productName = product.name;
+                item.productId = product.id;
+                
+                // Fiyat bilgisi varsa birim fiyatı ayarla
+                if (product.retailSellingPrice != null) {
+                  item.unitPrice = product.retailSellingPrice!.toDouble(); // Fiyat zaten TL cinsinde
+                }
+                
+                // KDV oranı varsa ayarla
+                if (product.retailTaxRate?.percentage != null) {
+                  item.vatRate = product.retailTaxRate!.percentage!;
+                }
+                
+                // Birim kodu varsa ayarla
+                if (product.unitCode?.label != null) {
+                  final unitLabel = product.unitCode!.label!;
+                  // Birim listesinde varsa seç, yoksa default olarak bırak
+                  if (_units.contains(unitLabel)) {
+                    item.unit = unitLabel;
+                  }
+                }
               });
             }
           },
@@ -1453,7 +1508,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
               Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    // TODO: Ürün seçim modalı
+                    _showProductSelection(index);
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1592,7 +1647,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                 ),
               ),
               Text(
-                '${_calculateItemTotal(item).toStringAsFixed(3)} ₺',
+                '${_calculateItemTotal(item).toStringAsFixed(2)} ₺',
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -1688,6 +1743,7 @@ class InvoiceItem {
   String unit;
   double unitPrice;
   int vatRate;
+  int? productId; // Seçilen ürünün ID'si
 
   InvoiceItem({
     this.productName,
@@ -1695,5 +1751,6 @@ class InvoiceItem {
     required this.unit,
     required this.unitPrice,
     required this.vatRate,
+    this.productId,
   });
 }

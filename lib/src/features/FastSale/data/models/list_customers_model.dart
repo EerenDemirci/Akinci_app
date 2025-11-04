@@ -18,7 +18,7 @@ class ListCustomersModel with _$ListCustomersModel {
 @freezed
 class CustomerBalance with _$CustomerBalance {
   const factory CustomerBalance({
-    @JsonKey(name: "balance") required String balance,
+    @JsonKey(name: "balance") required dynamic balance, // int veya String olabilir
     @JsonKey(name: "currency") required String currency,
   }) = _CustomerBalance;
 

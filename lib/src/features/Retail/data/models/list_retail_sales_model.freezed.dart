@@ -743,9 +743,9 @@ mixin _$Customer {
   @JsonKey(name: "trade_name")
   dynamic get tradeName => throw _privateConstructorUsedError;
   @JsonKey(name: "first_name")
-  String get firstName => throw _privateConstructorUsedError;
+  String? get firstName => throw _privateConstructorUsedError;
   @JsonKey(name: "last_name")
-  String get lastName => throw _privateConstructorUsedError;
+  String? get lastName => throw _privateConstructorUsedError;
   @JsonKey(name: "identity_number")
   dynamic get identityNumber => throw _privateConstructorUsedError;
   @JsonKey(name: "tax_number")
@@ -820,8 +820,8 @@ abstract class $CustomerCopyWith<$Res> {
       @JsonKey(name: "type") String type,
       @JsonKey(name: "customer_legal_type") String customerLegalType,
       @JsonKey(name: "trade_name") dynamic tradeName,
-      @JsonKey(name: "first_name") String firstName,
-      @JsonKey(name: "last_name") String lastName,
+      @JsonKey(name: "first_name") String? firstName,
+      @JsonKey(name: "last_name") String? lastName,
       @JsonKey(name: "identity_number") dynamic identityNumber,
       @JsonKey(name: "tax_number") dynamic taxNumber,
       @JsonKey(name: "tax_office") dynamic taxOffice,
@@ -871,8 +871,8 @@ class _$CustomerCopyWithImpl<$Res, $Val extends Customer>
     Object? type = null,
     Object? customerLegalType = null,
     Object? tradeName = freezed,
-    Object? firstName = null,
-    Object? lastName = null,
+    Object? firstName = freezed,
+    Object? lastName = freezed,
     Object? identityNumber = freezed,
     Object? taxNumber = freezed,
     Object? taxOffice = freezed,
@@ -924,14 +924,14 @@ class _$CustomerCopyWithImpl<$Res, $Val extends Customer>
           ? _value.tradeName
           : tradeName // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      firstName: null == firstName
+      firstName: freezed == firstName
           ? _value.firstName
           : firstName // ignore: cast_nullable_to_non_nullable
-              as String,
-      lastName: null == lastName
+              as String?,
+      lastName: freezed == lastName
           ? _value.lastName
           : lastName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       identityNumber: freezed == identityNumber
           ? _value.identityNumber
           : identityNumber // ignore: cast_nullable_to_non_nullable
@@ -1052,8 +1052,8 @@ abstract class _$$CustomerImplCopyWith<$Res>
       @JsonKey(name: "type") String type,
       @JsonKey(name: "customer_legal_type") String customerLegalType,
       @JsonKey(name: "trade_name") dynamic tradeName,
-      @JsonKey(name: "first_name") String firstName,
-      @JsonKey(name: "last_name") String lastName,
+      @JsonKey(name: "first_name") String? firstName,
+      @JsonKey(name: "last_name") String? lastName,
       @JsonKey(name: "identity_number") dynamic identityNumber,
       @JsonKey(name: "tax_number") dynamic taxNumber,
       @JsonKey(name: "tax_office") dynamic taxOffice,
@@ -1101,8 +1101,8 @@ class __$$CustomerImplCopyWithImpl<$Res>
     Object? type = null,
     Object? customerLegalType = null,
     Object? tradeName = freezed,
-    Object? firstName = null,
-    Object? lastName = null,
+    Object? firstName = freezed,
+    Object? lastName = freezed,
     Object? identityNumber = freezed,
     Object? taxNumber = freezed,
     Object? taxOffice = freezed,
@@ -1154,14 +1154,14 @@ class __$$CustomerImplCopyWithImpl<$Res>
           ? _value.tradeName
           : tradeName // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      firstName: null == firstName
+      firstName: freezed == firstName
           ? _value.firstName
           : firstName // ignore: cast_nullable_to_non_nullable
-              as String,
-      lastName: null == lastName
+              as String?,
+      lastName: freezed == lastName
           ? _value.lastName
           : lastName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       identityNumber: freezed == identityNumber
           ? _value.identityNumber
           : identityNumber // ignore: cast_nullable_to_non_nullable
@@ -1277,8 +1277,8 @@ class _$CustomerImpl implements _Customer {
       @JsonKey(name: "type") required this.type,
       @JsonKey(name: "customer_legal_type") required this.customerLegalType,
       @JsonKey(name: "trade_name") required this.tradeName,
-      @JsonKey(name: "first_name") required this.firstName,
-      @JsonKey(name: "last_name") required this.lastName,
+      @JsonKey(name: "first_name") this.firstName,
+      @JsonKey(name: "last_name") this.lastName,
       @JsonKey(name: "identity_number") required this.identityNumber,
       @JsonKey(name: "tax_number") required this.taxNumber,
       @JsonKey(name: "tax_office") required this.taxOffice,
@@ -1331,10 +1331,10 @@ class _$CustomerImpl implements _Customer {
   final dynamic tradeName;
   @override
   @JsonKey(name: "first_name")
-  final String firstName;
+  final String? firstName;
   @override
   @JsonKey(name: "last_name")
-  final String lastName;
+  final String? lastName;
   @override
   @JsonKey(name: "identity_number")
   final dynamic identityNumber;
@@ -1541,8 +1541,8 @@ abstract class _Customer implements Customer {
       @JsonKey(name: "customer_legal_type")
       required final String customerLegalType,
       @JsonKey(name: "trade_name") required final dynamic tradeName,
-      @JsonKey(name: "first_name") required final String firstName,
-      @JsonKey(name: "last_name") required final String lastName,
+      @JsonKey(name: "first_name") final String? firstName,
+      @JsonKey(name: "last_name") final String? lastName,
       @JsonKey(name: "identity_number") required final dynamic identityNumber,
       @JsonKey(name: "tax_number") required final dynamic taxNumber,
       @JsonKey(name: "tax_office") required final dynamic taxOffice,
@@ -1597,10 +1597,10 @@ abstract class _Customer implements Customer {
   dynamic get tradeName;
   @override
   @JsonKey(name: "first_name")
-  String get firstName;
+  String? get firstName;
   @override
   @JsonKey(name: "last_name")
-  String get lastName;
+  String? get lastName;
   @override
   @JsonKey(name: "identity_number")
   dynamic get identityNumber;
@@ -1700,7 +1700,7 @@ mixin _$User {
   @JsonKey(name: "email_verified_at")
   dynamic get emailVerifiedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "phone_number")
-  String get phoneNumber => throw _privateConstructorUsedError;
+  dynamic get phoneNumber => throw _privateConstructorUsedError;
   @JsonKey(name: "technical_support_access")
   int get technicalSupportAccess => throw _privateConstructorUsedError;
   @JsonKey(name: "avatar_path")
@@ -1735,7 +1735,7 @@ abstract class $UserCopyWith<$Res> {
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
       @JsonKey(name: "email_verified_at") dynamic emailVerifiedAt,
-      @JsonKey(name: "phone_number") String phoneNumber,
+      @JsonKey(name: "phone_number") dynamic phoneNumber,
       @JsonKey(name: "technical_support_access") int technicalSupportAccess,
       @JsonKey(name: "avatar_path") dynamic avatarPath,
       @JsonKey(name: "company_id") dynamic companyId,
@@ -1764,7 +1764,7 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
     Object? name = null,
     Object? email = null,
     Object? emailVerifiedAt = freezed,
-    Object? phoneNumber = null,
+    Object? phoneNumber = freezed,
     Object? technicalSupportAccess = null,
     Object? avatarPath = freezed,
     Object? companyId = freezed,
@@ -1790,10 +1790,10 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
           ? _value.emailVerifiedAt
           : emailVerifiedAt // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      phoneNumber: null == phoneNumber
+      phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       technicalSupportAccess: null == technicalSupportAccess
           ? _value.technicalSupportAccess
           : technicalSupportAccess // ignore: cast_nullable_to_non_nullable
@@ -1838,7 +1838,7 @@ abstract class _$$UserImplCopyWith<$Res> implements $UserCopyWith<$Res> {
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
       @JsonKey(name: "email_verified_at") dynamic emailVerifiedAt,
-      @JsonKey(name: "phone_number") String phoneNumber,
+      @JsonKey(name: "phone_number") dynamic phoneNumber,
       @JsonKey(name: "technical_support_access") int technicalSupportAccess,
       @JsonKey(name: "avatar_path") dynamic avatarPath,
       @JsonKey(name: "company_id") dynamic companyId,
@@ -1864,7 +1864,7 @@ class __$$UserImplCopyWithImpl<$Res>
     Object? name = null,
     Object? email = null,
     Object? emailVerifiedAt = freezed,
-    Object? phoneNumber = null,
+    Object? phoneNumber = freezed,
     Object? technicalSupportAccess = null,
     Object? avatarPath = freezed,
     Object? companyId = freezed,
@@ -1890,10 +1890,10 @@ class __$$UserImplCopyWithImpl<$Res>
           ? _value.emailVerifiedAt
           : emailVerifiedAt // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      phoneNumber: null == phoneNumber
+      phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       technicalSupportAccess: null == technicalSupportAccess
           ? _value.technicalSupportAccess
           : technicalSupportAccess // ignore: cast_nullable_to_non_nullable
@@ -1961,7 +1961,7 @@ class _$UserImpl implements _User {
   final dynamic emailVerifiedAt;
   @override
   @JsonKey(name: "phone_number")
-  final String phoneNumber;
+  final dynamic phoneNumber;
   @override
   @JsonKey(name: "technical_support_access")
   final int technicalSupportAccess;
@@ -1999,8 +1999,8 @@ class _$UserImpl implements _User {
             (identical(other.email, email) || other.email == email) &&
             const DeepCollectionEquality()
                 .equals(other.emailVerifiedAt, emailVerifiedAt) &&
-            (identical(other.phoneNumber, phoneNumber) ||
-                other.phoneNumber == phoneNumber) &&
+            const DeepCollectionEquality()
+                .equals(other.phoneNumber, phoneNumber) &&
             (identical(other.technicalSupportAccess, technicalSupportAccess) ||
                 other.technicalSupportAccess == technicalSupportAccess) &&
             const DeepCollectionEquality()
@@ -2024,7 +2024,7 @@ class _$UserImpl implements _User {
       name,
       email,
       const DeepCollectionEquality().hash(emailVerifiedAt),
-      phoneNumber,
+      const DeepCollectionEquality().hash(phoneNumber),
       technicalSupportAccess,
       const DeepCollectionEquality().hash(avatarPath),
       const DeepCollectionEquality().hash(companyId),
@@ -2056,7 +2056,7 @@ abstract class _User implements User {
       @JsonKey(name: "email") required final String email,
       @JsonKey(name: "email_verified_at")
       required final dynamic emailVerifiedAt,
-      @JsonKey(name: "phone_number") required final String phoneNumber,
+      @JsonKey(name: "phone_number") required final dynamic phoneNumber,
       @JsonKey(name: "technical_support_access")
       required final int technicalSupportAccess,
       @JsonKey(name: "avatar_path") required final dynamic avatarPath,
@@ -2083,7 +2083,7 @@ abstract class _User implements User {
   dynamic get emailVerifiedAt;
   @override
   @JsonKey(name: "phone_number")
-  String get phoneNumber;
+  dynamic get phoneNumber;
   @override
   @JsonKey(name: "technical_support_access")
   int get technicalSupportAccess;

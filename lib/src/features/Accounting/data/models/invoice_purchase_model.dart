@@ -43,23 +43,65 @@ class InvoicePurchaseModel {
 
   factory InvoicePurchaseModel.fromJson(Map<String, dynamic> json) {
     return InvoicePurchaseModel(
-      id: json['id'] as int,
-      uuid: json['uuid'] as String,
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      uuid: json['uuid'] as String? ?? '',
       invoiceNumber: json['invoice_number'],
-      status: InvoiceStatus.fromJson(json['status'] as Map<String, dynamic>),
-      direction: InvoiceDirection.fromJson(json['direction'] as Map<String, dynamic>),
-      type: InvoiceType.fromJson(json['type'] as Map<String, dynamic>),
-      profile: InvoiceProfile.fromJson(json['profile'] as Map<String, dynamic>),
-      issueDate: json['issue_date'] as String,
-      issueTime: json['issue_time'] as String,
+      status: json['status'] != null && json['status'] is Map<String, dynamic>
+          ? InvoiceStatus.fromJson(json['status'] as Map<String, dynamic>)
+          : InvoiceStatus(value: '', label: ''),
+      direction: json['direction'] != null && json['direction'] is Map<String, dynamic>
+          ? InvoiceDirection.fromJson(json['direction'] as Map<String, dynamic>)
+          : InvoiceDirection(value: '', label: ''),
+      type: json['type'] != null && json['type'] is Map<String, dynamic>
+          ? InvoiceType.fromJson(json['type'] as Map<String, dynamic>)
+          : InvoiceType(value: '', label: ''),
+      profile: json['profile'] != null && json['profile'] is Map<String, dynamic>
+          ? InvoiceProfile.fromJson(json['profile'] as Map<String, dynamic>)
+          : InvoiceProfile(value: '', label: ''),
+      issueDate: json['issue_date'] as String? ?? '',
+      issueTime: json['issue_time'] as String? ?? '',
       paymentDueDate: json['payment_due_date'],
       paymentDueDateLabel: json['payment_due_date_label'] as String? ?? '',
-      currency: InvoiceCurrency.fromJson(json['currency'] as Map<String, dynamic>),
-      amounts: InvoiceAmounts.fromJson(json['amounts'] as Map<String, dynamic>),
+      currency: json['currency'] != null && json['currency'] is Map<String, dynamic>
+          ? InvoiceCurrency.fromJson(json['currency'] as Map<String, dynamic>)
+          : InvoiceCurrency(code: 'TRY', symbol: '₺'),
+      amounts: json['amounts'] != null && json['amounts'] is Map<String, dynamic>
+          ? InvoiceAmounts.fromJson(json['amounts'] as Map<String, dynamic>)
+          : InvoiceAmounts(payableAmount: 0.0, taxExclusiveAmount: 0.0, taxAmount: 0.0),
       notes: (json['notes'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      customer: InvoiceCustomer.fromJson(json['customer'] as Map<String, dynamic>),
-      routes: InvoiceRoutes.fromJson(json['routes'] as Map<String, dynamic>),
-      can: InvoiceCan.fromJson(json['can'] as Map<String, dynamic>),
+      customer: json['customer'] != null && json['customer'] is Map<String, dynamic>
+          ? InvoiceCustomer.fromJson(json['customer'] as Map<String, dynamic>)
+          : InvoiceCustomer(
+              id: 0,
+              name: '',
+              tradeName: null,
+              firstName: null,
+              lastName: null,
+              phone: '',
+              type: '',
+              typeLabel: '',
+              isDefaultRetailCustomer: false,
+              fullName: '',
+              taxOrIdentityNumber: '',
+              email: '',
+              address: '',
+            ),
+      routes: json['routes'] != null && json['routes'] is Map<String, dynamic>
+          ? InvoiceRoutes.fromJson(json['routes'] as Map<String, dynamic>)
+          : InvoiceRoutes(),
+      can: json['can'] != null && json['can'] is Map<String, dynamic>
+          ? InvoiceCan.fromJson(json['can'] as Map<String, dynamic>)
+          : InvoiceCan(
+              update: false,
+              delete: false,
+              send: false,
+              checkStatus: false,
+              cancelEarchive: false,
+              respond: false,
+              import: false,
+              download: false,
+              sendMail: false,
+            ),
       formattedCreatedAt: json['formatted_created_at'] as String? ?? '',
       formattedUpdatedAt: json['formatted_updated_at'] as String? ?? '',
     );
@@ -74,8 +116,8 @@ class InvoiceStatus {
 
   factory InvoiceStatus.fromJson(Map<String, dynamic> json) {
     return InvoiceStatus(
-      value: json['value'] as String,
-      label: json['label'] as String,
+      value: json['value'] as String? ?? '',
+      label: json['label'] as String? ?? '',
     );
   }
 }
@@ -88,8 +130,8 @@ class InvoiceDirection {
 
   factory InvoiceDirection.fromJson(Map<String, dynamic> json) {
     return InvoiceDirection(
-      value: json['value'] as String,
-      label: json['label'] as String,
+      value: json['value'] as String? ?? '',
+      label: json['label'] as String? ?? '',
     );
   }
 }
@@ -102,8 +144,8 @@ class InvoiceType {
 
   factory InvoiceType.fromJson(Map<String, dynamic> json) {
     return InvoiceType(
-      value: json['value'] as String,
-      label: json['label'] as String,
+      value: json['value'] as String? ?? '',
+      label: json['label'] as String? ?? '',
     );
   }
 }
@@ -116,8 +158,8 @@ class InvoiceProfile {
 
   factory InvoiceProfile.fromJson(Map<String, dynamic> json) {
     return InvoiceProfile(
-      value: json['value'] as String,
-      label: json['label'] as String,
+      value: json['value'] as String? ?? '',
+      label: json['label'] as String? ?? '',
     );
   }
 }
@@ -130,8 +172,8 @@ class InvoiceCurrency {
 
   factory InvoiceCurrency.fromJson(Map<String, dynamic> json) {
     return InvoiceCurrency(
-      code: json['code'] as String,
-      symbol: json['symbol'] as String,
+      code: json['code'] as String? ?? 'TRY',
+      symbol: json['symbol'] as String? ?? '₺',
     );
   }
 }
@@ -149,9 +191,9 @@ class InvoiceAmounts {
 
   factory InvoiceAmounts.fromJson(Map<String, dynamic> json) {
     return InvoiceAmounts(
-      payableAmount: (json['payable_amount'] as num).toDouble(),
-      taxExclusiveAmount: (json['tax_exclusive_amount'] as num).toDouble(),
-      taxAmount: (json['tax_amount'] as num).toDouble(),
+      payableAmount: (json['payable_amount'] as num?)?.toDouble() ?? 0.0,
+      taxExclusiveAmount: (json['tax_exclusive_amount'] as num?)?.toDouble() ?? 0.0,
+      taxAmount: (json['tax_amount'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }
@@ -189,16 +231,16 @@ class InvoiceCustomer {
 
   factory InvoiceCustomer.fromJson(Map<String, dynamic> json) {
     return InvoiceCustomer(
-      id: json['id'] as int,
-      name: json['name'] as String,
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name'] as String? ?? '',
       tradeName: json['trade_name'],
       firstName: json['first_name'],
       lastName: json['last_name'],
       phone: json['phone'] as String? ?? '',
-      type: json['type'] as String,
-      typeLabel: json['type_label'] as String,
+      type: json['type'] as String? ?? '',
+      typeLabel: json['type_label'] as String? ?? '',
       isDefaultRetailCustomer: json['is_default_retail_customer'] as bool? ?? false,
-      fullName: json['full_name'] as String,
+      fullName: json['full_name'] as String? ?? '',
       taxOrIdentityNumber: json['tax_or_identity_number'] as String? ?? '',
       email: json['email'] as String? ?? '',
       address: json['address'] as String? ?? '',

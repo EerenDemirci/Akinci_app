@@ -1,24 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
-// MOCK DATA - Ürün Veri Modeli
-class ProductData {
-  final String id;
-  final String name;
-  final int quantity;
-  final String code;
-  final double accountingPrice;
-  final double retailPrice;
-
-  ProductData({
-    required this.id,
-    required this.name,
-    required this.quantity,
-    required this.code,
-    required this.accountingPrice,
-    required this.retailPrice,
-  });
-}
+import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -29,67 +13,123 @@ class ProductListPage extends StatefulWidget {
 
 class _ProductListPageState extends State<ProductListPage> {
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
-
-  // MOCK DATA - Ürün Listesi
-  final List<ProductData> _allProducts = [
-    ProductData(
-      id: '1',
-      name: 'Gofret',
-      quantity: 0,
-      code: '0004',
-      accountingPrice: 20.00,
-      retailPrice: 20.00,
-    ),
-    ProductData(
-      id: '2',
-      name: 'Bulgur',
-      quantity: 0,
-      code: '0003',
-      accountingPrice: 40.00,
-      retailPrice: 45.00,
-    ),
-    ProductData(
-      id: '3',
-      name: 'Ekmek',
-      quantity: 0,
-      code: '0002',
-      accountingPrice: 15.00,
-      retailPrice: 18.00,
-    ),
-    ProductData(
-      id: '4',
-      name: 'Eti Canga',
-      quantity: 0,
-      code: '0001',
-      accountingPrice: 25.00,
-      retailPrice: 30.00,
-    ),
-  ];
-
-  List<ProductData> get _filteredProducts {
-    if (_searchQuery.isEmpty) {
-      return _allProducts;
-    }
-    return _allProducts.where((product) {
-      return product.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          product.code.toLowerCase().contains(_searchQuery.toLowerCase());
-    }).toList();
-  }
+  final FastSaleRepository _repository = FastSaleRepository();
+  final ScrollController _scrollController = ScrollController();
+  Timer? _debounceTimer;
+  
+  List<ListProductsModel> _products = [];
+  bool _isLoading = true;
+  bool _hasError = false;
+  String? _errorMessage;
+  int _currentPage = 1;
+  final int _perPage = 50;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      setState(() {
-        _searchQuery = _searchController.text;
-      });
+    _loadProducts();
+    _searchController.addListener(_onSearchChanged);
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    
+    if (_scrollController.position.pixels >= 
+        _scrollController.position.maxScrollExtent - 200) {
+      // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
+      if (_hasMore && !_isLoadingMore && !_isLoading) {
+        _loadProducts(loadMore: true);
+      }
+    }
+  }
+
+  void _onSearchChanged() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      // Arama yapıldığında ilk sayfadan başla
+      _currentPage = 1;
+      _hasMore = true;
+      _loadProducts();
     });
+  }
+
+  Future<void> _loadProducts({bool loadMore = false}) async {
+    if (loadMore && (!_hasMore || _isLoadingMore)) {
+      return;
+    }
+
+    setState(() {
+      if (loadMore) {
+        _isLoadingMore = true;
+      } else {
+        _isLoading = true;
+        _hasError = false;
+        _errorMessage = null;
+      }
+    });
+
+    try {
+      final searchQuery = _searchController.text.trim();
+      final response = await _repository.getListProducts(
+        null, // direction
+        null, // filters
+        loadMore ? _currentPage + 1 : _currentPage,
+        _perPage,
+        searchQuery,
+        'name', // sort
+      );
+
+      if (response != null && response.success == true) {
+        final newProducts = response.data ?? [];
+        
+        setState(() {
+          if (loadMore) {
+            _products.addAll(newProducts);
+            _currentPage++;
+            _hasMore = newProducts.length == _perPage;
+          } else {
+            _products = newProducts;
+            _currentPage = 1;
+            _hasMore = newProducts.length == _perPage;
+          }
+          _isLoading = false;
+          _isLoadingMore = false;
+          _hasError = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+          _isLoadingMore = false;
+          _hasError = true;
+          _errorMessage = response?.message ?? 'Ürünler yüklenirken bir hata oluştu';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _isLoadingMore = false;
+        _hasError = true;
+        _errorMessage = 'Bağlantı hatası: ${e.toString()}';
+      });
+    }
+  }
+
+  Future<void> _refreshProducts() async {
+    _currentPage = 1;
+    _hasMore = true;
+    await _loadProducts();
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -112,25 +152,13 @@ class _ProductListPageState extends State<ProductListPage> {
             
             // Ürün Listesi
             Expanded(
-              child: _filteredProducts.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Ürün bulunamadı',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: _filteredProducts.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final product = _filteredProducts[index];
-                        return _buildProductCard(product);
-                      },
-                    ),
+              child: _isLoading && _products.isEmpty
+                  ? _buildLoadingState()
+                  : _hasError && _products.isEmpty
+                      ? _buildErrorState()
+                      : _products.isEmpty
+                          ? _buildEmptyState()
+                          : _buildProductList(),
             ),
           ],
         ),
@@ -210,7 +238,47 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
-  Widget _buildProductCard(ProductData product) {
+  Widget _buildProductList() {
+    return RefreshIndicator(
+      onRefresh: _refreshProducts,
+      child: ListView.separated(
+        controller: _scrollController,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: _products.length + (_hasMore && _isLoadingMore ? 1 : 0),
+        separatorBuilder: (context, index) {
+          if (index < _products.length - 1) {
+            return const SizedBox(height: 12);
+          }
+          return const SizedBox.shrink();
+        },
+        itemBuilder: (context, index) {
+          if (index == _products.length) {
+            // Loading indicator for pagination
+            return const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          final product = _products[index];
+          return _buildProductCard(product);
+        },
+      ),
+    );
+  }
+
+  Widget _buildProductCard(ListProductsModel product) {
+    // Fiyatları parse et (direkt TL cinsinde geliyor)
+    final retailPrice = (product.retailSellingPrice ?? 0).toDouble();
+    final quantity = product.stockQuantity ?? 0;
+    final code = product.sku ?? product.barcode ?? '-';
+    final retailCurrencySymbol = product.retailCurrency?.symbol ?? '₺';
+    
+    // Fiyat formatı: 2 ondalık basamak ile
+    String formatPrice(double price) {
+      return price.toStringAsFixed(2);
+    }
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -248,7 +316,7 @@ class _ProductListPageState extends State<ProductListPage> {
                 Row(
                   children: [
                     Text(
-                      '${product.quantity} Adet',
+                      '$quantity Adet',
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.grey[700],
@@ -263,7 +331,7 @@ class _ProductListPageState extends State<ProductListPage> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        product.code,
+                        code,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -283,47 +351,24 @@ class _ProductListPageState extends State<ProductListPage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Muhasebe Fiyatı
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Muhasebe: ',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                  Text(
-                    '${product.accountingPrice.toStringAsFixed(2)}₺',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
-              ),
-              
-              const SizedBox(height: 4),
-              
               // Perakende Fiyatı
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'Perakende: ',
+                    'Perakende',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       color: Colors.grey[600],
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
-                    '${product.retailPrice.toStringAsFixed(2)}₺',
+                    '$retailCurrencySymbol${formatPrice(retailPrice)}',
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: Color(0xFF2E7D32),
                     ),
                   ),
                 ],
@@ -334,7 +379,7 @@ class _ProductListPageState extends State<ProductListPage> {
                 // İncele Butonu
               GestureDetector(
                 onTap: () {
-                  context.go('/product-detail/${product.id}');
+                  context.go('/product-detail/${product.id.toString()}');
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -354,6 +399,92 @@ class _ProductListPageState extends State<ProductListPage> {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text(
+            'Ürünler yükleniyor...',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 80,
+            color: Colors.red[300],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _errorMessage ?? 'Bir hata oluştu',
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _refreshProducts,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E7D32),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Tekrar Dene'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    final isSearching = _searchController.text.trim().isNotEmpty;
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isSearching ? Icons.search_off : Icons.inventory_2_outlined,
+            size: 80,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            isSearching ? 'Arama sonucu bulunamadı' : 'Ürün bulunamadı',
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+          if (isSearching) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Arama: "${_searchController.text.trim()}"',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[500],
+              ),
+            ),
+          ],
         ],
       ),
     );

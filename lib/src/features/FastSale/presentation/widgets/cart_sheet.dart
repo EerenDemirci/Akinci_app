@@ -573,20 +573,29 @@ class _CartSheetState extends State<CartSheet> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => CustomerSelectionSheet(
-        onCustomerSelected: (customer) {
-          setState(() {
-            _selectedCustomer = customer;
-          });
-          if (customer != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('${customer.name} seçildi'),
-                backgroundColor: AppColors.primary,
-              ),
-            );
-          }
-        },
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: CustomerSelectionSheet(
+          onCustomerSelected: (customer) {
+            setState(() {
+              _selectedCustomer = customer;
+            });
+            if (customer != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('${customer.name} seçildi'),
+                  backgroundColor: AppColors.primary,
+                ),
+              );
+            }
+          },
+        ),
       ),
     );
   }

@@ -1,33 +1,7 @@
 import 'package:flutter/material.dart';
-
-// MOCK DATA CLASS - Filtreleme verileri için
-class DailyReportData {
-  final double totalSales;
-  final int transactionCount;
-  final double netSales;
-  final String netSalesDescription;
-  final double cashPayment;
-  final String cashPaymentDescription;
-  final double cardPayment;
-  final String cardPaymentDescription;
-  final List<Map<String, dynamic>> salesTrend;
-  final List<Map<String, dynamic>> returnsTrend;
-  final List<Map<String, dynamic>> netTrend;
-
-  DailyReportData({
-    required this.totalSales,
-    required this.transactionCount,
-    required this.netSales,
-    required this.netSalesDescription,
-    required this.cashPayment,
-    required this.cashPaymentDescription,
-    required this.cardPayment,
-    required this.cardPaymentDescription,
-    required this.salesTrend,
-    required this.returnsTrend,
-    required this.netTrend,
-  });
-}
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:synclist/src/features/DailyReport/presentation/blocs/daily_report_bloc.dart';
+import 'package:synclist/src/features/DailyReport/data/repositories/daily_report_repository.dart';
 
 class DailyReportPage extends StatefulWidget {
   const DailyReportPage({super.key});
@@ -37,100 +11,125 @@ class DailyReportPage extends StatefulWidget {
 }
 
 class _DailyReportPageState extends State<DailyReportPage> {
-  // MOCK DATA - Dropdown seçenekleri
-  String _selectedBranch = 'Depo';
-  String _selectedTimeRange = 'Bu hafta';
-  String _selectedCashRegister = 'R • 2. Kasa';
+  late final DailyReportBloc _bloc;
 
-  final List<String> _branches = ['Depo', 'Şube 1', 'Şube 2', 'Şube 3'];
-  final List<String> _timeRanges = ['Bugün', 'Bu hafta', 'Bu ay', 'Bu yıl'];
-  final List<String> _cashRegisters = ['R • 2. Kasa', 'R • 1. Kasa', 'R • 3. Kasa'];
-
-  // MOCK DATA - Gün sonu raporu verileri
-  DailyReportData get _reportData {
-    // Filtreleme değiştiğinde farklı veri döndürülebilir
-    // Şimdilik tek bir mock veri seti
-    return DailyReportData(
-      totalSales: 1913,
-      transactionCount: 20,
-      netSales: 1913,
-      netSalesDescription: 'İade yok',
-      cashPayment: 765,
-      cashPaymentDescription: 'Toplam Satışın %40',
-      cardPayment: 1148,
-      cardPaymentDescription: 'Toplam Satışın %60',
-      salesTrend: [
-        {'day': 'Aug 1', 'value': 2500},
-        {'day': 'Aug 2', 'value': 2800},
-        {'day': 'Aug 3', 'value': 3200},
-        {'day': 'Aug 4', 'value': 2900},
-        {'day': 'Aug 5', 'value': 4100},
-        {'day': 'Aug 6', 'value': 3800},
-        {'day': 'Aug 7', 'value': 3500},
-      ],
-      returnsTrend: [
-        {'day': 'Aug 1', 'value': 200},
-        {'day': 'Aug 2', 'value': 150},
-        {'day': 'Aug 3', 'value': 300},
-        {'day': 'Aug 4', 'value': 250},
-        {'day': 'Aug 5', 'value': 100},
-        {'day': 'Aug 6', 'value': 400},
-        {'day': 'Aug 7', 'value': 350},
-      ],
-      netTrend: [
-        {'day': 'Aug 1', 'value': 2300},
-        {'day': 'Aug 2', 'value': 2650},
-        {'day': 'Aug 3', 'value': 2900},
-        {'day': 'Aug 4', 'value': 2650},
-        {'day': 'Aug 5', 'value': 4000},
-        {'day': 'Aug 6', 'value': 3400},
-        {'day': 'Aug 7', 'value': 3150},
-      ],
+  @override
+  void initState() {
+    super.initState();
+    _bloc = DailyReportBloc(
+      repository: DailyReportRepository(),
     );
+    _bloc.add(const DailyReportEvent.loadData());
+  }
+
+  @override
+  void dispose() {
+    _bloc.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Filtreleme Dropdown'ları
-              _buildFilterSection(),
-              
-              const SizedBox(height: 24),
-              
-              // Genel Raporlandırma
-              _buildGeneralReporting(),
-              
-              const SizedBox(height: 24),
-              
-              // Satışlar Grafiği
-              _buildSalesChart(),
-            ],
-          ),
+      body: BlocProvider.value(
+        value: _bloc,
+        child: BlocBuilder<DailyReportBloc, DailyReportState>(
+          builder: (context, state) {
+            return state.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              loaded: (branches, cashBoxes, eodSessions, reportData, selectedBranchId, selectedCashBoxId, selectedTimeRange) {
+                return SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Filtreleme Dropdown'ları
+                        _buildFilterSection(
+                          context,
+                          branches,
+                          cashBoxes,
+                          selectedBranchId,
+                          selectedCashBoxId,
+                          selectedTimeRange,
+                        ),
+                        
+                        const SizedBox(height: 24),
+                        
+                        // Genel Raporlandırma
+                        _buildGeneralReporting(reportData),
+                        
+                        const SizedBox(height: 24),
+                        
+                        // Satışlar Grafiği
+                        _buildSalesChart(reportData),
+                      ],
+                    ),
+                  ),
+                );
+              },
+              error: (message) => Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                    const SizedBox(height: 16),
+                    Text(
+                      message,
+                      style: const TextStyle(fontSize: 16, color: Colors.red),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        _bloc.add(const DailyReportEvent.loadData());
+                      },
+                      child: const Text('Yeniden Dene'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildFilterSection() {
+  Widget _buildFilterSection(
+    BuildContext context,
+    List branches,
+    List cashBoxes,
+    int? selectedBranchId,
+    int? selectedCashBoxId,
+    TimeRange selectedTimeRange,
+  ) {
     return Row(
       children: [
         Expanded(
           child: _buildDropdown(
             label: 'Şubeler',
-            value: _selectedBranch,
-            items: _branches,
+            value: selectedBranchId == null
+                ? 'Tümü'
+                : branches.cast<dynamic>().firstWhere(
+                    (b) => b.id == selectedBranchId,
+                    orElse: () => null,
+                  )?.name ?? 'Tümü',
+            items: ['Tümü', ...branches.map((b) => b.name).toList()],
             onChanged: (value) {
-              setState(() {
-                _selectedBranch = value!;
-                // MOCK DATA - Filtreleme değiştiğinde veri güncellenebilir
-              });
+              if (value == null || value == 'Tümü') {
+                context.read<DailyReportBloc>().add(DailyReportEvent.filterByBranch(null));
+              } else {
+                final branch = branches.cast<dynamic>().firstWhere(
+                  (b) => b.name == value,
+                  orElse: () => null,
+                );
+                final branchId = branch?.id;
+                context.read<DailyReportBloc>().add(DailyReportEvent.filterByBranch(branchId));
+              }
             },
           ),
         ),
@@ -138,13 +137,27 @@ class _DailyReportPageState extends State<DailyReportPage> {
         Expanded(
           child: _buildDropdown(
             label: 'Zaman Aralığı',
-            value: _selectedTimeRange,
-            items: _timeRanges,
+            value: _getTimeRangeLabel(selectedTimeRange),
+            items: const ['Bugün', 'Bu hafta', 'Bu ay', 'Bu yıl'],
             onChanged: (value) {
-              setState(() {
-                _selectedTimeRange = value!;
-                // MOCK DATA - Filtreleme değiştiğinde veri güncellenebilir
-              });
+              TimeRange timeRange;
+              switch (value) {
+                case 'Bugün':
+                  timeRange = TimeRange.today;
+                  break;
+                case 'Bu hafta':
+                  timeRange = TimeRange.week;
+                  break;
+                case 'Bu ay':
+                  timeRange = TimeRange.month;
+                  break;
+                case 'Bu yıl':
+                  timeRange = TimeRange.year;
+                  break;
+                default:
+                  timeRange = TimeRange.week;
+              }
+              context.read<DailyReportBloc>().add(DailyReportEvent.filterByTimeRange(timeRange));
             },
           ),
         ),
@@ -152,18 +165,42 @@ class _DailyReportPageState extends State<DailyReportPage> {
         Expanded(
           child: _buildDropdown(
             label: 'Kasalar',
-            value: _selectedCashRegister,
-            items: _cashRegisters,
+            value: selectedCashBoxId == null
+                ? 'Tümü'
+                : cashBoxes.cast<dynamic>().firstWhere(
+                    (c) => c.id == selectedCashBoxId,
+                    orElse: () => null,
+                  )?.name ?? 'Tümü',
+            items: ['Tümü', ...cashBoxes.map((c) => c.name).toList()],
             onChanged: (value) {
-              setState(() {
-                _selectedCashRegister = value!;
-                // MOCK DATA - Filtreleme değiştiğinde veri güncellenebilir
-              });
+              if (value == null || value == 'Tümü') {
+                context.read<DailyReportBloc>().add(DailyReportEvent.filterByCashBox(null));
+              } else {
+                final cashBox = cashBoxes.cast<dynamic>().firstWhere(
+                  (c) => c.name == value,
+                  orElse: () => null,
+                );
+                final cashBoxId = cashBox?.id;
+                context.read<DailyReportBloc>().add(DailyReportEvent.filterByCashBox(cashBoxId));
+              }
             },
           ),
         ),
       ],
     );
+  }
+
+  String _getTimeRangeLabel(TimeRange timeRange) {
+    switch (timeRange) {
+      case TimeRange.today:
+        return 'Bugün';
+      case TimeRange.week:
+        return 'Bu hafta';
+      case TimeRange.month:
+        return 'Bu ay';
+      case TimeRange.year:
+        return 'Bu yıl';
+    }
   }
 
   Widget _buildDropdown({
@@ -223,7 +260,13 @@ class _DailyReportPageState extends State<DailyReportPage> {
     );
   }
 
-  Widget _buildGeneralReporting() {
+  Widget _buildGeneralReporting(DailyReportData reportData) {
+    print('🎨 UI: Genel raporlandırma gösteriliyor');
+    print('   Total Sales: ${reportData.totalSales}');
+    print('   Net Sales: ${reportData.netSales}');
+    print('   Cash Payment: ${reportData.cashPayment}');
+    print('   Card Payment: ${reportData.cardPayment}');
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -241,20 +284,22 @@ class _DailyReportPageState extends State<DailyReportPage> {
             Expanded(
               child: _buildReportCard(
                 title: 'Toplam Satış',
-                value: _reportData.totalSales,
-                description: '${_reportData.transactionCount} işlem',
+                value: reportData.totalSales,
+                description: '${reportData.transactionCount} işlem',
                 color: const Color(0xFF7B2CBF), // Mor
                 icon: Icons.bar_chart,
+                currencySymbol: reportData.currencySymbol,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildReportCard(
                 title: 'Net Satış',
-                value: _reportData.netSales,
-                description: _reportData.netSalesDescription,
+                value: reportData.netSales,
+                description: reportData.netSalesDescription,
                 color: const Color(0xFF2196F3), // Mavi
                 icon: Icons.show_chart,
+                currencySymbol: reportData.currencySymbol,
               ),
             ),
           ],
@@ -265,20 +310,22 @@ class _DailyReportPageState extends State<DailyReportPage> {
             Expanded(
               child: _buildReportCard(
                 title: 'Nakit Ödeme',
-                value: _reportData.cashPayment,
-                description: _reportData.cashPaymentDescription,
+                value: reportData.cashPayment,
+                description: reportData.cashPaymentDescription,
                 color: const Color(0xFF2E7D32), // Yeşil
                 icon: Icons.account_balance_wallet,
+                currencySymbol: reportData.currencySymbol,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildReportCard(
                 title: 'Kart Ödeme',
-                value: _reportData.cardPayment,
-                description: _reportData.cardPaymentDescription,
+                value: reportData.cardPayment,
+                description: reportData.cardPaymentDescription,
                 color: const Color(0xFFF59E0B), // Sarı
                 icon: Icons.credit_card,
+                currencySymbol: reportData.currencySymbol,
               ),
             ),
           ],
@@ -293,6 +340,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
     required String description,
     required Color color,
     required IconData icon,
+    required String currencySymbol,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -330,7 +378,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            '₺${value.toStringAsFixed(0)}',
+            '$currencySymbol${value.toStringAsFixed(0)}',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -350,18 +398,38 @@ class _DailyReportPageState extends State<DailyReportPage> {
     );
   }
 
-  Widget _buildSalesChart() {
-    final salesData = _reportData.salesTrend;
-    final returnsData = _reportData.returnsTrend;
-    final netData = _reportData.netTrend;
+  Widget _buildSalesChart(DailyReportData reportData) {
+    final salesData = reportData.salesTrend.isEmpty 
+        ? [{'day': 'Veri Yok', 'value': 0.0}]
+        : reportData.salesTrend;
+    final returnsData = reportData.returnsTrend.isEmpty 
+        ? [{'day': 'Veri Yok', 'value': 0.0}]
+        : reportData.returnsTrend;
+    final netData = reportData.netTrend.isEmpty 
+        ? [{'day': 'Veri Yok', 'value': 0.0}]
+        : reportData.netTrend;
     
-    final maxValue = [
-      ...salesData.map((e) => e['value'] as int),
-      ...returnsData.map((e) => e['value'] as int),
-      ...netData.map((e) => e['value'] as int),
-    ].reduce((a, b) => a > b ? a : b);
+    final allValues = [
+      ...salesData.map((e) => (e['value'] as num).toDouble()),
+      ...returnsData.map((e) => (e['value'] as num).toDouble()),
+      ...netData.map((e) => (e['value'] as num).toDouble()),
+    ];
+    
+    if (allValues.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    
+    final maxValue = allValues.reduce((a, b) => a > b ? a : b);
+    
+    // maxValue 0 ise veya NaN ise, minimum 1 yap (grafik çizimi için)
+    final safeMaxValue = maxValue > 0 && maxValue.isFinite ? maxValue : 1.0;
+    
+    // Grafik widget'ına key ekle ki filtreleme yapıldığında yeniden render edilsin
+    // Her filtreleme için benzersiz bir key oluştur
+    final chartKey = ValueKey('sales_chart_${reportData.totalSales}_${reportData.netSales}_${salesData.length}_${returnsData.length}_${netData.length}_$safeMaxValue');
     
     return Column(
+      key: chartKey,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
@@ -413,35 +481,35 @@ class _DailyReportPageState extends State<DailyReportPage> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            '₺${maxValue.toStringAsFixed(0)}',
+                            safeMaxValue > 0 ? '${reportData.currencySymbol}${safeMaxValue.toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
                             ),
                           ),
                           Text(
-                            '₺${(maxValue * 0.75).toStringAsFixed(0)}',
+                            safeMaxValue > 0 ? '${reportData.currencySymbol}${(safeMaxValue * 0.75).toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
                             ),
                           ),
                           Text(
-                            '₺${(maxValue * 0.5).toStringAsFixed(0)}',
+                            safeMaxValue > 0 ? '${reportData.currencySymbol}${(safeMaxValue * 0.5).toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
                             ),
                           ),
                           Text(
-                            '₺${(maxValue * 0.25).toStringAsFixed(0)}',
+                            safeMaxValue > 0 ? '${reportData.currencySymbol}${(safeMaxValue * 0.25).toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
                             ),
                           ),
                           Text(
-                            '₺0',
+                            '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
@@ -452,16 +520,19 @@ class _DailyReportPageState extends State<DailyReportPage> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: CustomPaint(
-                        size: Size.infinite,
-                        painter: MultiLineChartPainter(
-                          salesData: salesData,
-                          returnsData: returnsData,
-                          netData: netData,
-                          maxValue: maxValue.toDouble(),
-                          salesColor: const Color(0xFF2E7D32), // Yeşil
-                          returnsColor: const Color(0xFFF59E0B), // Sarı
-                          netColor: const Color(0xFF2196F3), // Mavi
+                      child: RepaintBoundary(
+                        key: ValueKey('chart_${reportData.totalSales}_${reportData.netSales}_${salesData.length}_${returnsData.length}_${netData.length}_$safeMaxValue'),
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: MultiLineChartPainter(
+                            salesData: salesData,
+                            returnsData: returnsData,
+                            netData: netData,
+                            maxValue: safeMaxValue,
+                            salesColor: const Color(0xFF2E7D32), // Yeşil
+                            returnsColor: const Color(0xFFF59E0B), // Sarı
+                            netColor: const Color(0xFF2196F3), // Mavi
+                          ),
                         ),
                       ),
                     ),
@@ -516,6 +587,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
       ],
     );
   }
+
 }
 
 class MultiLineChartPainter extends CustomPainter {
@@ -540,17 +612,24 @@ class MultiLineChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (salesData.isEmpty || returnsData.isEmpty || netData.isEmpty) return;
-
-    final spacing = size.width / (salesData.length - 1);
+    
+    // maxValue 0 veya NaN ise, minimum 1 yap (grafik çizimi için)
+    final safeMaxValue = (maxValue > 0 && maxValue.isFinite) ? maxValue : 1.0;
+    
+    // Tek nokta varsa bile çizim yap (boş grafik için)
+    // Eğer tek nokta varsa, spacing 0 olur, bu durumda noktayı ekranın ortasına çiz
+    final spacing = salesData.length > 1 
+        ? size.width / (salesData.length - 1) 
+        : 0.0;
 
     // Draw Sales line (Yeşil)
-    _drawLine(canvas, size, salesData, spacing, salesColor, salesColor.withOpacity(0.15));
+    _drawLine(canvas, size, salesData, spacing, safeMaxValue, salesColor, salesColor.withOpacity(0.15));
     
     // Draw Returns line (Sarı)
-    _drawLine(canvas, size, returnsData, spacing, returnsColor, returnsColor.withOpacity(0.15));
+    _drawLine(canvas, size, returnsData, spacing, safeMaxValue, returnsColor, returnsColor.withOpacity(0.15));
     
     // Draw Net line (Mavi)
-    _drawLine(canvas, size, netData, spacing, netColor, netColor.withOpacity(0.15));
+    _drawLine(canvas, size, netData, spacing, safeMaxValue, netColor, netColor.withOpacity(0.15));
   }
 
   void _drawLine(
@@ -558,6 +637,7 @@ class MultiLineChartPainter extends CustomPainter {
     Size size,
     List<Map<String, dynamic>> data,
     double spacing,
+    double maxValue,
     Color lineColor,
     Color fillColor,
   ) {
@@ -578,17 +658,49 @@ class MultiLineChartPainter extends CustomPainter {
     final points = <Offset>[];
 
     for (int i = 0; i < data.length; i++) {
-      final value = (data[i]['value'] as int).toDouble();
+      final value = (data[i]['value'] as num).toDouble();
+      
+      // Tek nokta varsa, ekranın ortasına çiz
+      final x = data.length == 1 
+          ? size.width / 2 
+          : i * spacing;
+      
+      // NaN ve 0 kontrolü
+      if (!value.isFinite || maxValue <= 0) {
+        final y = size.height; // Alt çizgiye yerleştir
+        points.add(Offset(x, y));
+        continue;
+      }
+      
       final normalizedValue = value / maxValue;
-      final x = i * spacing;
       final y = size.height - (normalizedValue * size.height);
-      points.add(Offset(x, y));
+      
+      // NaN kontrolü
+      if (x.isFinite && y.isFinite) {
+        points.add(Offset(x, y));
+      } else {
+        points.add(Offset(x, size.height)); // Geçersiz değerler için alt çizgiye yerleştir
+      }
     }
+    
+    if (points.isEmpty) return; // Hiç geçerli nokta yoksa çizim yapma
 
     // Fill area under line
     final fillPath = Path();
     fillPath.moveTo(points[0].dx, size.height);
     fillPath.lineTo(points[0].dx, points[0].dy);
+    
+    // Tek nokta varsa, sadece bir nokta çiz (düz çizgi yerine)
+    if (points.length == 1) {
+      fillPath.lineTo(points[0].dx, size.height);
+      fillPath.close();
+      canvas.drawPath(fillPath, fillPaint);
+      
+      // Nokta çiz
+      canvas.drawCircle(points[0], 4, pointPaint);
+      return;
+    }
+    
     for (int i = 1; i < points.length; i++) {
       final previous = points[i - 1];
       final current = points[i];
@@ -645,5 +757,46 @@ class MultiLineChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant MultiLineChartPainter oldDelegate) {
+    // Her zaman yeniden çiz - filtreleme yapıldığında grafik düzgün güncellensin
+    // Veri değişikliklerini kontrol et
+    if (salesData.length != oldDelegate.salesData.length ||
+        returnsData.length != oldDelegate.returnsData.length ||
+        netData.length != oldDelegate.netData.length ||
+        maxValue != oldDelegate.maxValue) {
+      return true;
+    }
+    
+    // Veri içeriği değiştiğinde yeniden çiz - daha hızlı karşılaştırma
+    if (salesData.length > 0 && oldDelegate.salesData.length > 0) {
+      final salesChanged = salesData.any((e) => 
+        !oldDelegate.salesData.any((old) => 
+          old['value'] == e['value'] && old['day'] == e['day']
+        )
+      );
+      if (salesChanged) return true;
+    }
+    
+    if (returnsData.length > 0 && oldDelegate.returnsData.length > 0) {
+      final returnsChanged = returnsData.any((e) => 
+        !oldDelegate.returnsData.any((old) => 
+          old['value'] == e['value'] && old['day'] == e['day']
+        )
+      );
+      if (returnsChanged) return true;
+    }
+    
+    if (netData.length > 0 && oldDelegate.netData.length > 0) {
+      final netChanged = netData.any((e) => 
+        !oldDelegate.netData.any((old) => 
+          old['value'] == e['value'] && old['day'] == e['day']
+        )
+      );
+      if (netChanged) return true;
+    }
+    
+    // Güvenli taraf için her zaman true döndür
+    return true;
+  }
 }
+

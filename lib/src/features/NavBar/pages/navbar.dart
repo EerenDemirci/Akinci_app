@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
@@ -75,6 +76,9 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   void _goOtherTab(int index) {
     if (index == _currentIndex) return;
 
+    // Hafif titreşim efekti
+    HapticFeedback.selectionClick();
+
     setState(() {
       _currentIndex = index;
     });
@@ -110,6 +114,15 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   }
 
   void _toggleSidebar() {
+    HapticFeedback.selectionClick();
+    
+    // Sidebar açılıyorsa klavyeyi kapat
+    if (!_isSidebarOpen) {
+      // Klavyeyi kapat
+      FocusScope.of(context).unfocus();
+      // Alternatif: SystemChannels.textInput.invokeMethod('TextInput.hide');
+    }
+    
     setState(() {
       _isSidebarOpen = !_isSidebarOpen;
     });
@@ -132,6 +145,10 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         return 'Tüm Ürünler';
       case '/settings':
         return 'Ayarlar';
+      case '/profile':
+        return 'Profile';
+      case '/qr-login':
+        return 'QR Login';
       default:
         // Product detail route pattern check
         if (widget.location.startsWith('/product-detail/')) {
@@ -259,7 +276,7 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
           color: isSelected && !isCenter
               ? const Color(0xFF2E7D32).withOpacity(0.15)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(isCenter ? 20 : 20),
+          borderRadius: BorderRadius.circular(isSelected && !isCenter ? 40 : (isCenter ? 20 : 20)),
           border: isSelected && !isCenter
               ? Border.all(
                   color: const Color(0xFF2E7D32).withOpacity(0.4),

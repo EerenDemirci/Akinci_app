@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../../widgets/app_card.dart';
-import '../../../../constant/app_dimensions.dart';
-import '../../../../config/theme/colors.dart';
 import 'package:go_router/go_router.dart';
 import '../../../Auth/data/service/service.dart';
 import '../../../../core/network/config.dart';
+import '../../../../core/services/navigaton_services.dart';
+import '../../../FastSale/presentation/widgets/customer_selection_sheet.dart';
+import '../../../FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
+import '../../../Invoice/presentation/widgets/product_selection_sheet.dart';
+import '../../../Home/presentation/bloc/home_bloc.dart';
+import '../../../Accounting/presentation/bloc/accounting_bloc.dart';
+import '../../../DailyReport/presentation/blocs/daily_report_bloc.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -17,43 +21,32 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _isDarkMode = true;
   bool _isNotificationsEnabled = true;
   bool _isBiometricEnabled = false;
-  String _selectedLanguage = 'Türkçe';
   double _textSize = 1.0;
-
-  final List<String> _languages = ['Türkçe', 'English', 'Español', 'Français', 'Deutsch'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ayarlar'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            context.go('/home');
-          },
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppDimensions.paddingL),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProfileSection(),
-            SizedBox(height: AppDimensions.spacingXL),
-            _buildGeneralSettings(),
-            SizedBox(height: AppDimensions.spacingXL),
-            _buildAppearanceSettings(),
-            SizedBox(height: AppDimensions.spacingXL),
-            _buildNotificationSettings(),
-            SizedBox(height: AppDimensions.spacingXL),
-            _buildSecuritySettings(),
-            SizedBox(height: AppDimensions.spacingXL),
-            _buildAboutSection(),
-            SizedBox(height: AppDimensions.spacingXL),
-            _buildLogoutButton(),
-            const SizedBox(height: 100),
-          ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildGeneralSettings(),
+              const SizedBox(height: 24),
+              _buildAppearanceSettings(),
+              const SizedBox(height: 24),
+              _buildNotificationSettings(),
+              const SizedBox(height: 24),
+              _buildSecuritySettings(),
+              const SizedBox(height: 24),
+              _buildAboutSection(),
+              const SizedBox(height: 24),
+              _buildLogoutButton(),
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
     );
@@ -61,58 +54,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: EdgeInsets.only(bottom: AppDimensions.paddingM),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-      ),
-    );
-  }
-
-  Widget _buildProfileSection() {
-    return AppCard(
-      child: Column(
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: AppDimensions.paddingL),
-            leading: CircleAvatar(
-              radius: 30,
-              backgroundColor: AppColors.primary,
-              child: const Icon(
-                Icons.person,
-                color: Colors.white,
-                size: 32,
-              ),
-            ),
-            title: Text(
-              'John Doe',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            subtitle: Text(
-              'john.doe@example.com',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            trailing: IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () {
-                // Navigate to profile edit page
-                context.go('/profile');
-              },
-            ),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.vpn_key),
-            title: const Text('Hesap Bilgileri'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              // Navigate to account information
-              context.go('/profile');
-            },
-          ),
-        ],
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: Colors.black87,
+        ),
       ),
     );
   }
@@ -121,60 +70,60 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Genel'),
-        AppCard(
+        _buildSectionHeader('Sistem Ayarları'),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.language),
-                title: const Text('Dil'),
-                trailing: DropdownButton<String>(
-                  value: _selectedLanguage,
-                  onChanged: (String? newValue) {
-                    if (newValue != null) {
-                      setState(() {
-                        _selectedLanguage = newValue;
-                      });
-                    }
-                  },
-                  items: _languages
-                      .map<DropdownMenuItem<String>>(
-                        (String value) => DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        ),
-                      )
-                      .toList(),
-                  underline: const SizedBox(),
-                ),
-              ),
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.cloud_sync),
-                title: const Text('Otomatik Senkronizasyon'),
+                leading: const Icon(Icons.cloud_sync, size: 20),
+                title: const Text('Otomatik Senkronizasyon', style: TextStyle(fontSize: 15)),
+                subtitle: const Text('Veriler otomatik olarak senkronize edilir', style: TextStyle(fontSize: 13)),
                 trailing: Switch(
                   value: true,
                   onChanged: (value) {
                     // Toggle auto sync
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF2E7D32),
                 ),
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.storage),
-                title: const Text('Önbelleği Temizle'),
-                subtitle: const Text('125 MB'),
+                leading: const Icon(Icons.storage, size: 20),
+                title: const Text('Önbelleği Temizle', style: TextStyle(fontSize: 15)),
+                subtitle: const Text('125 MB', style: TextStyle(fontSize: 13)),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(Icons.delete_outline, size: 20),
                   onPressed: () {
-                    // Clear cache
                     _showConfirmationDialog(
                       'Önbelleği Temizle',
                       'Önbelleği temizlemek istediğinize emin misiniz?',
                     );
                   },
                 ),
+              ),
+              Divider(height: 1, color: Colors.grey[200]),
+              ListTile(
+                leading: const Icon(Icons.update, size: 20),
+                title: const Text('Güncellemeleri Kontrol Et', style: TextStyle(fontSize: 15)),
+                trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () {
+                  // Check for updates
+                },
               ),
             ],
           ),
@@ -188,12 +137,27 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader('Görünüm'),
-        AppCard(
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Column(
             children: [
               ListTile(
-                leading: Icon(_isDarkMode ? Icons.dark_mode : Icons.light_mode),
-                title: const Text('Karanlık Mod'),
+                leading: Icon(_isDarkMode ? Icons.dark_mode : Icons.light_mode, size: 20),
+                title: const Text('Karanlık Mod', style: TextStyle(fontSize: 15)),
                 trailing: Switch(
                   value: _isDarkMode,
                   onChanged: (value) {
@@ -201,13 +165,13 @@ class _SettingsPageState extends State<SettingsPage> {
                       _isDarkMode = value;
                     });
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF2E7D32),
                 ),
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.text_fields),
-                title: const Text('Metin Boyutu'),
+                leading: const Icon(Icons.text_fields, size: 20),
+                title: const Text('Metin Boyutu', style: TextStyle(fontSize: 15)),
                 subtitle: Slider(
                   value: _textSize,
                   min: 0.8,
@@ -219,18 +183,18 @@ class _SettingsPageState extends State<SettingsPage> {
                       _textSize = value;
                     });
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF2E7D32),
                 ),
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.color_lens),
-                title: const Text('Tema Rengi'),
+                leading: const Icon(Icons.color_lens, size: 20),
+                title: const Text('Tema Rengi', style: TextStyle(fontSize: 15)),
                 trailing: Container(
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: const Color(0xFF2E7D32),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -258,12 +222,27 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader('Bildirimler'),
-        AppCard(
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.notifications),
-                title: const Text('Bildirimler'),
+                leading: const Icon(Icons.notifications, size: 20),
+                title: const Text('Bildirimler', style: TextStyle(fontSize: 15)),
                 trailing: Switch(
                   value: _isNotificationsEnabled,
                   onChanged: (value) {
@@ -271,32 +250,32 @@ class _SettingsPageState extends State<SettingsPage> {
                       _isNotificationsEnabled = value;
                     });
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF2E7D32),
                 ),
               ),
               if (_isNotificationsEnabled) ...[
-                const Divider(),
+                Divider(height: 1, color: Colors.grey[200]),
                 ListTile(
-                  leading: const Icon(Icons.email_outlined),
-                  title: const Text('E-posta Bildirimleri'),
+                  leading: const Icon(Icons.email_outlined, size: 20),
+                  title: const Text('E-posta Bildirimleri', style: TextStyle(fontSize: 15)),
                   trailing: Switch(
                     value: true,
                     onChanged: (value) {
                       // Toggle email notifications
                     },
-                    activeColor: AppColors.primary,
+                    activeColor: const Color(0xFF2E7D32),
                   ),
                 ),
-                const Divider(),
+                Divider(height: 1, color: Colors.grey[200]),
                 ListTile(
-                  leading: const Icon(Icons.push_pin_outlined),
-                  title: const Text('Anlık Bildirimler'),
+                  leading: const Icon(Icons.push_pin_outlined, size: 20),
+                  title: const Text('Anlık Bildirimler', style: TextStyle(fontSize: 15)),
                   trailing: Switch(
                     value: true,
                     onChanged: (value) {
                       // Toggle push notifications
                     },
-                    activeColor: AppColors.primary,
+                    activeColor: const Color(0xFF2E7D32),
                   ),
                 ),
               ],
@@ -312,12 +291,27 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader('Güvenlik'),
-        AppCard(
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.fingerprint),
-                title: const Text('Biyometrik Kimlik Doğrulama'),
+                leading: const Icon(Icons.fingerprint, size: 20),
+                title: const Text('Biyometrik Kimlik Doğrulama', style: TextStyle(fontSize: 15)),
                 trailing: Switch(
                   value: _isBiometricEnabled,
                   onChanged: (value) {
@@ -325,29 +319,28 @@ class _SettingsPageState extends State<SettingsPage> {
                       _isBiometricEnabled = value;
                     });
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF2E7D32),
                 ),
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.lock_outline),
-                title: const Text('Şifreyi Değiştir'),
-                trailing: const Icon(Icons.chevron_right),
+                leading: const Icon(Icons.lock_outline, size: 20),
+                title: const Text('Şifreyi Değiştir', style: TextStyle(fontSize: 15)),
+                trailing: const Icon(Icons.chevron_right, size: 20),
                 onTap: () {
-                  // Navigate to change password
                   context.push('/change-password');
                 },
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.verified_user_outlined),
-                title: const Text('İki Faktörlü Doğrulama'),
+                leading: const Icon(Icons.verified_user_outlined, size: 20),
+                title: const Text('İki Faktörlü Doğrulama', style: TextStyle(fontSize: 15)),
                 trailing: Switch(
                   value: false,
                   onChanged: (value) {
                     // Toggle 2FA
                   },
-                  activeColor: AppColors.primary,
+                  activeColor: const Color(0xFF2E7D32),
                 ),
               ),
             ],
@@ -362,39 +355,53 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader('Uygulama Hakkında'),
-        AppCard(
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: const Text('Sürüm'),
-                trailing: const Text('1.0.0'),
+                leading: const Icon(Icons.info_outline, size: 20),
+                title: const Text('Sürüm', style: TextStyle(fontSize: 15)),
+                trailing: const Text('1.0.0', style: TextStyle(fontSize: 15)),
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.policy_outlined),
-                title: const Text('Gizlilik Politikası'),
-                trailing: const Icon(Icons.chevron_right),
+                leading: const Icon(Icons.policy_outlined, size: 20),
+                title: const Text('Gizlilik Politikası', style: TextStyle(fontSize: 15)),
+                trailing: const Icon(Icons.chevron_right, size: 20),
                 onTap: () {
                   // Open privacy policy
                 },
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.description_outlined),
-                title: const Text('Kullanım Koşulları'),
-                trailing: const Icon(Icons.chevron_right),
+                leading: const Icon(Icons.description_outlined, size: 20),
+                title: const Text('Kullanım Koşulları', style: TextStyle(fontSize: 15)),
+                trailing: const Icon(Icons.chevron_right, size: 20),
                 onTap: () {
                   // Open terms of service
                 },
               ),
-              const Divider(),
+              Divider(height: 1, color: Colors.grey[200]),
               ListTile(
-                leading: const Icon(Icons.help_outline),
-                title: const Text('Yardım & Destek'),
-                trailing: const Icon(Icons.chevron_right),
+                leading: const Icon(Icons.help_outline, size: 20),
+                title: const Text('Yardım & Destek', style: TextStyle(fontSize: 15)),
+                trailing: const Icon(Icons.chevron_right, size: 20),
                 onTap: () {
-                  // Open help & support
                   context.push('/help-support');
                 },
               ),
@@ -406,34 +413,86 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildLogoutButton() {
-    return SizedBox(
+    return Container(
       width: double.infinity,
-      child: ElevatedButton.icon(
-        icon: const Icon(Icons.logout),
-        label: const Text('Çıkış Yap'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.red,
-          padding: EdgeInsets.all(AppDimensions.paddingL),
-        ),
-        onPressed: () {
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        color: Colors.red[600],
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.red.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: GestureDetector(
+        onTap: () {
           _showConfirmationDialog(
             'Çıkış Yap',
             'Hesabınızdan çıkış yapmak istediğinize emin misiniz?',
             onConfirm: () async {
-              // Logout API çağrısı yap
+              // Dialog'un kapanmasını bekle
+              await Future.delayed(const Duration(milliseconds: 100));
+              
               final authService = AuthService();
               await authService.logout();
               
-              // Local storage'ı temizle
+              // TÜM cache'leri temizle (güvenlik için - farklı kullanıcı verileri görünmemeli)
+              CustomerSelectionSheet.clearCustomerCache();
+              GetListHandler.clearProductCache();
+              ProductSelectionSheet.clearProductCache();
+              HomeBloc.clearCache();
+              AccountingBloc.clearCache();
+              DailyReportBloc.clearCache();
+              
               await Config.storage.deleteAll();
               
-              // Splash sayfasına yönlendir
-              if (context.mounted) {
-                context.go('/login');
+              // Root navigator kullanarak login sayfasına yönlendir
+              // ShellRoute içinden çıkmak için root navigator gerekli
+              final navService = NavigationService();
+              
+              // Root navigator key üzerinden yönlendirme yap
+              if (navService.navigatorKey.currentContext != null) {
+                final rootContext = navService.navigatorKey.currentContext!;
+                final router = GoRouter.of(rootContext);
+                
+                // Tüm navigasyon stack'ini temizle ve login sayfasına git
+                router.go('/login');
+                
+                // Router'ın refresh edilmesini sağla
+                if (rootContext.mounted) {
+                  router.refresh();
+                }
+              } else {
+                // Fallback: WidgetsBinding kullanarak root context'e eriş
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  final navService2 = NavigationService();
+                  if (navService2.navigatorKey.currentContext != null) {
+                    final rootContext = navService2.navigatorKey.currentContext!;
+                    GoRouter.of(rootContext).go('/login');
+                  }
+                });
               }
             },
           );
         },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.logout, color: Colors.white, size: 20),
+            SizedBox(width: 8),
+            Text(
+              'Çıkış Yap',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

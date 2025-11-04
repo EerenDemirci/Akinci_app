@@ -7,6 +7,19 @@ import '../../../Retail/data/models/list_retail_sales_model.dart';
 part 'home_event.dart';
 part 'home_state.dart';
 
+// Home sayfası cache mekanizması
+class _HomeCache {
+  static HomeLoaded? _cachedData;
+  static bool _isLoading = false;
+
+  static HomeLoaded? get cachedData => _cachedData;
+  static bool get hasCache => _cachedData != null;
+  static void setCache(HomeLoaded data) => _cachedData = data;
+  static void clearCache() => _cachedData = null;
+  static bool get isLoading => _isLoading;
+  static void setLoading(bool loading) => _isLoading = loading;
+}
+
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository _homeRepository;
 
@@ -17,10 +30,34 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<RefreshHomeDataEvent>(_onRefreshHomeData);
   }
 
+  // Cache'i temizle (sayfa yenilendiğinde çağrılabilir)
+  static void clearCache() {
+    _HomeCache.clearCache();
+  }
+
   Future<void> _onLoadHomeData(
     LoadHomeDataEvent event,
     Emitter<HomeState> emit,
   ) async {
+    // Cache varsa cache'den yükle
+    if (_HomeCache.hasCache) {
+      if (kDebugMode) {
+        print('🏠 Home: Cache\'den veri yükleniyor');
+      }
+      emit(_HomeCache.cachedData!);
+      return;
+    }
+
+    // Eğer başka bir handler yükleme yapıyorsa bekle
+    if (_HomeCache.isLoading) {
+      await Future.delayed(const Duration(milliseconds: 100));
+      if (_HomeCache.hasCache) {
+        emit(_HomeCache.cachedData!);
+        return;
+      }
+    }
+
+    _HomeCache.setLoading(true);
     emit(HomeLoading());
     try {
       // Son satışları çek (en son 10 satış - buton gösterimi için)
@@ -140,21 +177,37 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           print('===============================\n');
         }
 
-        emit(HomeLoaded(
+        final loadedState = HomeLoaded(
           recentSales: recentSales,
           monthlyTotalAmount: monthlyTotal,
           growthPercentage: growthPercentage,
           currency: currency,
-        ));
+        );
+        
+        // Cache'e kaydet
+        _HomeCache.setCache(loadedState);
+        emit(loadedState);
       } else {
-        emit(HomeError(
-          message: recentSalesResponse?.message ?? 'Ana sayfa verileri yüklenirken bir hata oluştu',
-        ));
+        // Hata durumunda cache varsa onu kullan
+        if (_HomeCache.hasCache) {
+          emit(_HomeCache.cachedData!);
+        } else {
+          emit(HomeError(
+            message: recentSalesResponse?.message ?? 'Ana sayfa verileri yüklenirken bir hata oluştu',
+          ));
+        }
       }
     } catch (e) {
-      emit(HomeError(
-        message: 'Ana sayfa verileri yüklenirken bir hata oluştu: ${e.toString()}',
-      ));
+      // Hata durumunda cache varsa onu kullan
+      if (_HomeCache.hasCache) {
+        emit(_HomeCache.cachedData!);
+      } else {
+        emit(HomeError(
+          message: 'Ana sayfa verileri yüklenirken bir hata oluştu: ${e.toString()}',
+        ));
+      }
+    } finally {
+      _HomeCache.setLoading(false);
     }
   }
 
@@ -162,6 +215,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     RefreshHomeDataEvent event,
     Emitter<HomeState> emit,
   ) async {
+    // Refresh yapıldığında cache'i temizle
+    _HomeCache.clearCache();
+    
     try {
       // Son satışları çek (en son 10 satış - buton gösterimi için)
       // UI'da sadece ilk 5'i gösterilecek
@@ -233,12 +289,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           print('   Büyüme: ${growthPercentage?.toStringAsFixed(2) ?? "N/A"}%\n');
         }
 
-        emit(HomeLoaded(
+        final loadedState = HomeLoaded(
           recentSales: recentSales,
           monthlyTotalAmount: monthlyTotal,
           growthPercentage: growthPercentage,
           currency: currency,
-        ));
+        );
+        
+        // Cache'e kaydet
+        _HomeCache.setCache(loadedState);
+        emit(loadedState);
       } else {
         emit(HomeError(
           message: recentSalesResponse?.message ?? 'Ana sayfa verileri yenilenirken bir hata oluştu',

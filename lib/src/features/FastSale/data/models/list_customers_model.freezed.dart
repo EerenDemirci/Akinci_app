@@ -241,7 +241,8 @@ CustomerBalance _$CustomerBalanceFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$CustomerBalance {
   @JsonKey(name: "balance")
-  String get balance => throw _privateConstructorUsedError;
+  dynamic get balance =>
+      throw _privateConstructorUsedError; // int veya String olabilir
   @JsonKey(name: "currency")
   String get currency => throw _privateConstructorUsedError;
 
@@ -262,7 +263,7 @@ abstract class $CustomerBalanceCopyWith<$Res> {
       _$CustomerBalanceCopyWithImpl<$Res, CustomerBalance>;
   @useResult
   $Res call(
-      {@JsonKey(name: "balance") String balance,
+      {@JsonKey(name: "balance") dynamic balance,
       @JsonKey(name: "currency") String currency});
 }
 
@@ -281,14 +282,14 @@ class _$CustomerBalanceCopyWithImpl<$Res, $Val extends CustomerBalance>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? balance = null,
+    Object? balance = freezed,
     Object? currency = null,
   }) {
     return _then(_value.copyWith(
-      balance: null == balance
+      balance: freezed == balance
           ? _value.balance
           : balance // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       currency: null == currency
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
@@ -306,7 +307,7 @@ abstract class _$$CustomerBalanceImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: "balance") String balance,
+      {@JsonKey(name: "balance") dynamic balance,
       @JsonKey(name: "currency") String currency});
 }
 
@@ -323,14 +324,14 @@ class __$$CustomerBalanceImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? balance = null,
+    Object? balance = freezed,
     Object? currency = null,
   }) {
     return _then(_$CustomerBalanceImpl(
-      balance: null == balance
+      balance: freezed == balance
           ? _value.balance
           : balance // ignore: cast_nullable_to_non_nullable
-              as String,
+              as dynamic,
       currency: null == currency
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
@@ -351,7 +352,8 @@ class _$CustomerBalanceImpl implements _CustomerBalance {
 
   @override
   @JsonKey(name: "balance")
-  final String balance;
+  final dynamic balance;
+// int veya String olabilir
   @override
   @JsonKey(name: "currency")
   final String currency;
@@ -366,14 +368,15 @@ class _$CustomerBalanceImpl implements _CustomerBalance {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CustomerBalanceImpl &&
-            (identical(other.balance, balance) || other.balance == balance) &&
+            const DeepCollectionEquality().equals(other.balance, balance) &&
             (identical(other.currency, currency) ||
                 other.currency == currency));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, balance, currency);
+  int get hashCode => Object.hash(
+      runtimeType, const DeepCollectionEquality().hash(balance), currency);
 
   /// Create a copy of CustomerBalance
   /// with the given fields replaced by the non-null parameter values.
@@ -394,7 +397,7 @@ class _$CustomerBalanceImpl implements _CustomerBalance {
 
 abstract class _CustomerBalance implements CustomerBalance {
   const factory _CustomerBalance(
-          {@JsonKey(name: "balance") required final String balance,
+          {@JsonKey(name: "balance") required final dynamic balance,
           @JsonKey(name: "currency") required final String currency}) =
       _$CustomerBalanceImpl;
 
@@ -403,7 +406,7 @@ abstract class _CustomerBalance implements CustomerBalance {
 
   @override
   @JsonKey(name: "balance")
-  String get balance;
+  dynamic get balance; // int veya String olabilir
   @override
   @JsonKey(name: "currency")
   String get currency;

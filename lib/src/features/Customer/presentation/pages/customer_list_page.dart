@@ -1,21 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-
-// MOCK DATA CLASS - Müşteri bilgileri için
-class CustomerData {
-  final String id;
-  final String name;
-  final double balance;
-  final String? email;
-  final String? phone;
-
-  CustomerData({
-    required this.id,
-    required this.name,
-    required this.balance,
-    this.email,
-    this.phone,
-  });
-}
+import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_customers_model.dart';
 
 class CustomerListPage extends StatefulWidget {
   const CustomerListPage({super.key});
@@ -26,60 +12,120 @@ class CustomerListPage extends StatefulWidget {
 
 class _CustomerListPageState extends State<CustomerListPage> {
   final TextEditingController _searchController = TextEditingController();
-
-  // MOCK DATA - Müşteri listesi
-  final List<CustomerData> _customers = [
-    CustomerData(
-      id: '8677',
-      name: 'Perakende Müşteri (Depo)',
-      balance: 0.00,
-      email: null,
-      phone: null,
-    ),
-    CustomerData(
-      id: '8670',
-      name: 'Kemal Kuru',
-      balance: 140.00,
-      email: null,
-      phone: '+90 (909) 090-90-85',
-    ),
-    CustomerData(
-      id: '8669',
-      name: 'Mehmet Avcı',
-      balance: 0.00,
-      email: 'mehmettest@gmail.com',
-      phone: '05554443322',
-    ),
-    CustomerData(
-      id: '8668',
-      name: 'Perakende Müşteri (Merkez Şube)',
-      balance: 0.00,
-      email: null,
-      phone: null,
-    ),
-  ];
-
-  List<CustomerData> get _filteredCustomers {
-    if (_searchController.text.isEmpty) {
-      return _customers;
-    }
-    final query = _searchController.text.toLowerCase();
-    return _customers.where((customer) {
-      return customer.name.toLowerCase().contains(query);
-    }).toList();
-  }
+  final FastSaleRepository _repository = FastSaleRepository();
+  final ScrollController _scrollController = ScrollController();
+  Timer? _debounceTimer;
+  
+  List<ListCustomersModel> _customers = [];
+  bool _isLoading = true;
+  bool _hasError = false;
+  String? _errorMessage;
+  int _currentPage = 1;
+  final int _perPage = 50;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      setState(() {});
+    _loadCustomers();
+    _searchController.addListener(_onSearchChanged);
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    
+    if (_scrollController.position.pixels >= 
+        _scrollController.position.maxScrollExtent - 200) {
+      // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
+      if (_hasMore && !_isLoadingMore && !_isLoading) {
+        _loadCustomers(loadMore: true);
+      }
+    }
+  }
+
+  void _onSearchChanged() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      // Arama yapıldığında ilk sayfadan başla
+      _currentPage = 1;
+      _hasMore = true;
+      _loadCustomers();
     });
+  }
+
+  Future<void> _loadCustomers({bool loadMore = false}) async {
+    if (loadMore && (!_hasMore || _isLoadingMore)) {
+      return;
+    }
+
+    setState(() {
+      if (loadMore) {
+        _isLoadingMore = true;
+      } else {
+        _isLoading = true;
+        _hasError = false;
+        _errorMessage = null;
+      }
+    });
+
+    try {
+      final searchQuery = _searchController.text.trim();
+      final response = await _repository.getListCustomers(
+        loadMore ? _currentPage + 1 : _currentPage,
+        _perPage,
+        searchQuery,
+      );
+
+      if (response != null && response.success == true) {
+        final newCustomers = response.data ?? [];
+        
+        setState(() {
+          if (loadMore) {
+            _customers.addAll(newCustomers);
+            _currentPage++;
+            _hasMore = newCustomers.length == _perPage;
+          } else {
+            _customers = newCustomers;
+            _currentPage = 1;
+            _hasMore = newCustomers.length == _perPage;
+          }
+          _isLoading = false;
+          _isLoadingMore = false;
+          _hasError = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+          _isLoadingMore = false;
+          _hasError = true;
+          _errorMessage = response?.message ?? 'Müşteriler yüklenirken bir hata oluştu';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _isLoadingMore = false;
+        _hasError = true;
+        _errorMessage = 'Bağlantı hatası: ${e.toString()}';
+      });
+    }
+  }
+
+  Future<void> _refreshCustomers() async {
+    _currentPage = 1;
+    _hasMore = true;
+    await _loadCustomers();
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -98,9 +144,13 @@ class _CustomerListPageState extends State<CustomerListPage> {
             
             // Customer List
             Expanded(
-              child: _filteredCustomers.isEmpty
-                  ? _buildEmptyState()
-                  : _buildCustomerList(),
+              child: _isLoading && _customers.isEmpty
+                  ? _buildLoadingState()
+                  : _hasError && _customers.isEmpty
+                      ? _buildErrorState()
+                      : _customers.isEmpty
+                          ? _buildEmptyState()
+                          : _buildCustomerList(),
             ),
           ],
         ),
@@ -181,18 +231,46 @@ class _CustomerListPageState extends State<CustomerListPage> {
   }
 
   Widget _buildCustomerList() {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: _filteredCustomers.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final customer = _filteredCustomers[index];
-        return _buildCustomerCard(customer);
-      },
+    return RefreshIndicator(
+      onRefresh: _refreshCustomers,
+      child: ListView.separated(
+        controller: _scrollController,
+        padding: const EdgeInsets.all(16),
+        itemCount: _customers.length + (_hasMore && _isLoadingMore ? 1 : 0),
+        separatorBuilder: (context, index) {
+          if (index < _customers.length - 1) {
+            return const SizedBox(height: 12);
+          }
+          return const SizedBox.shrink();
+        },
+        itemBuilder: (context, index) {
+          if (index == _customers.length) {
+            // Loading indicator for pagination
+            return const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          final customer = _customers[index];
+          return _buildCustomerCard(customer);
+        },
+      ),
     );
   }
 
-  Widget _buildCustomerCard(CustomerData customer) {
+  Widget _buildCustomerCard(ListCustomersModel customer) {
+    // Balance değerini parse et
+    double balance = 0.0;
+    final balanceValue = customer.balance.balance;
+    if (balanceValue is int) {
+      balance = balanceValue.toDouble();
+    } else if (balanceValue is String) {
+      balance = double.tryParse(balanceValue) ?? 0.0;
+    } else if (balanceValue is double) {
+      balance = balanceValue;
+    }
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -216,7 +294,7 @@ class _CustomerListPageState extends State<CustomerListPage> {
             children: [
               Expanded(
                 child: Text(
-                  customer.name,
+                  customer.fullName,
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -250,7 +328,7 @@ class _CustomerListPageState extends State<CustomerListPage> {
             children: [
               // Bakiye (Sol)
               Text(
-                '₺${customer.balance.toStringAsFixed(0)}',
+                '${balance.toStringAsFixed(2)} ${customer.balance.currency}',
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -310,80 +388,57 @@ class _CustomerListPageState extends State<CustomerListPage> {
               ),
             ],
           ),
-          
-          const SizedBox(height: 10),
-          
-          // İletişim Bilgileri (Yan Yana)
-          Row(
-            children: [
-              // Email
-              if (customer.email != null) ...[
-                Icon(
-                  Icons.email_outlined,
-                  size: 14,
-                  color: Colors.grey[600],
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    customer.email!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ] else ...[
-                Icon(
-                  Icons.email_outlined,
-                  size: 14,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Email yok',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[400],
-                  ),
-                ),
-              ],
-              const SizedBox(width: 16),
-              // Telefon
-              if (customer.phone != null) ...[
-                Icon(
-                  Icons.phone_outlined,
-                  size: 14,
-                  color: Colors.grey[600],
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    customer.phone!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ] else ...[
-                Icon(
-                  Icons.phone_outlined,
-                  size: 14,
-                  color: Colors.grey[400],
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Telefon yok',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[400],
-                  ),
-                ),
-              ],
-            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text(
+            'Müşteriler yükleniyor...',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 80,
+            color: Colors.red[300],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _errorMessage ?? 'Bir hata oluştu',
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _refreshCustomers,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E7D32),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Tekrar Dene'),
           ),
         ],
       ),
@@ -391,23 +446,34 @@ class _CustomerListPageState extends State<CustomerListPage> {
   }
 
   Widget _buildEmptyState() {
+    final isSearching = _searchController.text.trim().isNotEmpty;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.person_search_rounded,
+            isSearching ? Icons.person_search_rounded : Icons.person_off,
             size: 80,
             color: Colors.grey[400],
           ),
           const SizedBox(height: 16),
           Text(
-            'Müşteri bulunamadı',
-            style: TextStyle(
+            isSearching ? 'Arama sonucu bulunamadı' : 'Müşteri bulunamadı',
+            style: const TextStyle(
               fontSize: 16,
-              color: Colors.grey[600],
+              color: Colors.grey,
             ),
           ),
+          if (isSearching) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Arama: "${_searchController.text.trim()}"',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[500],
+              ),
+            ),
+          ],
         ],
       ),
     );

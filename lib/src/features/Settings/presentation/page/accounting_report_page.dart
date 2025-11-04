@@ -63,6 +63,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
+                        // Yeniden dene butonuna basıldığında cache'i temizle
+                        AccountingBloc.clearCache();
                         _loadData();
                       },
                       child: const Text('Yeniden Dene'),
@@ -186,6 +188,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
         setState(() {
           _selectedPeriod = period;
         });
+        // Filtreleme yapıldığında cache'i atla - yeni veri çek
+        AccountingBloc.clearCache();
         _loadData();
       },
       child: Container(

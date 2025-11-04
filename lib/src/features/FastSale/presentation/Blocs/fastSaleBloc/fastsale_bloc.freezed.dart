@@ -365,21 +365,27 @@ mixin _$FastsaleState {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
-    required TResult Function(List<ListProductsModel> listProducts) loaded,
+    required TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)
+        loaded,
     required TResult Function(String message) error,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
-    TResult? Function(List<ListProductsModel> listProducts)? loaded,
+    TResult? Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult? Function(String message)? error,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
-    TResult Function(List<ListProductsModel> listProducts)? loaded,
+    TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) =>
@@ -471,7 +477,9 @@ class _$LoadingImpl implements _Loading {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
-    required TResult Function(List<ListProductsModel> listProducts) loaded,
+    required TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)
+        loaded,
     required TResult Function(String message) error,
   }) {
     return loading();
@@ -481,7 +489,9 @@ class _$LoadingImpl implements _Loading {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
-    TResult? Function(List<ListProductsModel> listProducts)? loaded,
+    TResult? Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult? Function(String message)? error,
   }) {
     return loading?.call();
@@ -491,7 +501,9 @@ class _$LoadingImpl implements _Loading {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
-    TResult Function(List<ListProductsModel> listProducts)? loaded,
+    TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
@@ -546,7 +558,9 @@ abstract class _$$LoadedImplCopyWith<$Res> {
           _$LoadedImpl value, $Res Function(_$LoadedImpl) then) =
       __$$LoadedImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({List<ListProductsModel> listProducts});
+  $Res call(
+      {List<ListProductsModel> listProducts,
+      List<ListProductsModel> allProducts});
 }
 
 /// @nodoc
@@ -563,11 +577,16 @@ class __$$LoadedImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? listProducts = null,
+    Object? allProducts = null,
   }) {
     return _then(_$LoadedImpl(
       listProducts: null == listProducts
           ? _value._listProducts
           : listProducts // ignore: cast_nullable_to_non_nullable
+              as List<ListProductsModel>,
+      allProducts: null == allProducts
+          ? _value._allProducts
+          : allProducts // ignore: cast_nullable_to_non_nullable
               as List<ListProductsModel>,
     ));
   }
@@ -576,8 +595,11 @@ class __$$LoadedImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$LoadedImpl implements _Loaded {
-  const _$LoadedImpl({required final List<ListProductsModel> listProducts})
-      : _listProducts = listProducts;
+  const _$LoadedImpl(
+      {required final List<ListProductsModel> listProducts,
+      required final List<ListProductsModel> allProducts})
+      : _listProducts = listProducts,
+        _allProducts = allProducts;
 
   final List<ListProductsModel> _listProducts;
   @override
@@ -587,9 +609,17 @@ class _$LoadedImpl implements _Loaded {
     return EqualUnmodifiableListView(_listProducts);
   }
 
+  final List<ListProductsModel> _allProducts;
+  @override
+  List<ListProductsModel> get allProducts {
+    if (_allProducts is EqualUnmodifiableListView) return _allProducts;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_allProducts);
+  }
+
   @override
   String toString() {
-    return 'FastsaleState.loaded(listProducts: $listProducts)';
+    return 'FastsaleState.loaded(listProducts: $listProducts, allProducts: $allProducts)';
   }
 
   @override
@@ -598,12 +628,16 @@ class _$LoadedImpl implements _Loaded {
         (other.runtimeType == runtimeType &&
             other is _$LoadedImpl &&
             const DeepCollectionEquality()
-                .equals(other._listProducts, _listProducts));
+                .equals(other._listProducts, _listProducts) &&
+            const DeepCollectionEquality()
+                .equals(other._allProducts, _allProducts));
   }
 
   @override
   int get hashCode => Object.hash(
-      runtimeType, const DeepCollectionEquality().hash(_listProducts));
+      runtimeType,
+      const DeepCollectionEquality().hash(_listProducts),
+      const DeepCollectionEquality().hash(_allProducts));
 
   /// Create a copy of FastsaleState
   /// with the given fields replaced by the non-null parameter values.
@@ -617,32 +651,38 @@ class _$LoadedImpl implements _Loaded {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
-    required TResult Function(List<ListProductsModel> listProducts) loaded,
+    required TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)
+        loaded,
     required TResult Function(String message) error,
   }) {
-    return loaded(listProducts);
+    return loaded(listProducts, allProducts);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
-    TResult? Function(List<ListProductsModel> listProducts)? loaded,
+    TResult? Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult? Function(String message)? error,
   }) {
-    return loaded?.call(listProducts);
+    return loaded?.call(listProducts, allProducts);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
-    TResult Function(List<ListProductsModel> listProducts)? loaded,
+    TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
     if (loaded != null) {
-      return loaded(listProducts);
+      return loaded(listProducts, allProducts);
     }
     return orElse();
   }
@@ -683,10 +723,12 @@ class _$LoadedImpl implements _Loaded {
 }
 
 abstract class _Loaded implements FastsaleState {
-  const factory _Loaded({required final List<ListProductsModel> listProducts}) =
-      _$LoadedImpl;
+  const factory _Loaded(
+      {required final List<ListProductsModel> listProducts,
+      required final List<ListProductsModel> allProducts}) = _$LoadedImpl;
 
   List<ListProductsModel> get listProducts;
+  List<ListProductsModel> get allProducts;
 
   /// Create a copy of FastsaleState
   /// with the given fields replaced by the non-null parameter values.
@@ -764,7 +806,9 @@ class _$ErrorImpl implements _Error {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
-    required TResult Function(List<ListProductsModel> listProducts) loaded,
+    required TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)
+        loaded,
     required TResult Function(String message) error,
   }) {
     return error(message);
@@ -774,7 +818,9 @@ class _$ErrorImpl implements _Error {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
-    TResult? Function(List<ListProductsModel> listProducts)? loaded,
+    TResult? Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult? Function(String message)? error,
   }) {
     return error?.call(message);
@@ -784,7 +830,9 @@ class _$ErrorImpl implements _Error {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
-    TResult Function(List<ListProductsModel> listProducts)? loaded,
+    TResult Function(List<ListProductsModel> listProducts,
+            List<ListProductsModel> allProducts)?
+        loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {

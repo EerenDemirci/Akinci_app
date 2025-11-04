@@ -65,7 +65,13 @@ class Config {
               },
             ),
             subProtocol: GraphQLProtocol.graphqlTransportWs),
-        HttpLink(apiUrl)),
+        HttpLink(
+          apiUrl.endsWith('/graphql') ? apiUrl : '$apiUrl/graphql',
+          defaultHeaders: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+        )),
   ));
 
   static Future<void> initializeClient() async {
@@ -111,12 +117,31 @@ class Config {
             headerKey: 'authorization',
             getToken: () async => 'Bearer ${token}',
           );
+    final graphqlUrl = apiUrl.endsWith('/graphql') ? apiUrl : '$apiUrl/graphql';
     final httpLink = HttpLink(
-      apiUrl,
+      graphqlUrl,
       defaultHeaders: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
         'accept-language': language ?? 'en',
       },
     );
+
+    // Response logging link
+    final responseLogLink = Link.function((request, [forward]) {
+      return forward!(request).handleError((error) {
+        if (error is ResponseFormatException) {
+          debugPrint('⚠️ GraphQL Response Format Exception');
+          debugPrint('   Original Exception: ${error.originalException}');
+          if (error.originalException is FormatException) {
+            final formatException = error.originalException as FormatException;
+            debugPrint('   Format Exception: ${formatException.message}');
+            debugPrint('   Offset: ${formatException.offset}');
+          }
+        }
+        throw error;
+      });
+    });
 
     final timeoutLink = Link.function((request, [forward]) {
       return forward!(request).timeout(
@@ -158,7 +183,7 @@ class Config {
       return stream(request);
     });
 
-    final httpLinkWithError = Link.concat(Link.concat(errorLink, timeoutLink), httpLink);
+    final httpLinkWithError = Link.concat(Link.concat(Link.concat(errorLink, timeoutLink), responseLogLink), httpLink);
 
     clientNotifier.value = GraphQLClient(
       defaultPolicies: DefaultPolicies(

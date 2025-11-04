@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 class Sidebar extends StatefulWidget {
@@ -131,10 +132,11 @@ class _SidebarState extends State<Sidebar> {
           // Sağ butonlar
           Row(
             children: [
-              // Ayarlar İkonu
+              // Hesap İkonu
               GestureDetector(
                 onTap: () {
-                  context.go('/settings');
+                  HapticFeedback.selectionClick();
+                  context.go('/profile');
                   widget.onToggle();
                 },
                 child: Container(
@@ -145,7 +147,29 @@ class _SidebarState extends State<Sidebar> {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.settings,
+                    Icons.person,
+                    color: Colors.black87,
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // QR Login İkonu
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  context.go('/qr-login');
+                  widget.onToggle();
+                },
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.qr_code_scanner,
                     color: Colors.black87,
                     size: 20,
                   ),
@@ -154,7 +178,10 @@ class _SidebarState extends State<Sidebar> {
               const SizedBox(width: 12),
               // Kapatma İkonu
               GestureDetector(
-                onTap: widget.onToggle,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  widget.onToggle();
+                },
                 child: Container(
                   width: 36,
                   height: 36,
@@ -290,6 +317,7 @@ class _SidebarState extends State<Sidebar> {
     return GestureDetector(
       onTap: () {
         if (title == 'DASHBOARD') {
+          HapticFeedback.selectionClick();
           context.go('/');
           widget.onToggle();
         }
@@ -425,6 +453,7 @@ class _SidebarState extends State<Sidebar> {
       children: [
         GestureDetector(
           onTap: () {
+            HapticFeedback.selectionClick();
             setState(() {
               switch (title) {
                 case 'FATURALAR':
@@ -536,6 +565,7 @@ class _SidebarState extends State<Sidebar> {
                           padding: const EdgeInsets.only(bottom: 4),
                           child: GestureDetector(
                             onTap: () {
+                              HapticFeedback.selectionClick();
                               _navigateToSubItem(title, subItem);
                               widget.onToggle();
                             },

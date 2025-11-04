@@ -17,6 +17,8 @@ import 'package:synclist/src/features/List/presentation/Blocs/listBloc/sharing_a
 import 'package:synclist/src/features/Retail/data/repositories/retail_repository.dart';
 import 'package:synclist/src/features/Retail/presentation/bloc/retail_bloc.dart';
 import 'package:synclist/src/features/Retail/presentation/bloc/retail_detail_bloc.dart';
+import 'package:synclist/src/features/Invoice/data/repositories/invoice_repository.dart';
+import 'package:synclist/src/features/Invoice/presentation/bloc/invoice_bloc.dart';
 import 'package:synclist/src/features/Home/data/repository/home_repository.dart';
 import 'package:synclist/src/features/Home/presentation/bloc/home_bloc.dart';
 import 'package:synclist/src/features/Settings/data/repository/settings_repository.dart';
@@ -117,6 +119,7 @@ class _MyAppState extends State<MyApp> {
           RepositoryProvider(create: (context) => SettingsRepository()),
           RepositoryProvider(create: (context) => FastSaleRepository()),
           RepositoryProvider(create: (context) => RetailRepository()),
+          RepositoryProvider(create: (context) => InvoiceRepository()),
           RepositoryProvider(
             create: (context) => HomeRepository(
               retailRepository: context.read<RetailRepository>(),
@@ -174,6 +177,11 @@ class _MyAppState extends State<MyApp> {
             BlocProvider(
               create: (context) => HomeBloc(
                 homeRepository: context.read<HomeRepository>(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => InvoiceBloc(
+                invoiceRepository: context.read<InvoiceRepository>(),
               ),
             ),
           ],

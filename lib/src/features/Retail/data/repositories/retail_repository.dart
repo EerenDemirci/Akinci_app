@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:synclist/src/core/network/base_response.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
@@ -19,20 +20,24 @@ class RetailRepository extends IRetailRepository {
       // Per_page maksimum 100 ile sınırlandır (API limiti)
       final int limitedPerPage = perPage > 100 ? 100 : perPage;
       
-      // Build query parameters map
+      // Build query parameters map - API dokümantasyonuna göre:
+      // direction:asc/desc, filters[]:array,null, page:int,null, per_page:int,null, search:string,null, sort:string,null
       final Map<String, dynamic> queryParams = {
         'page': page,
         'per_page': limitedPerPage,
-        'search': search,
       };
 
-      // Add optional parameters if they are not null or empty
+      // Optional parameters - sadece null/empty değilse ekle
       if (direction != null && direction.isNotEmpty) {
         queryParams['direction'] = direction;
       }
 
       if (filters != null && filters.isNotEmpty) {
-        queryParams['filters'] = filters;
+        queryParams['filters'] = filters; // ListFormat.multiCompatible ile filters[] formatında gönderilir
+      }
+
+      if (search.isNotEmpty) {
+        queryParams['search'] = search;
       }
 
       if (sort.isNotEmpty) {
@@ -43,11 +48,19 @@ class RetailRepository extends IRetailRepository {
         print('📤 Retail Sales API Request:');
         print('   URL: /company/retail-sales');
         print('   Query Params: $queryParams');
+        if (filters != null && filters.isNotEmpty) {
+          print('   Filters: $filters');
+        }
       }
       
+      // ListFormat.multiCompatible ile filters[] formatını kullanır
+      // API dokümantasyonuna göre: filters[]:array,null
       final result = await RestApiService.instance.dio.get(
         '/company/retail-sales',
         queryParameters: queryParams,
+        options: Options(
+          listFormat: ListFormat.multiCompatible,
+        ),
       );
       
       if (kDebugMode) {
@@ -104,8 +117,19 @@ class RetailRepository extends IRetailRepository {
         },
       );
     } catch (e) {
-      print(e);
-      return null;
+      if (kDebugMode) {
+        print('❌ Retail Sales API hatası: $e');
+        if (e is DioException) {
+          print('   Status Code: ${e.response?.statusCode}');
+          print('   Response Data: ${e.response?.data}');
+        }
+      }
+      // Hata durumunda boş liste döndür (null yerine)
+      return BaseResponse<List<ListRetailSalesModel>>(
+        data: [],
+        message: 'Retail Sales verileri getirilirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
     }
   }
 

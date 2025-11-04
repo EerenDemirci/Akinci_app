@@ -1,28 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/invoice_bloc.dart';
+import 'package:synclist/src/features/Accounting/data/models/invoice_purchase_model.dart';
 
 enum InvoiceListType {
   sales, // Satış Faturaları
   purchase, // Alış Faturaları
   inbox, // Gelen Kutusu
-}
-
-// MOCK DATA CLASS - Fatura bilgileri için
-class InvoiceData {
-  final String id;
-  final String title;
-  final String date;
-  final double amount;
-  final String type; // "Satış Faturası" veya "Alış Faturası"
-  final String status; // "Taslak", "Ödendi", vb.
-
-  InvoiceData({
-    required this.id,
-    required this.title,
-    required this.date,
-    required this.amount,
-    required this.type,
-    required this.status,
-  });
 }
 
 class InvoiceListPage extends StatefulWidget {
@@ -39,57 +23,9 @@ class InvoiceListPage extends StatefulWidget {
 
 class _InvoiceListPageState extends State<InvoiceListPage> {
   final TextEditingController _searchController = TextEditingController();
-
-  // MOCK DATA - Satış faturaları
-  final List<InvoiceData> _salesInvoices = [
-    InvoiceData(
-      id: '5164',
-      title: 'Taslak #5164 - e-Arşiv Fatura',
-      date: '2025-10-02',
-      amount: 64274.0,
-      type: 'Satış Faturası',
-      status: 'Taslak',
-    ),
-    InvoiceData(
-      id: '5165',
-      title: 'Taslak #5165 - e-Fatura',
-      date: '2025-10-01',
-      amount: 12500.0,
-      type: 'Satış Faturası',
-      status: 'Taslak',
-    ),
-  ];
-
-  // MOCK DATA - Alış faturaları
-  final List<InvoiceData> _purchaseInvoices = [
-    InvoiceData(
-      id: '4164',
-      title: 'Taslak #4164 - e-Arşiv Fatura',
-      date: '2025-10-02',
-      amount: 35000.0,
-      type: 'Alış Faturası',
-      status: 'Taslak',
-    ),
-    InvoiceData(
-      id: '4165',
-      title: 'Taslak #4165 - e-Fatura',
-      date: '2025-10-01',
-      amount: 18500.0,
-      type: 'Alış Faturası',
-      status: 'Taslak',
-    ),
-  ];
-
-  List<InvoiceData> get _invoices {
-    switch (widget.type) {
-      case InvoiceListType.sales:
-        return _salesInvoices;
-      case InvoiceListType.purchase:
-        return _purchaseInvoices;
-      case InvoiceListType.inbox:
-        return [..._salesInvoices, ..._purchaseInvoices];
-    }
-  }
+  final ScrollController _scrollController = ScrollController();
+  bool _isLoadingMore = false;
+  DateTime? _lastLoadMoreTime;
 
   String get _emptyStateMessage {
     switch (widget.type) {
@@ -108,11 +44,84 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
     _searchController.addListener(() {
       setState(() {});
     });
+    
+    // Scroll listener ekle - infinite scroll için
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // İlk yükleme - sales, purchase ve inbox için
+    // didChangeDependencies'te context hazır olur
+    final state = context.read<InvoiceBloc>().state;
+    bool shouldLoad = false;
+    
+    if (state is! InvoiceLoaded) {
+      // Henüz yüklenmemiş
+      shouldLoad = true;
+    } else if (state.invoiceType != widget.type) {
+      // Farklı tip yüklenmişse
+      shouldLoad = true;
+    }
+    
+    if (shouldLoad) {
+      // Henüz yüklenmemiş veya farklı tip yüklenmişse yükle
+      if (widget.type == InvoiceListType.sales || 
+          widget.type == InvoiceListType.purchase || 
+          widget.type == InvoiceListType.inbox) {
+        context.read<InvoiceBloc>().add(LoadInvoicesEvent(
+          invoiceType: widget.type,
+          page: 1,
+          perPage: 10,
+          search: '',
+          sort: 'issue_date',
+          direction: 'desc',
+        ));
+      }
+    }
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_isLoadingMore) return; // Zaten yükleme yapılıyorsa tekrar tetikleme
+    
+    // Debounce: 500ms içinde birden fazla çağrıyı engelle
+    final now = DateTime.now();
+    if (_lastLoadMoreTime != null && 
+        now.difference(_lastLoadMoreTime!) < const Duration(milliseconds: 500)) {
+      return;
+    }
+    
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    
+    // Listenin sonuna 200px kala daha fazla yükle
+    if (currentScroll >= maxScroll - 200 && maxScroll > 0) {
+      final state = context.read<InvoiceBloc>().state;
+      if (state is InvoiceLoaded && 
+          state.hasMore && 
+          !state.isLoadingMore && 
+          !_isLoadingMore &&
+          state.invoiceType == widget.type) {
+        _isLoadingMore = true;
+        _lastLoadMoreTime = now;
+        context.read<InvoiceBloc>().add(LoadMoreInvoicesEvent(
+          invoiceType: widget.type,
+          perPage: 10,
+          search: _searchController.text,
+          sort: 'issue_date',
+          direction: 'desc',
+        ));
+      }
+    }
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -131,9 +140,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
             
             // Main Content Area
             Expanded(
-              child: _invoices.isEmpty
-                  ? _buildEmptyState()
-                  : _buildInvoiceList(),
+              child: _buildContent(),
             ),
           ],
         ),
@@ -213,32 +220,136 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
     );
   }
 
-  Widget _buildInvoiceList() {
-    final filteredInvoices = _invoices.where((invoice) {
-      if (_searchController.text.isEmpty) {
-        return true;
-      }
-      final query = _searchController.text.toLowerCase();
-      return invoice.title.toLowerCase().contains(query) ||
-          invoice.id.toLowerCase().contains(query);
-    }).toList();
+  Widget _buildContent() {
+    return BlocConsumer<InvoiceBloc, InvoiceState>(
+      listener: (context, state) {
+        // Loading more durumunu güncelle
+        if (state is InvoiceLoaded) {
+          _isLoadingMore = state.isLoadingMore;
+        } else {
+          _isLoadingMore = false;
+        }
+      },
+      builder: (context, state) {
+        if (state is InvoiceLoading) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        } else if (state is InvoiceLoaded) {
+          // Fatura tipi kontrolü
+          if (state.invoiceType != widget.type) {
+            return _buildEmptyState();
+          }
 
-    if (filteredInvoices.isEmpty) {
-      return _buildEmptyState();
-    }
+          final invoices = state.invoices;
+          
+          // Arama filtresi uygula
+          final filteredInvoices = invoices.where((invoice) {
+            if (_searchController.text.isEmpty) {
+              return true;
+            }
+            final query = _searchController.text.toLowerCase();
+            final invoiceNumber = invoice.invoiceNumber?.toString().toLowerCase() ?? '';
+            final customerName = invoice.customer.fullName.toLowerCase();
+            final profile = invoice.profile.label.toLowerCase();
+            
+            return invoiceNumber.contains(query) ||
+                customerName.contains(query) ||
+                profile.contains(query);
+          }).toList();
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: filteredInvoices.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final invoice = filteredInvoices[index];
-        return _buildInvoiceCard(invoice);
+          if (filteredInvoices.isEmpty) {
+            return _buildEmptyState();
+          }
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<InvoiceBloc>().add(RefreshInvoicesEvent(
+                invoiceType: widget.type,
+                perPage: 10,
+                search: _searchController.text,
+                sort: 'issue_date',
+                direction: 'desc',
+              ));
+              // Biraz bekle ki state güncellensin
+              await Future.delayed(const Duration(milliseconds: 500));
+            },
+            child: ListView.separated(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(16),
+              itemCount: filteredInvoices.length + (state.hasMore ? 1 : 0),
+              separatorBuilder: (context, index) {
+                // Loading indicator'dan önce separator ekleme
+                if (index == filteredInvoices.length - 1 && state.hasMore) {
+                  return const SizedBox(height: 12);
+                }
+                // Loading indicator için separator ekleme
+                if (index == filteredInvoices.length) {
+                  return const SizedBox.shrink();
+                }
+                return const SizedBox(height: 12);
+              },
+              itemBuilder: (context, index) {
+                // Loading indicator göster
+                if (index == filteredInvoices.length) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Center(
+                      child: state.isLoadingMore
+                          ? const CircularProgressIndicator()
+                          : const SizedBox.shrink(),
+                    ),
+                  );
+                }
+                
+                final invoice = filteredInvoices[index];
+                return _buildInvoiceCard(invoice);
+              },
+            ),
+          );
+        } else if (state is InvoiceError) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 80,
+                  color: Colors.red[400],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  state.message,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey[600],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    context.read<InvoiceBloc>().add(LoadInvoicesEvent(
+                      invoiceType: widget.type,
+                      page: 1,
+                      perPage: 10,
+                      search: _searchController.text,
+                      sort: 'issue_date',
+                      direction: 'desc',
+                    ));
+                  },
+                  child: const Text('Tekrar Dene'),
+                ),
+              ],
+            ),
+          );
+        }
+        return _buildEmptyState();
       },
     );
   }
 
-  Widget _buildInvoiceCard(InvoiceData invoice) {
+  Widget _buildInvoiceCard(InvoicePurchaseModel invoice) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -265,11 +376,19 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                   children: [
                     // Fatura Başlığı
                     Text(
-                      invoice.title,
+                      invoice.invoiceNumber?.toString() ?? 'Taslak #${invoice.id}',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${invoice.profile.label} - ${invoice.type.label}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[600],
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -286,7 +405,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          invoice.date,
+                          invoice.issueDate,
                           style: const TextStyle(
                             fontSize: 13,
                             color: Colors.black87,
@@ -315,7 +434,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                       ),
                     ),
                     child: Text(
-                      invoice.type,
+                      invoice.type.label,
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
@@ -335,7 +454,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                       ),
                     ),
                     child: Text(
-                      invoice.status,
+                      invoice.status.label,
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
@@ -354,7 +473,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                 children: [
                   // Tutar
                   Text(
-                    '₺${invoice.amount.toStringAsFixed(0)}',
+                    '${invoice.currency.symbol}${invoice.amounts.payableAmount.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,

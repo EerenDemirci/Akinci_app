@@ -63,7 +63,7 @@ mixin _$ListActiveEodModel {
   @JsonKey(name: "calculated_total_refunds")
   String get calculatedTotalRefunds => throw _privateConstructorUsedError;
   @JsonKey(name: "expected_closing_balance")
-  int get expectedClosingBalance => throw _privateConstructorUsedError;
+  double get expectedClosingBalance => throw _privateConstructorUsedError;
   @JsonKey(name: "actual_closing_balance")
   dynamic get actualClosingBalance => throw _privateConstructorUsedError;
   @JsonKey(name: "discrepancy_amount")
@@ -124,7 +124,7 @@ abstract class $ListActiveEodModelCopyWith<$Res> {
       @JsonKey(name: "calculated_cash_refunds") String calculatedCashRefunds,
       @JsonKey(name: "calculated_card_refunds") String calculatedCardRefunds,
       @JsonKey(name: "calculated_total_refunds") String calculatedTotalRefunds,
-      @JsonKey(name: "expected_closing_balance") int expectedClosingBalance,
+      @JsonKey(name: "expected_closing_balance") double expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance") dynamic actualClosingBalance,
       @JsonKey(name: "discrepancy_amount") dynamic discrepancyAmount,
       @JsonKey(name: "total_transactions_count") int totalTransactionsCount,
@@ -273,7 +273,7 @@ class _$ListActiveEodModelCopyWithImpl<$Res, $Val extends ListActiveEodModel>
       expectedClosingBalance: null == expectedClosingBalance
           ? _value.expectedClosingBalance
           : expectedClosingBalance // ignore: cast_nullable_to_non_nullable
-              as int,
+              as double,
       actualClosingBalance: freezed == actualClosingBalance
           ? _value.actualClosingBalance
           : actualClosingBalance // ignore: cast_nullable_to_non_nullable
@@ -349,7 +349,7 @@ abstract class _$$ListActiveEodModelImplCopyWith<$Res>
       @JsonKey(name: "calculated_cash_refunds") String calculatedCashRefunds,
       @JsonKey(name: "calculated_card_refunds") String calculatedCardRefunds,
       @JsonKey(name: "calculated_total_refunds") String calculatedTotalRefunds,
-      @JsonKey(name: "expected_closing_balance") int expectedClosingBalance,
+      @JsonKey(name: "expected_closing_balance") double expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance") dynamic actualClosingBalance,
       @JsonKey(name: "discrepancy_amount") dynamic discrepancyAmount,
       @JsonKey(name: "total_transactions_count") int totalTransactionsCount,
@@ -496,7 +496,7 @@ class __$$ListActiveEodModelImplCopyWithImpl<$Res>
       expectedClosingBalance: null == expectedClosingBalance
           ? _value.expectedClosingBalance
           : expectedClosingBalance // ignore: cast_nullable_to_non_nullable
-              as int,
+              as double,
       actualClosingBalance: freezed == actualClosingBalance
           ? _value.actualClosingBalance
           : actualClosingBalance // ignore: cast_nullable_to_non_nullable
@@ -654,7 +654,7 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
   final String calculatedTotalRefunds;
   @override
   @JsonKey(name: "expected_closing_balance")
-  final int expectedClosingBalance;
+  final double expectedClosingBalance;
   @override
   @JsonKey(name: "actual_closing_balance")
   final dynamic actualClosingBalance;
@@ -848,7 +848,7 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
       @JsonKey(name: "calculated_total_refunds")
       required final String calculatedTotalRefunds,
       @JsonKey(name: "expected_closing_balance")
-      required final int expectedClosingBalance,
+      required final double expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance")
       required final dynamic actualClosingBalance,
       @JsonKey(name: "discrepancy_amount")
@@ -932,7 +932,7 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
   String get calculatedTotalRefunds;
   @override
   @JsonKey(name: "expected_closing_balance")
-  int get expectedClosingBalance;
+  double get expectedClosingBalance;
   @override
   @JsonKey(name: "actual_closing_balance")
   dynamic get actualClosingBalance;
@@ -985,9 +985,9 @@ mixin _$User {
   @JsonKey(name: "email")
   String get email => throw _privateConstructorUsedError;
   @JsonKey(name: "phone_number")
-  String get phoneNumber => throw _privateConstructorUsedError;
+  String? get phoneNumber => throw _privateConstructorUsedError;
   @JsonKey(name: "avatar_url")
-  String get avatarUrl => throw _privateConstructorUsedError;
+  String? get avatarUrl => throw _privateConstructorUsedError;
   @JsonKey(name: "email_verified_at")
   dynamic get emailVerifiedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "roles")
@@ -1017,8 +1017,8 @@ abstract class $UserCopyWith<$Res> {
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
-      @JsonKey(name: "phone_number") String phoneNumber,
-      @JsonKey(name: "avatar_url") String avatarUrl,
+      @JsonKey(name: "phone_number") String? phoneNumber,
+      @JsonKey(name: "avatar_url") String? avatarUrl,
       @JsonKey(name: "email_verified_at") dynamic emailVerifiedAt,
       @JsonKey(name: "roles") List<String> roles,
       @JsonKey(name: "created_at") DateTime createdAt,
@@ -1046,8 +1046,8 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
     Object? id = null,
     Object? name = null,
     Object? email = null,
-    Object? phoneNumber = null,
-    Object? avatarUrl = null,
+    Object? phoneNumber = freezed,
+    Object? avatarUrl = freezed,
     Object? emailVerifiedAt = freezed,
     Object? roles = null,
     Object? createdAt = null,
@@ -1067,14 +1067,14 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      phoneNumber: null == phoneNumber
+      phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      avatarUrl: null == avatarUrl
+              as String?,
+      avatarUrl: freezed == avatarUrl
           ? _value.avatarUrl
           : avatarUrl // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       emailVerifiedAt: freezed == emailVerifiedAt
           ? _value.emailVerifiedAt
           : emailVerifiedAt // ignore: cast_nullable_to_non_nullable
@@ -1120,8 +1120,8 @@ abstract class _$$UserImplCopyWith<$Res> implements $UserCopyWith<$Res> {
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
-      @JsonKey(name: "phone_number") String phoneNumber,
-      @JsonKey(name: "avatar_url") String avatarUrl,
+      @JsonKey(name: "phone_number") String? phoneNumber,
+      @JsonKey(name: "avatar_url") String? avatarUrl,
       @JsonKey(name: "email_verified_at") dynamic emailVerifiedAt,
       @JsonKey(name: "roles") List<String> roles,
       @JsonKey(name: "created_at") DateTime createdAt,
@@ -1147,8 +1147,8 @@ class __$$UserImplCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? email = null,
-    Object? phoneNumber = null,
-    Object? avatarUrl = null,
+    Object? phoneNumber = freezed,
+    Object? avatarUrl = freezed,
     Object? emailVerifiedAt = freezed,
     Object? roles = null,
     Object? createdAt = null,
@@ -1168,14 +1168,14 @@ class __$$UserImplCopyWithImpl<$Res>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      phoneNumber: null == phoneNumber
+      phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      avatarUrl: null == avatarUrl
+              as String?,
+      avatarUrl: freezed == avatarUrl
           ? _value.avatarUrl
           : avatarUrl // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       emailVerifiedAt: freezed == emailVerifiedAt
           ? _value.emailVerifiedAt
           : emailVerifiedAt // ignore: cast_nullable_to_non_nullable
@@ -1207,9 +1207,9 @@ class _$UserImpl implements _User {
       {@JsonKey(name: "id") required this.id,
       @JsonKey(name: "name") required this.name,
       @JsonKey(name: "email") required this.email,
-      @JsonKey(name: "phone_number") required this.phoneNumber,
-      @JsonKey(name: "avatar_url") required this.avatarUrl,
-      @JsonKey(name: "email_verified_at") required this.emailVerifiedAt,
+      @JsonKey(name: "phone_number") this.phoneNumber,
+      @JsonKey(name: "avatar_url") this.avatarUrl,
+      @JsonKey(name: "email_verified_at") this.emailVerifiedAt,
       @JsonKey(name: "roles") required final List<String> roles,
       @JsonKey(name: "created_at") required this.createdAt,
       @JsonKey(name: "updated_at") required this.updatedAt,
@@ -1230,10 +1230,10 @@ class _$UserImpl implements _User {
   final String email;
   @override
   @JsonKey(name: "phone_number")
-  final String phoneNumber;
+  final String? phoneNumber;
   @override
   @JsonKey(name: "avatar_url")
-  final String avatarUrl;
+  final String? avatarUrl;
   @override
   @JsonKey(name: "email_verified_at")
   final dynamic emailVerifiedAt;
@@ -1319,10 +1319,9 @@ abstract class _User implements User {
       {@JsonKey(name: "id") required final int id,
       @JsonKey(name: "name") required final String name,
       @JsonKey(name: "email") required final String email,
-      @JsonKey(name: "phone_number") required final String phoneNumber,
-      @JsonKey(name: "avatar_url") required final String avatarUrl,
-      @JsonKey(name: "email_verified_at")
-      required final dynamic emailVerifiedAt,
+      @JsonKey(name: "phone_number") final String? phoneNumber,
+      @JsonKey(name: "avatar_url") final String? avatarUrl,
+      @JsonKey(name: "email_verified_at") final dynamic emailVerifiedAt,
       @JsonKey(name: "roles") required final List<String> roles,
       @JsonKey(name: "created_at") required final DateTime createdAt,
       @JsonKey(name: "updated_at") required final DateTime updatedAt,
@@ -1341,10 +1340,10 @@ abstract class _User implements User {
   String get email;
   @override
   @JsonKey(name: "phone_number")
-  String get phoneNumber;
+  String? get phoneNumber;
   @override
   @JsonKey(name: "avatar_url")
-  String get avatarUrl;
+  String? get avatarUrl;
   @override
   @JsonKey(name: "email_verified_at")
   dynamic get emailVerifiedAt;

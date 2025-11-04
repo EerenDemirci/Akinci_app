@@ -24,6 +24,19 @@ class AccountingRepository extends IAccountingRepository {
       // Tarih formatı: YYYY-MM-DD
       final startDateStr = startDate.toIso8601String().split('T')[0];
       final endDateStr = endDate.toIso8601String().split('T')[0];
+      
+      // Tarih validasyonu ve debug log
+      if (kDebugMode) {
+        print('📊 Accounting Data Request:');
+        print('   Start Date: $startDateStr (${startDate.year})');
+        print('   End Date: $endDateStr (${endDate.year})');
+        
+        // Tarih geçerliliğini kontrol et
+        final now = DateTime.now();
+        if (startDate.year > now.year || endDate.year > now.year) {
+          print('⚠️ UYARI: Gelecek tarih kullanılıyor! Şu anki yıl: ${now.year}');
+        }
+      }
 
       // Paralel API çağrıları
       final results = await Future.wait([
@@ -110,9 +123,16 @@ class AccountingRepository extends IAccountingRepository {
     String endDate,
   ) async {
     try {
+      // Tarih validasyonu
+      if (kDebugMode) {
+        print('📅 Retail Sales API - Tarih aralığı: $startDate - $endDate');
+        print('ℹ️  Not: Filter API\'ye gönderilmiyor, client-side filtreleme yapılacak');
+      }
+      
       final limitedPerPage = 100; // API limiti
       
-      // filters[] formatını manuel olarak oluştur
+      // NewProjectLib'deki gibi filter GÖNDERMİYORUZ - sadece temel parametreler
+      // Client-side'da filtreleme yapacağız
       final Map<String, dynamic> queryParams = {
         'page': 1,
         'per_page': limitedPerPage,
@@ -121,14 +141,11 @@ class AccountingRepository extends IAccountingRepository {
         'direction': 'desc',
       };
       
-      // filters[] formatını manuel olarak ekle
-      final filters = [
-        'sale_date>=$startDate',
-        'sale_date<=$endDate',
-      ];
-      
-      // Dio ListFormat.multiCompatible ile filters[] formatını kullanır
-      queryParams['filters'] = filters;
+      if (kDebugMode) {
+        print('📤 Retail Sales API Request:');
+        print('   Query Params: $queryParams');
+        print('   Filter: Client-side filtreleme yapılacak');
+      }
       
       final result = await RestApiService.instance.dio.get(
         '/company/retail-sales',
@@ -137,6 +154,11 @@ class AccountingRepository extends IAccountingRepository {
           listFormat: ListFormat.multiCompatible,
         ),
       );
+      
+      if (kDebugMode) {
+        print('📥 Retail Sales API Response:');
+        print('   Status Code: ${result.statusCode}');
+      }
 
       final dynamic body = result.data;
       if (body is String) {
@@ -154,39 +176,103 @@ class AccountingRepository extends IAccountingRepository {
       final Map<String, dynamic> jsonMap =
           body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
 
-      return BaseResponse<List<ListRetailSalesModel>>.fromJson(
+      // Boş liste durumunu özel olarak ele al
+      final dynamic data = jsonMap['data'];
+      if (data == null || (data is List && data.isEmpty)) {
+        return BaseResponse<List<ListRetailSalesModel>>(
+          data: [],
+          message: jsonMap['message'] as String? ?? 'Perakende satışları başarıyla getirildi.',
+          success: jsonMap['success'] as bool? ?? true,
+          meta: null,
+        );
+      }
+
+      final response = BaseResponse<List<ListRetailSalesModel>>.fromJson(
         jsonMap,
         (json) {
-          final dynamic raw = json is String ? jsonDecode(json) : json;
-          dynamic listDynamic = raw;
-
-          if (raw is Map<String, dynamic>) {
-            if (raw['data'] is List) {
-              listDynamic = raw['data'];
-            } else if (raw['items'] is List) {
-              listDynamic = raw['items'];
-            } else {
-              final firstList = raw.values.firstWhere(
-                (v) => v is List,
-                orElse: () => <dynamic>[],
+          if (json == null) return <ListRetailSalesModel>[];
+          final List<dynamic> list = json is List ? json : [];
+          return list.map((item) {
+            try {
+              return ListRetailSalesModel.fromJson(
+                item is String ? jsonDecode(item) as Map<String, dynamic> : item as Map<String, dynamic>,
               );
-              listDynamic = firstList;
+            } catch (e) {
+              if (kDebugMode) {
+                print('❌ Retail sale parse edilirken hata: $e');
+                print('   Item: $item');
+              }
+              rethrow;
             }
-          }
-
-          final List<dynamic> list = (listDynamic as List?) ?? <dynamic>[];
-          return list
-              .map((e) => ListRetailSalesModel.fromJson(
-                    e is String ? jsonDecode(e) as Map<String, dynamic> : e as Map<String, dynamic>,
-                  ))
-              .toList();
+          }).toList();
         },
       );
+
+      // Client-side filtreleme: Tarih aralığına göre filtrele
+      if (response.data != null && response.data!.isNotEmpty) {
+        final startDateTime = DateTime.parse(startDate);
+        final endDateTime = DateTime.parse(endDate).add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
+        
+        final filteredSales = response.data!.where((sale) {
+          final saleDate = sale.saleDate;
+          // Sadece tarih kısmını karşılaştır (saat kısmını yok say)
+          final saleDateOnly = DateTime(saleDate.year, saleDate.month, saleDate.day);
+          final startDateOnly = DateTime(startDateTime.year, startDateTime.month, startDateTime.day);
+          final endDateOnly = DateTime(endDateTime.year, endDateTime.month, endDateTime.day);
+          
+          // Tarih aralığı kontrolü: startDate <= saleDate <= endDate
+          return (saleDateOnly.isAfter(startDateOnly.subtract(const Duration(days: 1))) &&
+                  saleDateOnly.isBefore(endDateOnly.add(const Duration(days: 1))));
+        }).toList();
+
+        if (kDebugMode) {
+          print('📊 Retail Sales Filtreleme:');
+          print('   Toplam: ${response.data!.length}');
+          print('   Filtrelenmiş: ${filteredSales.length}');
+        }
+
+        return BaseResponse<List<ListRetailSalesModel>>(
+          data: filteredSales,
+          message: response.message,
+          success: response.success,
+          meta: response.meta,
+        );
+      }
+
+      return response;
     } catch (e) {
       if (kDebugMode) {
         print('❌ Retail Sales API hatası: $e');
+        if (e is DioException) {
+          print('   Status Code: ${e.response?.statusCode}');
+          print('   Response Data: ${e.response?.data}');
+          
+          // 500 hatası durumunda response body'yi kontrol et
+          if (e.response?.statusCode == 500) {
+            final responseData = e.response?.data;
+            if (responseData is Map<String, dynamic>) {
+              final message = responseData['message'] as String?;
+              if (message != null) {
+                print('   API Mesajı: $message');
+              }
+            }
+          }
+        }
       }
-      return null;
+      
+      // Hata durumunda boş liste döndür (null yerine)
+      // API'den gelen hata mesajını kullan
+      String errorMessage = 'Perakende satışları getirilirken bir hata oluştu';
+      if (e is DioException && e.response?.data is Map<String, dynamic>) {
+        final responseData = e.response!.data as Map<String, dynamic>;
+        errorMessage = responseData['message'] as String? ?? errorMessage;
+      }
+      
+      return BaseResponse<List<ListRetailSalesModel>>(
+        data: [],
+        message: errorMessage,
+        success: false,
+      );
     }
   }
 
@@ -195,23 +281,27 @@ class AccountingRepository extends IAccountingRepository {
     String endDate,
   ) async {
     try {
+      // Tarih validasyonu
+      if (kDebugMode) {
+        print('📅 Invoice Purchases API - Tarih aralığı: $startDate - $endDate');
+        print('ℹ️  Not: Filter API\'ye gönderilmiyor, client-side filtreleme yapılacak');
+      }
+      
       final limitedPerPage = 100; // API limiti
       
-      // filters[] formatını manuel olarak oluştur
+      // NewProjectLib'deki gibi filter GÖNDERMİYORUZ - sadece temel parametreler
+      // Client-side'da filtreleme yapacağız
       final Map<String, dynamic> queryParams = {
         'page': 1,
         'per_page': limitedPerPage,
         'search': '',
       };
       
-      // filters[] formatını manuel olarak ekle
-      final filters = [
-        'issue_date>=$startDate',
-        'issue_date<=$endDate',
-      ];
-      
-      // Dio ListFormat.multiCompatible ile filters[] formatını kullanır
-      queryParams['filters'] = filters;
+      if (kDebugMode) {
+        print('📤 Invoice Purchases API Request:');
+        print('   Query Params: $queryParams');
+        print('   Filter: Client-side filtreleme yapılacak');
+      }
       
       final result = await RestApiService.instance.dio.get(
         '/company/invoices/purchases',
@@ -220,6 +310,11 @@ class AccountingRepository extends IAccountingRepository {
           listFormat: ListFormat.multiCompatible,
         ),
       );
+      
+      if (kDebugMode) {
+        print('📥 Invoice Purchases API Response:');
+        print('   Status Code: ${result.statusCode}');
+      }
 
       final dynamic body = result.data;
       if (body is String) {
@@ -237,48 +332,109 @@ class AccountingRepository extends IAccountingRepository {
       final Map<String, dynamic> jsonMap =
           body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
 
-      return BaseResponse<List<InvoicePurchaseModel>>.fromJson(
+      // Boş liste durumunu özel olarak ele al (InvoiceRepository ile aynı mantık)
+      final dynamic data = jsonMap['data'];
+      if (data == null || (data is List && data.isEmpty)) {
+        return BaseResponse<List<InvoicePurchaseModel>>(
+          data: [],
+          message: jsonMap['message'] as String? ?? 'Alış faturaları başarıyla getirildi.',
+          success: jsonMap['success'] as bool? ?? true,
+          meta: null,
+        );
+      }
+
+      final response = BaseResponse<List<InvoicePurchaseModel>>.fromJson(
         jsonMap,
         (json) {
-          final dynamic raw = json is String ? jsonDecode(json) : json;
-          dynamic listDynamic = raw;
-
-          if (raw is Map<String, dynamic>) {
-            if (raw['data'] is List) {
-              listDynamic = raw['data'];
-            } else if (raw['items'] is List) {
-              listDynamic = raw['items'];
-            } else {
-              final firstList = raw.values.firstWhere(
-                (v) => v is List,
-                orElse: () => <dynamic>[],
-              );
-              listDynamic = firstList;
+          if (json == null) return <InvoicePurchaseModel>[];
+          final List<dynamic> list = json is List ? json : [];
+          return list.map((item) {
+            try {
+              return InvoicePurchaseModel.fromJson(item as Map<String, dynamic>);
+            } catch (e) {
+              if (kDebugMode) {
+                print('❌ Fatura parse edilirken hata: $e');
+                print('   Item: $item');
+              }
+              rethrow;
             }
-          }
-
-          final List<dynamic> list = (listDynamic as List?) ?? <dynamic>[];
-          return list
-              .map((e) {
-                try {
-                  return InvoicePurchaseModel.fromJson(
-                    e is String ? jsonDecode(e) as Map<String, dynamic> : e as Map<String, dynamic>,
-                  );
-                } catch (err) {
-                  if (kDebugMode) {
-                    print('❌ Invoice Purchase parse hatası: $err');
-                  }
-                  rethrow;
-                }
-              })
-              .toList();
+          }).toList();
         },
       );
+
+      // Client-side filtreleme: Tarih aralığına göre filtrele
+      if (response.data != null && response.data!.isNotEmpty) {
+        final startDateTime = DateTime.parse(startDate);
+        final endDateTime = DateTime.parse(endDate).add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
+        
+        final filteredInvoices = response.data!.where((invoice) {
+          try {
+            // issueDate formatı: "2025-10-27" (sadece tarih)
+            final issueDate = DateTime.parse(invoice.issueDate);
+            // Sadece tarih kısmını karşılaştır (saat kısmını yok say)
+            final issueDateOnly = DateTime(issueDate.year, issueDate.month, issueDate.day);
+            final startDateOnly = DateTime(startDateTime.year, startDateTime.month, startDateTime.day);
+            final endDateOnly = DateTime(endDateTime.year, endDateTime.month, endDateTime.day);
+            
+            // Tarih aralığı kontrolü: startDate <= issueDate <= endDate
+            return (issueDateOnly.isAfter(startDateOnly.subtract(const Duration(days: 1))) &&
+                    issueDateOnly.isBefore(endDateOnly.add(const Duration(days: 1))));
+          } catch (e) {
+            if (kDebugMode) {
+              print('⚠️  Fatura tarihi parse edilemedi: ${invoice.issueDate}');
+            }
+            return false;
+          }
+        }).toList();
+
+        if (kDebugMode) {
+          print('📊 Invoice Purchases Filtreleme:');
+          print('   Toplam: ${response.data!.length}');
+          print('   Filtrelenmiş: ${filteredInvoices.length}');
+        }
+
+        return BaseResponse<List<InvoicePurchaseModel>>(
+          data: filteredInvoices,
+          message: response.message,
+          success: response.success,
+          meta: response.meta,
+        );
+      }
+
+      return response;
     } catch (e) {
       if (kDebugMode) {
         print('❌ Invoice Purchases API hatası: $e');
+        if (e is DioException) {
+          print('   Status Code: ${e.response?.statusCode}');
+          print('   Response Data: ${e.response?.data}');
+          
+          // 500 hatası durumunda response body'yi kontrol et
+          if (e.response?.statusCode == 500) {
+            final responseData = e.response?.data;
+            if (responseData is Map<String, dynamic>) {
+              final message = responseData['message'] as String?;
+              if (message != null) {
+                print('   API Mesajı: $message');
+              }
+            }
+          }
+        }
       }
-      return null;
+      
+      // Hata durumunda boş liste döndür (null yerine)
+      // API'den gelen hata mesajını kullan
+      String errorMessage = 'Alış faturaları getirilirken bir hata oluştu';
+      if (e is DioException && e.response?.data is Map<String, dynamic>) {
+        final responseData = e.response!.data as Map<String, dynamic>;
+        errorMessage = responseData['message'] as String? ?? errorMessage;
+      }
+      
+      return BaseResponse<List<InvoicePurchaseModel>>(
+        data: [],
+        message: errorMessage,
+        success: false,
+      );
     }
   }
 

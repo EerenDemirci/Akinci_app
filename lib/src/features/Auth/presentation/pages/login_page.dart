@@ -3,6 +3,12 @@ import 'package:synclist/src/constant/custom_toast_notification.dart';
 import 'package:toastification/toastification.dart';
 import 'package:synclist/src/features/Auth/data/service/service.dart';
 import 'package:synclist/src/features/Auth/data/models/login_response_model.dart';
+import 'package:synclist/src/features/FastSale/presentation/widgets/customer_selection_sheet.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
+import 'package:synclist/src/features/Invoice/presentation/widgets/product_selection_sheet.dart';
+import 'package:synclist/src/features/Home/presentation/bloc/home_bloc.dart';
+import 'package:synclist/src/features/Accounting/presentation/bloc/accounting_bloc.dart';
+import 'package:synclist/src/features/DailyReport/presentation/blocs/daily_report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,6 +64,14 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final response = await AuthService().login(email, password);
       if (response?.success == true) {
+        // TÜM cache'leri temizle (güvenlik için - önceki kullanıcı verileri görünmemeli)
+        CustomerSelectionSheet.clearCustomerCache();
+        GetListHandler.clearProductCache();
+        ProductSelectionSheet.clearProductCache();
+        HomeBloc.clearCache();
+        AccountingBloc.clearCache();
+        DailyReportBloc.clearCache();
+        
         await _saveUserInfo(response!);
         customToastNotification(context, 'Giriş başarılı!', ToastificationType.success);
         await Future.delayed(const Duration(milliseconds: 100));

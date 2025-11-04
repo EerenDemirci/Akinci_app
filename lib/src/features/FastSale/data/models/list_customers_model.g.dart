@@ -26,7 +26,7 @@ Map<String, dynamic> _$$ListCustomersModelImplToJson(
 _$CustomerBalanceImpl _$$CustomerBalanceImplFromJson(
         Map<String, dynamic> json) =>
     _$CustomerBalanceImpl(
-      balance: json['balance'] as String,
+      balance: json['balance'],
       currency: json['currency'] as String,
     );
 

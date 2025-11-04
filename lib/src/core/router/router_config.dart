@@ -30,6 +30,7 @@ import 'package:synclist/src/features/Settings/presentation/page/help_support_pa
 import 'package:synclist/src/features/Settings/presentation/page/settings_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/profile_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/edit_profile_page.dart';
+import 'package:synclist/src/features/QrLogin/presentation/pages/qr_login_page.dart';
 import 'package:synclist/src/features/Splash/presentation/pages/splash_page.dart';
 import 'package:synclist/src/features/Home/presentation/pages/home_page.dart';
 import 'package:synclist/src/features/Invoice/presentation/pages/new_invoice_page.dart';
@@ -132,6 +133,10 @@ Future<GoRouter> createRouter() async {
       GoRoute(
         path: '/edit-profile',
         builder: (context, state) => const EditProfilePage(),
+      ),
+      GoRoute(
+        path: '/qr-login',
+        builder: (context, state) => const QrLoginPage(),
       ),
       GoRoute(
         path: '/share-persons',
