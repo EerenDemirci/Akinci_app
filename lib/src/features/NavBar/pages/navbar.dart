@@ -455,37 +455,32 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
             right: 0,
             child: _buildTopBarIcons(),
           ),
-          // Sidebar overlay (blur efekti)
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: _isSidebarOpen
-                ? Positioned.fill(
-                    key: const ValueKey('overlay'),
-                    child: GestureDetector(
-                      onTap: _toggleSidebar,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0.0, end: 1.0),
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                        builder: (context, value, child) {
-                          return Opacity(
-                            opacity: value,
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(
-                                sigmaX: 10 * value,
-                                sigmaY: 10 * value,
-                              ),
-                              child: Container(
-                                color: Colors.black.withOpacity(0.3 * value),
-                              ),
-                            ),
-                          );
-                        },
+          // Sidebar overlay (blur efekti) - Stack içinde direkt Positioned kullan
+          if (_isSidebarOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _toggleSidebar,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: 1.0),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  builder: (context, value, child) {
+                    return Opacity(
+                      opacity: value,
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(
+                          sigmaX: 10 * value,
+                          sigmaY: 10 * value,
+                        ),
+                        child: Container(
+                          color: Colors.black.withOpacity(0.3 * value),
+                        ),
                       ),
-                    ),
-                  )
-                : const SizedBox.shrink(key: ValueKey('empty')),
-          ),
+                    );
+                  },
+                ),
+              ),
+            ),
           // Sidebar
           Sidebar(
             isOpen: _isSidebarOpen,

@@ -1,12 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../Blocs/fastSaleBloc/fastsale_bloc.dart';
 import '../Blocs/fastSaleBloc/handler/get_list_handler.dart';
-import '../../data/models/list_products_model.dart';
+import '../../data/models/list_products_model.dart' show ListProductsModel, AvailableFilter;
 import '../../data/repositories/fast_sale_repository.dart';
+import '../widgets/product_filter_sheet.dart';
 
 class FastSalePage extends StatefulWidget {
   const FastSalePage({super.key});
@@ -26,6 +28,10 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
 
   // Sepet (dinamik - her ürün için miktar)
   final Map<int, int> _selectedQuantities = {}; // productId -> quantity (sepet)
+  
+  // Filtreleme
+  List<String>? _currentFilters;
+  List<AvailableFilter> _availableFilters = [];
 
   @override
   void initState() {
@@ -35,11 +41,47 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
     // Sayfa açıldığında ürünleri yükle (cache varsa cache'den, yoksa API'den)
     _loadProducts();
     
+    // Filtreleri yükle
+    _loadFilters();
+    
     // Arama için debounce ekle
     _searchController.addListener(_onSearchChanged);
   }
   
-  void _loadProducts({bool forceRefresh = false}) {
+  Future<void> _loadFilters() async {
+    try {
+      final result = await _repository.getListProducts(null, null, 1, 1, '', 'name');
+      if (result?.meta != null) {
+        // Meta'yı JSON'a çevirip list_products_model.dart'taki Meta türüne parse et
+        try {
+          final metaJson = jsonEncode(result!.meta);
+          final metaMap = jsonDecode(metaJson) as Map<String, dynamic>;
+          
+          // availableFilters'ı parse et
+          if (metaMap['availableFilters'] != null && metaMap['availableFilters'] is List) {
+            final filtersList = (metaMap['availableFilters'] as List).map((filter) {
+              if (filter is Map<String, dynamic>) {
+                return AvailableFilter.fromJson(filter);
+              }
+              return AvailableFilter.fromJson(filter as Map<String, dynamic>);
+            }).toList();
+            
+            if (filtersList.isNotEmpty && mounted) {
+              setState(() {
+                _availableFilters = filtersList;
+              });
+            }
+          }
+        } catch (e) {
+          print('Meta parse hatası: $e');
+        }
+      }
+    } catch (e) {
+      print('Filtreler yüklenirken hata: $e');
+    }
+  }
+  
+  void _loadProducts({bool forceRefresh = false, List<String>? filters}) {
     // Eğer sayfa yenileme isteniyorsa cache'i temizle
     if (forceRefresh) {
       GetListHandler.clearProductCache();
@@ -47,14 +89,37 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
     
     _lastLoadTime = DateTime.now();
     
+    // Filtreleri güncelle
+    if (filters != null) {
+      _currentFilters = filters;
+    }
+    
     context.read<FastsaleBloc>().add(
-      const FastsaleEvent.getListProducts(
+      FastsaleEvent.getListProducts(
         null, // direction
-        null, // filters
+        _currentFilters, // filters
         1, // page
         50, // perPage
         '', // search
         'name', // sort
+      ),
+    );
+  }
+  
+  void _showFilterModal() async {
+    // Basit: Sadece modalı göster, filtreler yoksa boş göster
+    if (!mounted) return;
+    
+    await showModalBottomSheet<List<String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ProductFilterSheet(
+        availableFilters: _availableFilters.isEmpty ? null : _availableFilters,
+        currentFilters: _currentFilters,
+        onApplyFilters: (filters) {
+          _loadProducts(filters: filters);
+        },
       ),
     );
   }
@@ -285,9 +350,7 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
                       // Ürün Filtrele
                       Expanded(
                         child: GestureDetector(
-                          onTap: () {
-                            // TODO: Ürün filtreleme işlevi
-                          },
+                          onTap: _showFilterModal,
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(

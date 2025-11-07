@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_customers_model.dart';
+import 'package:synclist/src/features/Customer/presentation/handlers/customer_list_handler.dart';
 
 class CustomerListPage extends StatefulWidget {
   const CustomerListPage({super.key});
@@ -21,16 +23,37 @@ class _CustomerListPageState extends State<CustomerListPage> {
   bool _hasError = false;
   String? _errorMessage;
   int _currentPage = 1;
-  final int _perPage = 50;
+  final int _perPage = 20; // İlk yüklemede daha az müşteri çek
   bool _hasMore = true;
   bool _isLoadingMore = false;
 
   @override
   void initState() {
     super.initState();
-    _loadCustomers();
+    _loadCustomersFromCacheOrAPI();
     _searchController.addListener(_onSearchChanged);
     _scrollController.addListener(_onScroll);
+  }
+  
+  Future<void> _loadCustomersFromCacheOrAPI() async {
+    // Önce cache'den yükle (hızlı)
+    final cacheExists = await CustomerListHandler.hasCache();
+    if (cacheExists && CustomerListHandler.cachedCustomers != null) {
+      final cachedCustomers = CustomerListHandler.cachedCustomers!;
+      setState(() {
+        // İlk 20 müşteriyi göster
+        _customers = cachedCustomers.take(_perPage).toList();
+        _isLoading = false;
+        _hasMore = cachedCustomers.length > _perPage;
+        _currentPage = 1;
+      });
+      
+      // Arka planda güncel veriyi çek (async - await etme)
+      _loadCustomers(forceRefresh: false);
+    } else {
+      // Cache yoksa API'den çek
+      await _loadCustomers();
+    }
   }
 
   void _onScroll() {
@@ -55,9 +78,26 @@ class _CustomerListPageState extends State<CustomerListPage> {
     });
   }
 
-  Future<void> _loadCustomers({bool loadMore = false}) async {
+  Future<void> _loadCustomers({bool loadMore = false, bool forceRefresh = false}) async {
     if (loadMore && (!_hasMore || _isLoadingMore)) {
       return;
+    }
+
+    final searchQuery = _searchController.text.trim();
+    
+    // Arama yapılıyorsa cache kullanma, direkt API'den çek
+    if (searchQuery.isEmpty && !forceRefresh && !loadMore) {
+      final cacheExists = await CustomerListHandler.hasCache();
+      if (cacheExists && CustomerListHandler.cachedCustomers != null) {
+        final cachedCustomers = CustomerListHandler.cachedCustomers!;
+        setState(() {
+          _customers = cachedCustomers.take(_perPage).toList();
+          _isLoading = false;
+          _hasMore = cachedCustomers.length > _perPage;
+          _currentPage = 1;
+        });
+        return;
+      }
     }
 
     setState(() {
@@ -71,7 +111,6 @@ class _CustomerListPageState extends State<CustomerListPage> {
     });
 
     try {
-      final searchQuery = _searchController.text.trim();
       final response = await _repository.getListCustomers(
         loadMore ? _currentPage + 1 : _currentPage,
         _perPage,
@@ -80,6 +119,15 @@ class _CustomerListPageState extends State<CustomerListPage> {
 
       if (response != null && response.success == true) {
         final newCustomers = response.data ?? [];
+        
+        // İlk yüklemede ve arama yoksa cache'e kaydet (setState'ten önce)
+        if (!loadMore && searchQuery.isEmpty) {
+          // İlk 100 müşteriyi cache'e kaydet
+          final customersToCache = newCustomers.length <= 100 
+              ? newCustomers 
+              : newCustomers.take(100).toList();
+          await CustomerListHandler.setCache(customersToCache);
+        }
         
         setState(() {
           if (loadMore) {
@@ -104,6 +152,21 @@ class _CustomerListPageState extends State<CustomerListPage> {
         });
       }
     } catch (e) {
+      // Hata durumunda cache varsa onu kullan
+      if (searchQuery.isEmpty && !loadMore) {
+        final cacheExists = await CustomerListHandler.hasCache();
+        if (cacheExists && CustomerListHandler.cachedCustomers != null) {
+          final cachedCustomers = CustomerListHandler.cachedCustomers!;
+          setState(() {
+            _customers = cachedCustomers.take(_perPage).toList();
+            _isLoading = false;
+            _hasMore = cachedCustomers.length > _perPage;
+            _currentPage = 1;
+          });
+          return;
+        }
+      }
+      
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
@@ -116,7 +179,9 @@ class _CustomerListPageState extends State<CustomerListPage> {
   Future<void> _refreshCustomers() async {
     _currentPage = 1;
     _hasMore = true;
-    await _loadCustomers();
+    // Refresh'te cache'i temizle ve API'den çek
+    CustomerListHandler.clearCustomerCache();
+    await _loadCustomers(forceRefresh: true);
   }
 
   @override
@@ -339,7 +404,7 @@ class _CustomerListPageState extends State<CustomerListPage> {
               // Butonlar (Sağ, Yan Yana)
               GestureDetector(
                 onTap: () {
-                  // TODO: Müşteri detay sayfasına yönlendir
+                  context.push('/customer-detail/${customer.id}');
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),

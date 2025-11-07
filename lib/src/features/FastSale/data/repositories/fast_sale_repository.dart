@@ -204,6 +204,11 @@ abstract class IFastSaleRepository {
   Future<bool> openEod(int cashBoxId, String sessionDate, double openingBalance, String notesOpening);
   Future<BaseResponse<CloseEodSessionModel>?> getCloseEodSession(int eodSessionId, String notesClosing, double actualClosingBalance);
   Future<BaseResponse<BarcodeProcessModel>?> processBarcode(String barcode, String mode, {int? productId});
+  Future<BaseResponse<dynamic>?> createCustomer(Map<String, dynamic> data);
+  Future<BaseResponse<ListProductsModel>?> getProductDetail(int productId);
+  Future<BaseResponse<dynamic>?> getCustomerDetail(int customerId);
+  Future<BaseResponse<List<dynamic>>?> getCustomerTransactions(int customerId, {int page = 1, int perPage = 20, String? search});
+  Future<BaseResponse<dynamic>?> getCustomerSummary(int customerId);
 }
 
 class FastSaleRepository extends IFastSaleRepository {
@@ -1033,6 +1038,143 @@ class FastSaleRepository extends IFastSaleRepository {
     } catch (e) {
       print('❌ ERROR in getCloseEodSession: $e');
       print('   Error type: ${e.runtimeType}');
+      return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> createCustomer(Map<String, dynamic> data) async {
+    try {
+      final result = await RestApiService.instance.dio.post(
+        '/company/customers',
+        data: data,
+        options: Options(
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 400,
+        ),
+      );
+      
+      final dynamic body = result.data;
+      Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in createCustomer: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<ListProductsModel>?> getProductDetail(int productId) async {
+    try {
+      final result = await RestApiService.instance.dio.get('/company/products/$productId');
+      
+      final dynamic body = result.data;
+      if (body is String) {
+        final String trimmed = body.trimLeft();
+        final bool looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+        if (!looksJson) {
+          return BaseResponse<ListProductsModel>(
+            data: null,
+            message: 'Beklenmeyen yanıt formatı (HTML).',
+            success: false,
+          );
+        }
+      }
+
+      Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      // Meta objesini düzelt (eğer varsa)
+      jsonMap = _fixMetaTypeCasts(jsonMap);
+      
+      return BaseResponse<ListProductsModel>.fromJson(
+        jsonMap,
+        (json) {
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          Map<String, dynamic> itemMap = raw is Map<String, dynamic>
+              ? raw
+              : (raw is String ? jsonDecode(raw) as Map<String, dynamic> : {});
+          
+          // Type cast hatalarını önlemek için esnek parsing
+          itemMap = _fixMetaTypeCasts(itemMap);
+          
+          return ListProductsModel.fromJson(itemMap);
+        },
+      );
+    } catch (e) {
+      print('❌ ERROR in getProductDetail: $e');
+      return BaseResponse<ListProductsModel>(
+        data: null,
+        message: 'Ürün detayı yüklenirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> getCustomerDetail(int customerId) async {
+    try {
+      final result = await RestApiService.instance.dio.get('/company/customers/$customerId');
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in getCustomerDetail: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<List<dynamic>>?> getCustomerTransactions(int customerId, {int page = 1, int perPage = 20, String? search}) async {
+    try {
+      final result = await RestApiService.instance.dio.get(
+        '/company/customers/$customerId/transactions',
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (search != null && search.isNotEmpty) 'search': search,
+        },
+      );
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<List<dynamic>>.fromJson(
+        jsonMap,
+        (json) => (json as List).map((e) => e as dynamic).toList(),
+      );
+    } catch (e) {
+      print('❌ ERROR in getCustomerTransactions: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> getCustomerSummary(int customerId) async {
+    try {
+      final result = await RestApiService.instance.dio.get('/company/customers/$customerId/summary');
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in getCustomerSummary: $e');
       return null;
     }
   }

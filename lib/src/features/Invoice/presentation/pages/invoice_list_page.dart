@@ -53,34 +53,37 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     
-    // İlk yükleme - sales, purchase ve inbox için
-    // didChangeDependencies'te context hazır olur
-    final state = context.read<InvoiceBloc>().state;
-    bool shouldLoad = false;
-    
-    if (state is! InvoiceLoaded) {
-      // Henüz yüklenmemiş
-      shouldLoad = true;
-    } else if (state.invoiceType != widget.type) {
-      // Farklı tip yüklenmişse
-      shouldLoad = true;
-    }
-    
-    if (shouldLoad) {
-      // Henüz yüklenmemiş veya farklı tip yüklenmişse yükle
-      if (widget.type == InvoiceListType.sales || 
-          widget.type == InvoiceListType.purchase || 
-          widget.type == InvoiceListType.inbox) {
-        context.read<InvoiceBloc>().add(LoadInvoicesEvent(
-          invoiceType: widget.type,
-          page: 1,
-          perPage: 10,
-          search: '',
-          sort: 'issue_date',
-          direction: 'desc',
-        ));
+    // İlk yükleme - addPostFrameCallback kullanarak main thread'i bloklamadan yükle
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      
+      final state = context.read<InvoiceBloc>().state;
+      bool shouldLoad = false;
+      
+      if (state is! InvoiceLoaded) {
+        // Henüz yüklenmemiş
+        shouldLoad = true;
+      } else if (state.invoiceType != widget.type) {
+        // Farklı tip yüklenmişse
+        shouldLoad = true;
       }
-    }
+      
+      if (shouldLoad) {
+        // Henüz yüklenmemiş veya farklı tip yüklenmişse yükle
+        if (widget.type == InvoiceListType.sales || 
+            widget.type == InvoiceListType.purchase || 
+            widget.type == InvoiceListType.inbox) {
+          context.read<InvoiceBloc>().add(LoadInvoicesEvent(
+            invoiceType: widget.type,
+            page: 1,
+            perPage: 10,
+            search: '',
+            sort: 'issue_date',
+            direction: 'desc',
+          ));
+        }
+      }
+    });
   }
 
   void _onScroll() {

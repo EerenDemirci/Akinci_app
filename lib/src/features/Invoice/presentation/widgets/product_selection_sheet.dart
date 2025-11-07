@@ -49,12 +49,15 @@ class ProductSelectionSheet extends StatefulWidget {
 class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
   final TextEditingController _searchController = TextEditingController();
   final FastSaleRepository _repository = FastSaleRepository();
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounceTimer;
   
-  List<ListProductsModel> _allProducts = []; // Tüm ürünler (cache)
-  List<ListProductsModel> _filteredProducts = []; // Filtrelenmiş ürünler
+  List<ListProductsModel> _displayedProducts = []; // Gösterilen ürünler (pagination ile)
   bool _isInitialLoading = true; // İlk yükleme durumu
-  final int _perPage = 100; // İlk yüklemede daha fazla çek
+  bool _isLoadingMore = false; // Daha fazla yükleme durumu
+  int _currentPage = 1;
+  final int _perPage = 20; // İlk yüklemede 20 çek
+  bool _hasMore = true;
 
   @override
   void initState() {
@@ -63,60 +66,57 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     if (!widget.forceRefresh && _ProductCache.hasCache) {
       _loadFromCache();
     } else {
-      _loadAllProducts(); // API'den çek
+      _loadProducts(); // API'den çek (ilk 20)
     }
     _searchController.addListener(_onSearchChanged);
+    _scrollController.addListener(_onScroll);
+  }
+  
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    
+    // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
+    if (_scrollController.position.pixels >= 
+        _scrollController.position.maxScrollExtent - 200) {
+      if (_hasMore && !_isLoadingMore && !_isInitialLoading) {
+        _loadMoreProducts();
+      }
+    }
   }
   
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     super.dispose();
   }
   
   void _loadFromCache() {
+    // Cache'den ilk 20'yi göster
+    final cachedProducts = _ProductCache.cachedProducts ?? [];
     setState(() {
-      _allProducts = _ProductCache.cachedProducts ?? [];
-      _filteredProducts = _allProducts;
+      _displayedProducts = cachedProducts.take(_perPage).toList();
+      _hasMore = cachedProducts.length > _perPage;
       _isInitialLoading = false;
     });
   }
 
   void _onSearchChanged() {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      _filterProducts(); // Yerel filtreleme yap
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      // Arama yapıldığında ilk sayfadan başla ve API'den ara
+      _currentPage = 1;
+      _hasMore = true;
+      _loadProducts();
     });
   }
 
-  void _filterProducts() {
-    final query = _searchController.text.toLowerCase().trim();
-    
-    if (query.isEmpty) {
-      setState(() {
-        _filteredProducts = _allProducts;
-      });
-      return;
-    }
-
-    setState(() {
-      _filteredProducts = _allProducts.where((product) {
-        final name = product.name.toLowerCase();
-        final sku = product.sku?.toLowerCase() ?? '';
-        final barcode = product.barcode?.toLowerCase() ?? '';
-        
-        return name.contains(query) ||
-            sku.contains(query) ||
-            barcode.contains(query);
-      }).toList();
-    });
-  }
-
-  Future<void> _loadAllProducts() async {
+  Future<void> _loadProducts({bool loadMore = false}) async {
     // Eğer başka bir widget yükleme yapıyorsa bekle
-    if (_ProductCache.isLoading) {
-      // Cache'den yükle veya yükleme bitene kadar bekle
+    if (_ProductCache.isLoading && !loadMore) {
       await Future.delayed(const Duration(milliseconds: 100));
       if (_ProductCache.hasCache) {
         _loadFromCache();
@@ -124,60 +124,96 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
       }
     }
 
+    if (!loadMore) {
     _ProductCache.setLoading(true);
     setState(() {
       _isInitialLoading = true;
-    });
+        _currentPage = 1;
+      });
+    } else {
+      setState(() {
+        _isLoadingMore = true;
+      });
+    }
 
     try {
-      // Tüm ürünleri çekmek için sayfa sayfa yükle
-      List<ListProductsModel> allProductsList = [];
-      int page = 1;
-      bool hasMore = true;
+      final searchQuery = _searchController.text.trim();
+      
+      // Arama yapılıyorsa veya loadMore ise API'den çek
+      // Arama yoksa ve ilk yükleme ise cache kontrolü yap
+      if (searchQuery.isEmpty && !loadMore) {
+        if (_ProductCache.hasCache) {
+          _loadFromCache();
+          _ProductCache.setLoading(false);
+          return;
+        }
+      }
 
-      while (hasMore) {
+      // API'den ürünleri çek
         final response = await _repository.getListProducts(
           null, // direction
           null, // filters
-          page,
+        loadMore ? _currentPage + 1 : _currentPage,
           _perPage,
-          '', // İlk yüklemede search boş - tüm ürünleri çek
+        searchQuery, // Arama varsa API'ye gönder
           '', // sort
         );
 
         if (response != null && response.success == true) {
           final products = response.data ?? [];
-          allProductsList.addAll(products);
-          hasMore = products.length == _perPage;
-          page++;
-        } else {
-          hasMore = false;
-        }
-      }
 
-      // Cache'e kaydet
-      _ProductCache.setCache(allProductsList);
-
-      setState(() {
-        _allProducts = allProductsList;
-        _filteredProducts = allProductsList;
-        _isInitialLoading = false;
-      });
-    } catch (e) {
-      // Hata durumunda cache varsa onu kullan
-      if (_ProductCache.hasCache) {
-        _loadFromCache();
-      } else {
-        // Cache yoksa boş liste göster
         setState(() {
-          _allProducts = [];
-          _filteredProducts = [];
+          if (loadMore) {
+            _displayedProducts.addAll(products);
+            _currentPage++;
+        } else {
+            _displayedProducts = products;
+            _currentPage = 1;
+            // Arama yoksa cache'e kaydet (sadece ilk 100'ü)
+            if (searchQuery.isEmpty && products.length <= 100) {
+              _ProductCache.setCache(products);
+            }
+          }
+          _hasMore = products.length == _perPage;
+        _isInitialLoading = false;
+          _isLoadingMore = false;
+      });
+      } else {
+        setState(() {
+          if (!loadMore) {
+            _displayedProducts = [];
+          }
+          _hasMore = false;
           _isInitialLoading = false;
+          _isLoadingMore = false;
         });
       }
+    } catch (e) {
+      // Hata durumunda cache varsa onu kullan (sadece arama yoksa)
+      if (_searchController.text.trim().isEmpty) {
+        if (_ProductCache.hasCache && !loadMore) {
+          _loadFromCache();
+          _ProductCache.setLoading(false);
+          return;
+        }
+      }
+      
+      setState(() {
+        if (!loadMore) {
+          _displayedProducts = [];
+        }
+        _isInitialLoading = false;
+        _isLoadingMore = false;
+      });
     } finally {
+      if (!loadMore) {
       _ProductCache.setLoading(false);
+      }
     }
+  }
+  
+  Future<void> _loadMoreProducts() async {
+    await _loadProducts(loadMore: true);
   }
   
   void _refreshProducts() {
@@ -185,8 +221,10 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     _ProductCache.clearCache();
     setState(() {
       _isInitialLoading = true;
+      _currentPage = 1;
+      _hasMore = true;
     });
-    _loadAllProducts();
+    _loadProducts();
   }
 
   @override
@@ -354,7 +392,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
 
     // Arama yapıldıysa ve sonuç boşsa "Ürün bulunamadı" mesajı göster
     final isSearching = _searchController.text.trim().isNotEmpty;
-    if (_filteredProducts.isEmpty) {
+    if (_displayedProducts.isEmpty && !_isLoadingMore) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(40),
@@ -391,16 +429,29 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
     }
 
     return ListView.separated(
+      controller: _scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       shrinkWrap: false,
       physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: _filteredProducts.length,
+      itemCount: _displayedProducts.length + (_hasMore && _isLoadingMore ? 1 : 0),
       separatorBuilder: (context, index) {
-        if (index == _filteredProducts.length - 1) return const SizedBox.shrink();
+        if (index < _displayedProducts.length - 1) {
         return const SizedBox(height: 12);
+        }
+        return const SizedBox.shrink();
       },
       itemBuilder: (context, index) {
-        final product = _filteredProducts[index];
+        // Loading indicator for pagination
+        if (index == _displayedProducts.length) {
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+        
+        final product = _displayedProducts[index];
         return _buildProductItem(product);
       },
     );

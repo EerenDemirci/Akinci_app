@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -22,16 +23,37 @@ class _ProductListPageState extends State<ProductListPage> {
   bool _hasError = false;
   String? _errorMessage;
   int _currentPage = 1;
-  final int _perPage = 50;
+  final int _perPage = 20; // İlk yüklemede daha az ürün çek
   bool _hasMore = true;
   bool _isLoadingMore = false;
 
   @override
   void initState() {
     super.initState();
-    _loadProducts();
+    _loadProductsFromCacheOrAPI();
     _searchController.addListener(_onSearchChanged);
     _scrollController.addListener(_onScroll);
+  }
+  
+  Future<void> _loadProductsFromCacheOrAPI() async {
+    // Önce cache'den yükle (hızlı)
+    final cacheExists = await GetListHandler.hasCache();
+    if (cacheExists && GetListHandler.cachedProducts != null) {
+      final cachedProducts = GetListHandler.cachedProducts!;
+      setState(() {
+        // İlk 20 ürünü göster
+        _products = cachedProducts.take(_perPage).toList();
+        _isLoading = false;
+        _hasMore = cachedProducts.length > _perPage;
+        _currentPage = 1;
+      });
+      
+      // Arka planda güncel veriyi çek (async - await etme)
+      _loadProducts(forceRefresh: false);
+    } else {
+      // Cache yoksa API'den çek
+      await _loadProducts();
+    }
   }
 
   void _onScroll() {
@@ -56,9 +78,26 @@ class _ProductListPageState extends State<ProductListPage> {
     });
   }
 
-  Future<void> _loadProducts({bool loadMore = false}) async {
+  Future<void> _loadProducts({bool loadMore = false, bool forceRefresh = false}) async {
     if (loadMore && (!_hasMore || _isLoadingMore)) {
       return;
+    }
+
+    final searchQuery = _searchController.text.trim();
+    
+    // Arama yapılıyorsa cache kullanma, direkt API'den çek
+    if (searchQuery.isEmpty && !forceRefresh && !loadMore) {
+      final cacheExists = await GetListHandler.hasCache();
+      if (cacheExists && GetListHandler.cachedProducts != null) {
+        final cachedProducts = GetListHandler.cachedProducts!;
+        setState(() {
+          _products = cachedProducts.take(_perPage).toList();
+          _isLoading = false;
+          _hasMore = cachedProducts.length > _perPage;
+          _currentPage = 1;
+        });
+        return;
+      }
     }
 
     setState(() {
@@ -72,7 +111,6 @@ class _ProductListPageState extends State<ProductListPage> {
     });
 
     try {
-      final searchQuery = _searchController.text.trim();
       final response = await _repository.getListProducts(
         null, // direction
         null, // filters
@@ -108,6 +146,21 @@ class _ProductListPageState extends State<ProductListPage> {
         });
       }
     } catch (e) {
+      // Hata durumunda cache varsa onu kullan
+      if (searchQuery.isEmpty && !loadMore) {
+        final cacheExists = await GetListHandler.hasCache();
+        if (cacheExists && GetListHandler.cachedProducts != null) {
+          final cachedProducts = GetListHandler.cachedProducts!;
+          setState(() {
+            _products = cachedProducts.take(_perPage).toList();
+            _isLoading = false;
+            _hasMore = cachedProducts.length > _perPage;
+            _currentPage = 1;
+          });
+          return;
+        }
+      }
+      
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
@@ -120,7 +173,9 @@ class _ProductListPageState extends State<ProductListPage> {
   Future<void> _refreshProducts() async {
     _currentPage = 1;
     _hasMore = true;
-    await _loadProducts();
+    // Refresh'te cache'i temizle ve API'den çek
+    GetListHandler.clearProductCache();
+    await _loadProducts(forceRefresh: true);
   }
 
   @override

@@ -34,6 +34,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'src/config/theme/app_theme.dart';
 import 'src/core/models/user_permissions_bloc.dart';
+import 'src/core/network/config.dart';
 import 'src/features/Connectivity/presentation/bloc/network_bloc.dart';
 import 'src/features/Connectivity/presentation/bloc/network_event.dart';
 import 'src/features/Connectivity/presentation/bloc/network_state.dart';
@@ -54,7 +55,7 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Key _appKey = UniqueKey();
   final _appLinks = AppLinks();
 
@@ -67,7 +68,47 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _setupInteractedMessage();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    
+    // Uygulama kapanınca (paused veya detached) "Beni Hatırla" seçilmediyse token'ı sil
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      _handleAppPaused();
+    }
+  }
+
+  Future<void> _handleAppPaused() async {
+    try {
+      final rememberMe = await Config.storage.read(key: 'remember_me');
+      
+      // "Beni Hatırla" seçilmediyse token'ı ve ilgili verileri sil
+      if (rememberMe != 'true') {
+        await Config.storage.delete(key: 'access_token');
+        await Config.storage.delete(key: 'user_token');
+        await Config.storage.delete(key: 'is_logged_in');
+        await Config.storage.delete(key: 'user_name');
+        await Config.storage.delete(key: 'user_email');
+        await Config.storage.delete(key: 'user_phone');
+        await Config.storage.delete(key: 'user_avatar');
+        await Config.storage.delete(key: 'session_only');
+        
+        // GraphQL client'ı da temizle
+        Config.setClient(null);
+      }
+    } catch (e) {
+      debugPrint('Error clearing token on app pause: $e');
+    }
   }
 
   // Handle notification taps when app is in background or terminated
@@ -123,6 +164,7 @@ class _MyAppState extends State<MyApp> {
           RepositoryProvider(
             create: (context) => HomeRepository(
               retailRepository: context.read<RetailRepository>(),
+              invoiceRepository: context.read<InvoiceRepository>(),
             ),
           ),
         ],

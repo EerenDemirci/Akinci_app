@@ -37,6 +37,7 @@ import 'package:synclist/src/features/Invoice/presentation/pages/new_invoice_pag
 import 'package:synclist/src/features/Invoice/presentation/pages/invoice_list_page.dart';
 import 'package:synclist/src/features/Customer/presentation/pages/customer_list_page.dart';
 import 'package:synclist/src/features/Customer/presentation/pages/add_customer_page.dart';
+import 'package:synclist/src/features/Customer/presentation/pages/customer_detail_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/product_list_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/product_detail_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/edit_product_page.dart';
@@ -57,17 +58,25 @@ final _rootNavigatorKey = NavigationService().navigatorKey;
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 Future<GoRouter> createRouter() async {
-  // Token ve remember_me kontrolü yaparak initial location'ı belirle
-  final token = await Config.storage.read(key: 'access_token');
-  final rememberMe = await Config.storage.read(key: 'remember_me');
+  // İlk kurulum kontrolü - splash ekranı sadece ilk kurulumda gösterilir
+  final hasSeenSplash = await Config.storage.read(key: 'has_seen_splash');
   
+  // İlk kurulum ise splash ekranını göster
   String initialLocation;
+  if (hasSeenSplash == null || hasSeenSplash != 'true') {
+    initialLocation = '/splash';
+  } else {
+    // İlk kurulum değilse, token ve remember_me kontrolü yaparak initial location'ı belirle
+    final token = await Config.storage.read(key: 'access_token');
+    final rememberMe = await Config.storage.read(key: 'remember_me');
+    
   if (token != null && rememberMe == 'true') {
     // Token var ve "Beni Hatırla" aktifse direkt ana sayfa
     initialLocation = '/';
   } else {
     // Token yok veya "Beni Hatırla" aktif değilse login
     initialLocation = '/login';
+    }
   }
   
   return GoRouter(
@@ -305,6 +314,18 @@ Future<GoRouter> createRouter() async {
               return const NoTransitionPage(
                 key: ValueKey('add-customer'),
                 child: AddCustomerPage(),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'customer-detail',
+            path: '/customer-detail/:id',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+              return NoTransitionPage(
+                key: ValueKey('customer-detail-$id'),
+                child: CustomerDetailPage(customerId: id),
               );
             },
           ),

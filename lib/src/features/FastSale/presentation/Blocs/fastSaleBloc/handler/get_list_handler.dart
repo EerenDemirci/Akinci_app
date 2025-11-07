@@ -52,6 +52,13 @@ class GetListHandler {
     _ProductCache.clearCache();
   }
   
+  // Cache kontrolü için public metodlar
+  static Future<bool> hasCache() async {
+    return await _ProductCache.hasCache();
+  }
+  
+  static List<ListProductsModel>? get cachedProducts => _ProductCache.cachedProducts;
+  
   Future<void> call(FastsaleEvent event, Emitter<FastsaleState> emit) async {
     // Token kontrolü yap ve cache'i kontrol et
     final cacheExists = await _ProductCache.hasCache();

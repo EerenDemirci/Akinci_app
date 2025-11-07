@@ -66,8 +66,8 @@ class _SidebarState extends State<Sidebar> {
                     // Şube Seçimi
                     _buildBranchSelection(),
                     // Menu Items
-                    _buildMenuItem(Icons.dashboard, 'DASHBOARD', isExpandable: false),
-                    const SizedBox(height: 8),
+                    _buildMenuItem(Icons.dashboard, 'ANA SAYFA', isExpandable: false),
+                    const SizedBox(height: 6),
                     _buildExpandableMenuItem(Icons.receipt, 'FATURALAR', [
                       'Yeni Satış Faturası',
                       'Satış Faturaları',
@@ -75,17 +75,17 @@ class _SidebarState extends State<Sidebar> {
                       'Alış Faturaları',
                       'Gelen Kutusu',
                     ]),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     _buildExpandableMenuItem(Icons.people, 'MÜŞTERİLER', [
                       'Tüm Müşteriler',
                       'Yeni Müşteri Ekle',
                     ]),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     _buildExpandableMenuItem(Icons.inventory_2, 'ÜRÜNLER', [
                       'Tüm Ürünler',
                       'Yeni Ürün Ekle',
                     ]),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     _buildExpandableMenuItem(Icons.bar_chart, 'RAPORLAR', [
                       'Finansal Raporlar',
                       'Satış Raporları',
@@ -312,23 +312,31 @@ class _SidebarState extends State<Sidebar> {
     );
   }
 
-  // Normal Menu Item (DASHBOARD)
+  // Normal Menu Item (ANA SAYFA)
   Widget _buildMenuItem(IconData icon, String title, {bool isExpandable = false}) {
+    // Mevcut route'u kontrol et
+    final currentRoute = GoRouterState.of(context).uri.path;
+    final isSelected = title == 'ANA SAYFA' && currentRoute == '/';
+    
     return GestureDetector(
       onTap: () {
-        if (title == 'DASHBOARD') {
+        if (title == 'ANA SAYFA') {
           HapticFeedback.selectionClick();
           context.go('/');
           widget.onToggle();
         }
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isSelected
+              ? const Color(0xFF2E7D32).withOpacity(0.1)
+              : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: Colors.grey[200]!,
+            color: isSelected
+                ? const Color(0xFF2E7D32).withOpacity(0.3)
+                : Colors.grey[200]!,
             width: 1,
           ),
           boxShadow: [
@@ -343,15 +351,17 @@ class _SidebarState extends State<Sidebar> {
           children: [
             // İkon
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: isSelected
+                    ? const Color(0xFF2E7D32)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 icon,
-                color: Colors.black87,
-                size: 22,
+                color: isSelected ? Colors.white : Colors.black87,
+                size: 20,
               ),
             ),
             const SizedBox(width: 12),
@@ -359,10 +369,12 @@ class _SidebarState extends State<Sidebar> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  color: isSelected
+                      ? const Color(0xFF2E7D32)
+                      : Colors.black87,
                 ),
               ),
             ),
@@ -472,7 +484,7 @@ class _SidebarState extends State<Sidebar> {
             });
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
             decoration: BoxDecoration(
               color: isExpanded
                   ? const Color(0xFF2E7D32).withOpacity(0.1)
@@ -496,11 +508,11 @@ class _SidebarState extends State<Sidebar> {
               children: [
                 // İkon
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isExpanded
                         ? const Color(0xFF2E7D32)
-                        : Colors.grey[100],
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(

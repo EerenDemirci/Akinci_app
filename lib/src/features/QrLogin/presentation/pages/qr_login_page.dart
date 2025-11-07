@@ -31,8 +31,10 @@ class _QrLoginPageState extends State<QrLoginPage> {
 
   @override
   void dispose() {
-    controller?.dispose();
+    // Önce kamerayı durdur, sonra dispose et
     controller?.pauseCamera();
+    controller?.dispose();
+    controller = null;
     super.dispose();
   }
 
@@ -154,8 +156,13 @@ class _QrLoginPageState extends State<QrLoginPage> {
           
           if (success) {
             // Kamerayı durdur ve dispose et
-            controller?.pauseCamera();
+            try {
+              await controller?.pauseCamera();
+            } catch (e) {
+              print('Kamera kapatma hatası (göz ardı ediliyor): $e');
+            }
             controller?.dispose();
+            controller = null;
             
             // Başarı sayfasını göster
             if (mounted) {
@@ -314,9 +321,19 @@ class _QrLoginPageState extends State<QrLoginPage> {
           foregroundColor: Colors.white,
           leading: IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () {
+            onPressed: () async {
+              // Önce kamerayı düzgün kapat
+              try {
+                await controller?.pauseCamera();
+              } catch (e) {
+                print('Kamera kapatma hatası (göz ardı ediliyor): $e');
+              }
+              
+              // Controller'ı temizle
               controller?.dispose();
-              controller?.pauseCamera();
+              controller = null;
+              
+              // Navigate et
               if (mounted) {
                 context.go('/');
               }
@@ -387,9 +404,19 @@ class _QrLoginPageState extends State<QrLoginPage> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () {
+            onPressed: () async {
+              // Önce kamerayı düzgün kapat
+              try {
+                await controller?.pauseCamera();
+              } catch (e) {
+                print('Kamera kapatma hatası (göz ardı ediliyor): $e');
+              }
+              
+              // Controller'ı temizle
               controller?.dispose();
-              controller?.pauseCamera();
+              controller = null;
+              
+              // Navigate et
               if (mounted) {
                 context.go('/');
               }
@@ -544,9 +571,20 @@ class _QrLoginPageState extends State<QrLoginPage> {
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () {
+          onPressed: () async {
+            // Önce kamerayı düzgün kapat
+            try {
+              await controller?.pauseCamera();
+            } catch (e) {
+              // Kamerayı kapatırken hata oluşursa devam et
+              print('Kamera kapatma hatası (göz ardı ediliyor): $e');
+            }
+            
+            // Controller'ı temizle
             controller?.dispose();
-            controller?.pauseCamera();
+            controller = null;
+            
+            // Navigate et
             if (mounted) {
               context.go('/');
             }

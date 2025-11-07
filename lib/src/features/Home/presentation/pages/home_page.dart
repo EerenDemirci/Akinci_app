@@ -18,61 +18,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
-  // MOCK DATA - Pie chart verileri (Performans) - API yok, mock data kalıyor
-  final List<PieChartSectionData> _pieChartData = [
-    PieChartSectionData(
-      color: const Color(0xFFFFC107), // Sarı - Toplam Gelir
-      value: 25,
-      title: '25%',
-      radius: 60,
-      titleStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: Colors.white,
-      ),
-    ),
-    PieChartSectionData(
-      color: const Color(0xFFE91E63), // Pembe - Ürün Maliyeti
-      value: 15,
-      title: '15%',
-      radius: 60,
-      titleStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: Colors.white,
-      ),
-    ),
-    PieChartSectionData(
-      color: const Color(0xFF03A9F4), // Mavi - İşletme Giderleri
-      value: 15,
-      title: '15%',
-      radius: 60,
-      titleStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: Colors.white,
-      ),
-    ),
-    PieChartSectionData(
-      color: const Color(0xFF4CAF50), // Yeşil - Net Kar
-      value: 45,
-      title: '45%',
-      radius: 60,
-      titleStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: Colors.white,
-      ),
-    ),
-  ];
-
-  // MOCK DATA - Pie chart legend verileri - API yok, mock data kalıyor
-  final List<Map<String, dynamic>> _pieChartLegend = [
-    {'color': Color(0xFFFFC107), 'label': 'Toplam Gelir', 'amount': 63399.0},
-    {'color': Color(0xFFE91E63), 'label': 'Ürün Maliyeti', 'amount': 31789.0},
-    {'color': Color(0xFF03A9F4), 'label': 'İşletme Giderleri', 'amount': 2956.0},
-    {'color': Color(0xFF4CAF50), 'label': 'Net Kar', 'amount': 44564.0},
-  ];
 
   @override
   void initState() {
@@ -229,26 +174,30 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ),
           ),
         const SizedBox(height: 16),
-        // Grafik (şimdilik mock data - gelecekte gerçek veriler eklenecek)
-        _buildAreaChart(),
+        // Grafik (gerçek veriler)
+        _buildAreaChart(state),
       ],
     );
   }
 
-  Widget _buildAreaChart() {
-    // MOCK DATA - Dinamik ay isimleri (son 4 ay)
-    final now = DateTime.now();
-    final monthNames = ['Jun', 'Jul', 'Aug', 'Sep'];
-    final List<String> lastFourMonths = [];
-    for (int i = 3; i >= 0; i--) {
-      final monthIndex = (now.month - 1 - i) % 12;
-      final adjustedIndex = monthIndex < 0 ? monthIndex + 12 : monthIndex;
-      lastFourMonths.add(monthNames[adjustedIndex % 4]);
+  Widget _buildAreaChart(HomeLoaded state) {
+    // Gerçek verilerden son 3 ayı al
+    final List<String> lastThreeMonths = [];
+    final List<double> amounts = [];
+    
+    for (var data in state.monthlyChartData) {
+      lastThreeMonths.add(data['month'] as String);
+      amounts.add((data['amount'] as num).toDouble());
     }
+    
+    // Max değeri hesapla (grafik için)
+    final maxAmount = amounts.isNotEmpty 
+        ? amounts.reduce((a, b) => a > b ? a : b) * 1.2 // %20 padding
+        : 100000.0;
 
     return Container(
       height: 200,
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 30, 30, 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -278,20 +227,20 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 interval: 1,
                 getTitlesWidget: (value, meta) {
                   final index = value.toInt();
-                  if (index >= 0 && index < lastFourMonths.length) {
+                  if (index >= 0 && index < lastThreeMonths.length) {
                     return Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: index == 2
+                        color: index == 2 // Son ay (şu anki ay)
                             ? const Color(0xFF2E7D32)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        lastFourMonths[index],
+                        lastThreeMonths[index],
                         style: TextStyle(
                           color: index == 2 ? Colors.white : Colors.grey[600],
                           fontSize: 10,
@@ -307,12 +256,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                interval: 50000,
+                interval: maxAmount / 4, // 4 eşit aralık
                 reservedSize: 70,
                 getTitlesWidget: (value, meta) {
                   final amount = value.toInt();
+                  final currencySymbol = state.currency == 'TRY' ? '₺' : state.currency == 'USD' ? '\$' : state.currency == 'EUR' ? '€' : '₺';
                   return Text(
-                    '₺${amount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                    '$currencySymbol${amount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
                     style: TextStyle(
                       color: Colors.grey[600],
                       fontSize: 10,
@@ -325,16 +275,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           ),
           borderData: FlBorderData(show: false),
           minX: 0,
-          maxX: 3,
+          maxX: 2, // Son 3 ay için 0, 1, 2
           minY: 0,
-          maxY: 150000,
+          maxY: maxAmount,
           lineBarsData: [
             LineChartBarData(
-              spots: const [
-                FlSpot(0, 50000),
-                FlSpot(1, 80000),
-                FlSpot(2, 130000),
-                FlSpot(3, 150000),
+              spots: [
+                FlSpot(0, amounts.isNotEmpty ? amounts[0] : 0),  // 2 ay önce
+                FlSpot(1, amounts.length > 1 ? amounts[1] : 0),  // 1 ay önce
+                FlSpot(2, amounts.length > 2 ? amounts[2] : 0), // Şu anki ay
               ],
               isCurved: true,
               gradient: LinearGradient(
@@ -350,7 +299,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               dotData: FlDotData(
                 show: true,
                 getDotPainter: (spot, percent, barData, index) {
-                  if (index == 2) {
+                  if (index == 2) { // Son ay (şu anki ay) - vurgulu göster
                     return FlDotCirclePainter(
                       radius: 6,
                       color: Colors.white,
@@ -490,7 +439,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           opacity: _fadeAnimation,
           child: _selectedTab == 'Satışlar'
               ? _buildSalesList(state.recentSales)
-              : _buildPieChart(),
+              : _buildPieChart(state),
         ),
       ],
     );
@@ -680,8 +629,52 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  // MOCK DATA - Pie chart widget'ı (Performans verileri için API yok)
-  Widget _buildPieChart() {
+  // Pie chart widget'ı (gerçek veriler)
+  Widget _buildPieChart(HomeLoaded state) {
+    // Toplam gelir ve işletme giderlerini hesapla
+    final totalRevenue = state.totalRevenue;
+    final totalExpenses = state.totalExpenses;
+    final total = totalRevenue + totalExpenses;
+    
+    // Yüzde hesapla
+    final revenuePercent = total > 0 ? (totalRevenue / total * 100) : 0.0;
+    final expensesPercent = total > 0 ? (totalExpenses / total * 100) : 0.0;
+    
+    // Para birimi sembolü
+    final currencySymbol = state.currency == 'TRY' ? '₺' : state.currency == 'USD' ? '\$' : state.currency == 'EUR' ? '€' : '₺';
+    
+    // Pie chart verileri
+    final pieChartData = [
+      PieChartSectionData(
+        color: const Color(0xFFFFC107), // Sarı - Toplam Gelir
+        value: revenuePercent,
+        title: total > 0 ? '${revenuePercent.toStringAsFixed(0)}%' : '0%',
+        radius: 60,
+        titleStyle: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+      PieChartSectionData(
+        color: const Color(0xFF03A9F4), // Mavi - İşletme Giderleri
+        value: expensesPercent,
+        title: total > 0 ? '${expensesPercent.toStringAsFixed(0)}%' : '0%',
+        radius: 60,
+        titleStyle: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+    ];
+    
+    // Legend verileri
+    final legendData = [
+      {'color': const Color(0xFFFFC107), 'label': 'Toplam Gelir', 'amount': totalRevenue},
+      {'color': const Color(0xFF03A9F4), 'label': 'İşletme Giderleri', 'amount': totalExpenses},
+    ];
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -704,7 +697,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               height: 200,
               child: PieChart(
                 PieChartData(
-                  sections: _pieChartData,
+                  sections: pieChartData,
                   centerSpaceRadius: 40, // Donut chart için
                   sectionsSpace: 2,
                   startDegreeOffset: -90,
@@ -720,7 +713,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: _pieChartLegend.map((item) {
+              children: legendData.map((item) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Column(
@@ -752,7 +745,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       Padding(
                         padding: const EdgeInsets.only(left: 20, top: 2),
                         child: Text(
-                          '₺ ${(item['amount'] as double).toStringAsFixed(2).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
+                          '$currencySymbol ${(item['amount'] as double).toStringAsFixed(2).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

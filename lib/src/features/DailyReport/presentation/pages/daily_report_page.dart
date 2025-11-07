@@ -42,7 +42,17 @@ class _DailyReportPageState extends State<DailyReportPage> {
               ),
               loaded: (branches, cashBoxes, eodSessions, reportData, selectedBranchId, selectedCashBoxId, selectedTimeRange) {
                 return SafeArea(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      // Cache'i temizle ve verileri yeniden yükle
+                      DailyReportBloc.clearCache();
+                      _bloc.add(const DailyReportEvent.loadData());
+                      // Refresh işleminin tamamlanması için kısa bir bekleme
+                      await Future.delayed(const Duration(milliseconds: 500));
+                    },
+                    color: const Color(0xFF2E7D32),
                   child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(), // Pull-to-refresh için gerekli
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,6 +77,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                         // Satışlar Grafiği
                         _buildSalesChart(reportData),
                       ],
+                      ),
                     ),
                   ),
                 );
@@ -399,30 +410,98 @@ class _DailyReportPageState extends State<DailyReportPage> {
   }
 
   Widget _buildSalesChart(DailyReportData reportData) {
-    final salesData = reportData.salesTrend.isEmpty 
-        ? [{'day': 'Veri Yok', 'value': 0.0}]
-        : reportData.salesTrend;
-    final returnsData = reportData.returnsTrend.isEmpty 
-        ? [{'day': 'Veri Yok', 'value': 0.0}]
-        : reportData.returnsTrend;
-    final netData = reportData.netTrend.isEmpty 
-        ? [{'day': 'Veri Yok', 'value': 0.0}]
-        : reportData.netTrend;
+    final salesData = reportData.salesTrend;
+    final returnsData = reportData.returnsTrend;
+    final netData = reportData.netTrend;
     
-    final allValues = [
-      ...salesData.map((e) => (e['value'] as num).toDouble()),
-      ...returnsData.map((e) => (e['value'] as num).toDouble()),
-      ...netData.map((e) => (e['value'] as num).toDouble()),
-    ];
-    
-    if (allValues.isEmpty) {
-      return const SizedBox.shrink();
+    // Boş veri kontrolü
+    if (salesData.isEmpty && returnsData.isEmpty && netData.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Satışlar',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(40),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.show_chart,
+                    size: 48,
+                    color: Colors.grey[400],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Bu dönem için veri bulunamadı',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     }
     
-    final maxValue = allValues.reduce((a, b) => a > b ? a : b);
+    // maxValue hesaplamasını güvenli hale getir
+    double maxValue = 0.0;
+    try {
+      final allValues = <double>[];
+      
+      for (final e in salesData) {
+        final value = (e['value'] as num?)?.toDouble() ?? 0.0;
+        if (value.isFinite && value > 0) {
+          allValues.add(value);
+        }
+      }
+      
+      for (final e in returnsData) {
+        final value = (e['value'] as num?)?.toDouble() ?? 0.0;
+        if (value.isFinite && value > 0) {
+          allValues.add(value);
+        }
+      }
+      
+      for (final e in netData) {
+        final value = (e['value'] as num?)?.toDouble() ?? 0.0;
+        if (value.isFinite && value > 0) {
+          allValues.add(value);
+    }
+      }
+      
+      if (allValues.isNotEmpty) {
+        maxValue = allValues.reduce((a, b) => a > b ? a : b);
+      }
+    } catch (e) {
+      // Hata durumunda maxValue 0 kalır
+      maxValue = 0.0;
+    }
     
-    // maxValue 0 ise veya NaN ise, minimum 1 yap (grafik çizimi için)
-    final safeMaxValue = maxValue > 0 && maxValue.isFinite ? maxValue : 1.0;
+    // maxValue 0 ise veya çok küçükse minimum değer ayarla
+    final safeMaxValue = maxValue > 0 && maxValue.isFinite ? maxValue : 100.0;
     
     // Grafik widget'ına key ekle ki filtreleme yapıldığında yeniden render edilsin
     // Her filtreleme için benzersiz bir key oluştur
@@ -520,10 +599,15 @@ class _DailyReportPageState extends State<DailyReportPage> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SizedBox(
+                            height: 200,
+                            width: constraints.maxWidth,
                       child: RepaintBoundary(
                         key: ValueKey('chart_${reportData.totalSales}_${reportData.netSales}_${salesData.length}_${returnsData.length}_${netData.length}_$safeMaxValue'),
                         child: CustomPaint(
-                          size: Size.infinite,
+                                size: Size(constraints.maxWidth, 200),
                           painter: MultiLineChartPainter(
                             salesData: salesData,
                             returnsData: returnsData,
@@ -534,6 +618,9 @@ class _DailyReportPageState extends State<DailyReportPage> {
                             netColor: const Color(0xFF2196F3), // Mavi
                           ),
                         ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -541,21 +628,26 @@ class _DailyReportPageState extends State<DailyReportPage> {
               ),
               const SizedBox(height: 16),
               // X ekseni etiketleri
-              Row(
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: salesData.map((item) {
                   return SizedBox(
-                    width: 30,
+                      width: 40,
                     child: Text(
-                      item['day'] as String,
+                        (item['day'] as String?) ?? '',
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.grey[600],
                       ),
                       textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                     ),
                   );
                 }).toList(),
+                ),
               ),
             ],
           ),
@@ -611,25 +703,37 @@ class MultiLineChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (salesData.isEmpty || returnsData.isEmpty || netData.isEmpty) return;
+    if (size.width <= 0 || size.height <= 0) return;
     
     // maxValue 0 veya NaN ise, minimum 1 yap (grafik çizimi için)
     final safeMaxValue = (maxValue > 0 && maxValue.isFinite) ? maxValue : 1.0;
     
-    // Tek nokta varsa bile çizim yap (boş grafik için)
-    // Eğer tek nokta varsa, spacing 0 olur, bu durumda noktayı ekranın ortasına çiz
-    final spacing = salesData.length > 1 
-        ? size.width / (salesData.length - 1) 
-        : 0.0;
+    // Veri yoksa çizim yapma
+    if (salesData.isEmpty && returnsData.isEmpty && netData.isEmpty) return;
+    
+    // Spacing hesaplamasını güvenli hale getir
+    final maxDataLength = [salesData.length, returnsData.length, netData.length].reduce((a, b) => a > b ? a : b);
+    final spacing = maxDataLength > 1 
+        ? size.width / (maxDataLength - 1) 
+        : size.width;
+
+    // Spacing geçersizse çizim yapma
+    if (spacing.isNaN || spacing.isInfinite || spacing <= 0) return;
 
     // Draw Sales line (Yeşil)
+    if (salesData.isNotEmpty) {
     _drawLine(canvas, size, salesData, spacing, safeMaxValue, salesColor, salesColor.withOpacity(0.15));
+    }
     
     // Draw Returns line (Sarı)
+    if (returnsData.isNotEmpty) {
     _drawLine(canvas, size, returnsData, spacing, safeMaxValue, returnsColor, returnsColor.withOpacity(0.15));
+    }
     
     // Draw Net line (Mavi)
+    if (netData.isNotEmpty) {
     _drawLine(canvas, size, netData, spacing, safeMaxValue, netColor, netColor.withOpacity(0.15));
+    }
   }
 
   void _drawLine(
@@ -641,6 +745,8 @@ class MultiLineChartPainter extends CustomPainter {
     Color lineColor,
     Color fillColor,
   ) {
+    if (data.isEmpty || size.width <= 0 || size.height <= 0) return;
+    
     final paint = Paint()
       ..color = lineColor
       ..strokeWidth = 2.5
@@ -656,103 +762,138 @@ class MultiLineChartPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final points = <Offset>[];
+    final safeMaxValue = maxValue > 0 && maxValue.isFinite ? maxValue : 1.0;
 
     for (int i = 0; i < data.length; i++) {
-      final value = (data[i]['value'] as num).toDouble();
+      final value = (data[i]['value'] as num?)?.toDouble() ?? 0.0;
       
-      // Tek nokta varsa, ekranın ortasına çiz
-      final x = data.length == 1 
-          ? size.width / 2 
-          : i * spacing;
+      // X pozisyonunu hesapla
+      double x;
+      if (data.length == 1) {
+        x = size.width / 2;
+      } else {
+        x = i * spacing;
+      }
       
-      // NaN ve 0 kontrolü
-      if (!value.isFinite || maxValue <= 0) {
-        final y = size.height; // Alt çizgiye yerleştir
-        points.add(Offset(x, y));
+      // X değerini size.width içinde tut
+      x = x.clamp(0.0, size.width);
+      
+      // NaN ve Infinite kontrolü
+      if (!value.isFinite || !x.isFinite) {
+        points.add(Offset(x.clamp(0.0, size.width), size.height));
         continue;
       }
       
-      final normalizedValue = value / maxValue;
+      // Y pozisyonunu hesapla
+      final normalizedValue = (value / safeMaxValue).clamp(0.0, 1.0);
       final y = size.height - (normalizedValue * size.height);
       
-      // NaN kontrolü
-      if (x.isFinite && y.isFinite) {
-        points.add(Offset(x, y));
+      // Y değerini size.height içinde tut
+      final safeY = y.clamp(0.0, size.height);
+      
+      // Geçerli nokta ekle
+      if (x.isFinite && safeY.isFinite) {
+        points.add(Offset(x, safeY));
       } else {
-        points.add(Offset(x, size.height)); // Geçersiz değerler için alt çizgiye yerleştir
+        points.add(Offset(x.clamp(0.0, size.width), size.height));
       }
     }
     
     if (points.isEmpty) return; // Hiç geçerli nokta yoksa çizim yapma
+
+    // Tek nokta varsa, sadece bir nokta çiz
+    if (points.length == 1) {
+      final point = points[0];
+      // Fill area
+      final fillPath = Path()
+        ..moveTo(0, size.height)
+        ..lineTo(point.dx, point.dy)
+        ..lineTo(size.width, size.height)
+        ..close();
+      canvas.drawPath(fillPath, fillPaint);
+      
+      // Dikey çizgi çiz
+      canvas.drawLine(
+        Offset(point.dx, point.dy),
+        Offset(point.dx, size.height),
+        paint,
+      );
+      
+      // Nokta çiz
+      canvas.drawCircle(point, 4, pointPaint);
+      return;
+    }
+    
+    // En az 2 nokta varsa normal çizim yap
+    if (points.length < 2) return;
 
     // Fill area under line
     final fillPath = Path();
     fillPath.moveTo(points[0].dx, size.height);
     fillPath.lineTo(points[0].dx, points[0].dy);
     
-    // Tek nokta varsa, sadece bir nokta çiz (düz çizgi yerine)
-    if (points.length == 1) {
-      fillPath.lineTo(points[0].dx, size.height);
-      fillPath.close();
-      canvas.drawPath(fillPath, fillPaint);
-      
-      // Nokta çiz
-      canvas.drawCircle(points[0], 4, pointPaint);
-      return;
-    }
-    
     for (int i = 1; i < points.length; i++) {
       final previous = points[i - 1];
       final current = points[i];
+      
+      // Control point'leri hesapla
       final controlPoint1 = Offset(
-        previous.dx + (current.dx - previous.dx) / 2,
-        previous.dy,
+        (previous.dx + (current.dx - previous.dx) / 2).clamp(0.0, size.width),
+        previous.dy.clamp(0.0, size.height),
       );
       final controlPoint2 = Offset(
-        previous.dx + (current.dx - previous.dx) / 2,
-        current.dy,
+        (previous.dx + (current.dx - previous.dx) / 2).clamp(0.0, size.width),
+        current.dy.clamp(0.0, size.height),
       );
+      
       fillPath.cubicTo(
         controlPoint1.dx,
         controlPoint1.dy,
         controlPoint2.dx,
         controlPoint2.dy,
-        current.dx,
-        current.dy,
+        current.dx.clamp(0.0, size.width),
+        current.dy.clamp(0.0, size.height),
       );
     }
-    fillPath.lineTo(points.last.dx, size.height);
+    fillPath.lineTo(points.last.dx.clamp(0.0, size.width), size.height);
     fillPath.close();
     canvas.drawPath(fillPath, fillPaint);
 
     // Draw line
     final linePath = Path();
-    linePath.moveTo(points[0].dx, points[0].dy);
+    linePath.moveTo(points[0].dx.clamp(0.0, size.width), points[0].dy.clamp(0.0, size.height));
     for (int i = 1; i < points.length; i++) {
       final previous = points[i - 1];
       final current = points[i];
+      
+      // Control point'leri hesapla
       final controlPoint1 = Offset(
-        previous.dx + (current.dx - previous.dx) / 2,
-        previous.dy,
+        (previous.dx + (current.dx - previous.dx) / 2).clamp(0.0, size.width),
+        previous.dy.clamp(0.0, size.height),
       );
       final controlPoint2 = Offset(
-        previous.dx + (current.dx - previous.dx) / 2,
-        current.dy,
+        (previous.dx + (current.dx - previous.dx) / 2).clamp(0.0, size.width),
+        current.dy.clamp(0.0, size.height),
       );
+      
       linePath.cubicTo(
         controlPoint1.dx,
         controlPoint1.dy,
         controlPoint2.dx,
         controlPoint2.dy,
-        current.dx,
-        current.dy,
+        current.dx.clamp(0.0, size.width),
+        current.dy.clamp(0.0, size.height),
       );
     }
     canvas.drawPath(linePath, paint);
 
     // Draw points
     for (final point in points) {
-      canvas.drawCircle(point, 4, pointPaint);
+      final safePoint = Offset(
+        point.dx.clamp(0.0, size.width),
+        point.dy.clamp(0.0, size.height),
+      );
+      canvas.drawCircle(safePoint, 4, pointPaint);
     }
   }
 

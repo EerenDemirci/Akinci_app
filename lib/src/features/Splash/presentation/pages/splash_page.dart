@@ -45,6 +45,9 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
   Future<void> _goToLogin() async {
     if (!mounted) return;
+    // İlk kurulum flag'ini set et - splash ekranı bir daha gösterilmeyecek
+    await Config.storage.write(key: 'has_seen_splash', value: 'true');
+    
     // Fade-out animasyonunu başlat
     await _fadeController?.forward();
     // Animasyon tamamlandıktan sonra yönlendir

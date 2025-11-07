@@ -78,12 +78,15 @@ class CustomerSelectionSheet extends StatefulWidget {
 class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   final TextEditingController _searchController = TextEditingController();
   final FastSaleRepository _repository = FastSaleRepository();
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounceTimer;
   
-  List<Customer> _allCustomers = []; // Tüm müşteriler (cache)
-  List<Customer> _filteredCustomers = []; // Filtrelenmiş müşteriler
+  List<Customer> _displayedCustomers = []; // Gösterilen müşteriler (pagination ile)
   bool _isInitialLoading = true; // İlk yükleme durumu
-  final int _perPage = 100; // İlk yüklemede daha fazla çek
+  bool _isLoadingMore = false; // Daha fazla yükleme durumu
+  int _currentPage = 1;
+  final int _perPage = 20; // İlk yüklemede 20 çek
+  bool _hasMore = true;
 
   @override
   void initState() {
@@ -91,6 +94,19 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
     // Cache kontrolü async yapılacak
     _checkCacheAndLoad();
     _searchController.addListener(_onSearchChanged);
+    _scrollController.addListener(_onScroll);
+  }
+  
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    
+    // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
+    if (_scrollController.position.pixels >= 
+        _scrollController.position.maxScrollExtent - 200) {
+      if (_hasMore && !_isLoadingMore && !_isInitialLoading) {
+        _loadMoreCustomers();
+      }
+    }
   }
   
   Future<void> _checkCacheAndLoad() async {
@@ -102,43 +118,32 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
         return;
       }
     }
-    _loadAllCustomers(); // API'den çek
+    _loadCustomers(); // API'den çek (ilk 20)
   }
   
   void _loadFromCache() {
+    // Cache'den ilk 20'yi göster
+    final cachedCustomers = _CustomerCache.cachedCustomers ?? [];
     setState(() {
-      _allCustomers = _CustomerCache.cachedCustomers ?? [];
-      _filteredCustomers = _allCustomers;
+      _displayedCustomers = cachedCustomers.take(_perPage).toList();
+      _hasMore = cachedCustomers.length > _perPage;
       _isInitialLoading = false;
     });
   }
 
   void _onSearchChanged() {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      _filterCustomers(); // Yerel filtreleme yap
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      // Arama yapıldığında ilk sayfadan başla ve API'den ara
+      _currentPage = 1;
+      _hasMore = true;
+      _loadCustomers();
     });
   }
 
-  void _filterCustomers() {
-    final searchQuery = _searchController.text.trim().toLowerCase();
-    setState(() {
-      if (searchQuery.isEmpty) {
-        _filteredCustomers = _allCustomers;
-      } else {
-        _filteredCustomers = _allCustomers.where((customer) {
-          final name = customer.name.toLowerCase();
-          final code = customer.code?.toLowerCase() ?? '';
-          return name.contains(searchQuery) || code.contains(searchQuery);
-        }).toList();
-      }
-    });
-  }
-
-  Future<void> _loadAllCustomers() async {
+  Future<void> _loadCustomers({bool loadMore = false}) async {
     // Eğer başka bir widget yükleme yapıyorsa bekle
-    if (_CustomerCache.isLoading) {
-      // Cache'den yükle veya yükleme bitene kadar bekle
+    if (_CustomerCache.isLoading && !loadMore) {
       await Future.delayed(const Duration(milliseconds: 100));
       final hasCache = await _CustomerCache.hasCache();
       if (hasCache) {
@@ -147,22 +152,37 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
       }
     }
 
+    if (!loadMore) {
     _CustomerCache.setLoading(true);
     setState(() {
       _isInitialLoading = true;
-    });
+        _currentPage = 1;
+      });
+    } else {
+      setState(() {
+        _isLoadingMore = true;
+      });
+    }
 
     try {
-      // Tüm müşterileri çekmek için sayfa sayfa yükle
-      List<Customer> allCustomersList = [];
-      int page = 1;
-      bool hasMore = true;
+      final searchQuery = _searchController.text.trim();
+      
+      // Arama yapılıyorsa veya loadMore ise API'den çek
+      // Arama yoksa ve ilk yükleme ise cache kontrolü yap
+      if (searchQuery.isEmpty && !loadMore) {
+        final hasCache = await _CustomerCache.hasCache();
+        if (hasCache) {
+          _loadFromCache();
+          _CustomerCache.setLoading(false);
+          return;
+        }
+      }
 
-      while (hasMore) {
+      // API'den müşterileri çek
         final response = await _repository.getListCustomers(
-          page,
+        loadMore ? _currentPage + 1 : _currentPage,
           _perPage,
-          '', // İlk yüklemede search boş - tüm müşterileri çek
+        searchQuery, // Arama varsa API'ye gönder
         );
 
         if (response != null && response.success == true) {
@@ -170,7 +190,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
           
           // API'den gelen müşterileri Customer objesine çevir
           final newCustomers = customers.map((customerModel) {
-            // balance dynamic olabilir (int veya String)
             final balanceValue = customerModel.balance.balance;
             double balance = 0.0;
             if (balanceValue is int) {
@@ -188,38 +207,59 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
             );
           }).toList();
 
-          allCustomersList.addAll(newCustomers);
-          hasMore = newCustomers.length == _perPage;
-          page++;
-        } else {
-          hasMore = false;
-        }
-      }
-
-      // Cache'e kaydet
-      _CustomerCache.setCache(allCustomersList);
-
-      setState(() {
-        _allCustomers = allCustomersList;
-        _filteredCustomers = allCustomersList;
-        _isInitialLoading = false;
-      });
-    } catch (e) {
-      // Hata durumunda cache varsa onu kullan
-      final hasCache = await _CustomerCache.hasCache();
-      if (hasCache) {
-        _loadFromCache();
-      } else {
-        // Cache yoksa boş liste göster
         setState(() {
-          _allCustomers = [];
-          _filteredCustomers = [];
+          if (loadMore) {
+            _displayedCustomers.addAll(newCustomers);
+            _currentPage++;
+        } else {
+            _displayedCustomers = newCustomers;
+            _currentPage = 1;
+            // Arama yoksa cache'e kaydet (sadece ilk 100'ü)
+            if (searchQuery.isEmpty && newCustomers.length <= 100) {
+              _CustomerCache.setCache(newCustomers);
+            }
+          }
+          _hasMore = newCustomers.length == _perPage;
+        _isInitialLoading = false;
+          _isLoadingMore = false;
+      });
+      } else {
+        setState(() {
+          if (!loadMore) {
+            _displayedCustomers = [];
+          }
+          _hasMore = false;
           _isInitialLoading = false;
+          _isLoadingMore = false;
         });
       }
+    } catch (e) {
+      // Hata durumunda cache varsa onu kullan (sadece arama yoksa)
+      if (_searchController.text.trim().isEmpty) {
+        final hasCache = await _CustomerCache.hasCache();
+        if (hasCache && !loadMore) {
+          _loadFromCache();
+          _CustomerCache.setLoading(false);
+          return;
+        }
+      }
+      
+      setState(() {
+        if (!loadMore) {
+          _displayedCustomers = [];
+        }
+        _isInitialLoading = false;
+        _isLoadingMore = false;
+      });
     } finally {
+      if (!loadMore) {
       _CustomerCache.setLoading(false);
+      }
     }
+  }
+  
+  Future<void> _loadMoreCustomers() async {
+    await _loadCustomers(loadMore: true);
   }
 
   Widget _buildCustomerList() {
@@ -234,7 +274,7 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
 
     // Arama yapıldıysa ve sonuç boşsa "Müşteri bulunamadı" mesajı göster
     final isSearching = _searchController.text.trim().isNotEmpty;
-    if (_filteredCustomers.isEmpty) {
+    if (_displayedCustomers.isEmpty && !_isLoadingMore) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(40),
@@ -271,16 +311,29 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
     }
 
     return ListView.separated(
+      controller: _scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       shrinkWrap: false,
       physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: _filteredCustomers.length,
+      itemCount: _displayedCustomers.length + (_hasMore && _isLoadingMore ? 1 : 0),
       separatorBuilder: (context, index) {
-        if (index == _filteredCustomers.length - 1) return const SizedBox.shrink();
+        if (index < _displayedCustomers.length - 1) {
         return const SizedBox(height: 12);
+        }
+        return const SizedBox.shrink();
       },
       itemBuilder: (context, index) {
-        final customer = _filteredCustomers[index];
+        // Loading indicator for pagination
+        if (index == _displayedCustomers.length) {
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+        
+        final customer = _displayedCustomers[index];
         return _CustomerTile(
           customer: customer,
           onTap: () {
@@ -301,8 +354,10 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
       _CustomerCache.clearCache();
       setState(() {
         _isInitialLoading = true;
+        _currentPage = 1;
+        _hasMore = true;
       });
-      await _loadAllCustomers();
+      await _loadCustomers();
     }
   }
   
@@ -311,8 +366,10 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
     _CustomerCache.clearCache();
     setState(() {
       _isInitialLoading = true;
+      _currentPage = 1;
+      _hasMore = true;
     });
-    _loadAllCustomers();
+    _loadCustomers();
   }
 
   @override
@@ -320,6 +377,8 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
     _debounceTimer?.cancel();
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     super.dispose();
   }
 

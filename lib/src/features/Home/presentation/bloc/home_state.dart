@@ -17,15 +17,33 @@ class HomeLoaded extends HomeState {
   final double? growthPercentage;
   final String currency;
 
+  // Pie chart verileri
+  final double totalRevenue; // Toplam gelir (mevcut ay)
+  final double totalExpenses; // İşletme giderleri (mevcut ay)
+  
+  // Area chart verileri (son 3 ay)
+  final List<Map<String, dynamic>> monthlyChartData; // [{month: 'Eylül', amount: 50000}, ...]
+
   const HomeLoaded({
     required this.recentSales,
     required this.monthlyTotalAmount,
     this.growthPercentage,
     this.currency = 'TRY',
+    required this.totalRevenue,
+    required this.totalExpenses,
+    required this.monthlyChartData,
   });
 
   @override
-  List<Object?> get props => [recentSales, monthlyTotalAmount, growthPercentage, currency];
+  List<Object?> get props => [
+        recentSales,
+        monthlyTotalAmount,
+        growthPercentage,
+        currency,
+        totalRevenue,
+        totalExpenses,
+        monthlyChartData,
+      ];
 }
 
 class HomeError extends HomeState {

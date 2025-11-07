@@ -168,12 +168,67 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           }
         }
 
+        // Pie chart verileri: Toplam gelir ve işletme giderleri (mevcut ay)
+        double totalRevenue = monthlyTotal; // Mevcut ayın toplam satışları
+        double totalExpenses = 0.0;
+        
+        // Mevcut ayın işletme giderlerini çek (alış faturaları)
+        final currentMonthExpensesResponse = await _homeRepository.getMonthlyExpenses(now);
+        if (currentMonthExpensesResponse != null && currentMonthExpensesResponse.success == true) {
+          final expenses = currentMonthExpensesResponse.data ?? [];
+          for (var expense in expenses) {
+            // Sadece mevcut ayın faturalarını topla
+            final issueDate = DateTime.tryParse(expense.issueDate);
+            if (issueDate != null && 
+                issueDate.year == now.year && 
+                issueDate.month == now.month) {
+              totalExpenses += expense.amounts.payableAmount;
+            }
+          }
+        }
+        
+        // Area chart verileri: Son 3 ay (2 ay önce, 1 ay önce, şu anki ay)
+        final List<Map<String, dynamic>> monthlyChartData = [];
+        final monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+          'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        
+        for (int i = 2; i >= 0; i--) {
+          final targetDate = DateTime(now.year, now.month - i, 1);
+          final monthName = monthNames[targetDate.month - 1];
+          
+          // Bu ayın satışlarını çek
+          final monthSalesResponse = await _homeRepository.getMonthlySales(targetDate);
+          double monthTotal = 0.0;
+          
+          if (monthSalesResponse != null && monthSalesResponse.success == true) {
+            final monthSales = monthSalesResponse.data ?? [];
+            for (var sale in monthSales) {
+              if (sale.saleDate.year == targetDate.year && 
+                  sale.saleDate.month == targetDate.month) {
+                final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+                monthTotal += amount;
+              }
+            }
+          }
+          
+          monthlyChartData.add({
+            'month': monthName,
+            'amount': monthTotal,
+          });
+        }
+        
         // LOG: Özet
         if (kDebugMode) {
           print('✅ ANA SAYFA VERİLERİ YÜKLENDİ');
           print('   - Son Satışlar: ${recentSales.length} adet');
           print('   - Ay Toplamı: $monthlyTotal $currency');
           print('   - Büyüme: ${growthPercentage?.toStringAsFixed(2) ?? "N/A"}%');
+          print('   - Toplam Gelir (Pie): $totalRevenue $currency');
+          print('   - İşletme Giderleri (Pie): $totalExpenses $currency');
+          print('   - Area Chart (Son 3 ay):');
+          for (var data in monthlyChartData) {
+            print('     ${data['month']}: ${data['amount']} $currency');
+          }
           print('===============================\n');
         }
 
@@ -182,6 +237,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           monthlyTotalAmount: monthlyTotal,
           growthPercentage: growthPercentage,
           currency: currency,
+          totalRevenue: totalRevenue,
+          totalExpenses: totalExpenses,
+          monthlyChartData: monthlyChartData,
         );
         
         // Cache'e kaydet
@@ -280,13 +338,64 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           }
         }
 
+        // Pie chart verileri: Toplam gelir ve işletme giderleri (mevcut ay)
+        double totalRevenue = monthlyTotal; // Mevcut ayın toplam satışları
+        double totalExpenses = 0.0;
+        
+        // Mevcut ayın işletme giderlerini çek (alış faturaları)
+        final currentMonthExpensesResponse = await _homeRepository.getMonthlyExpenses(now);
+        if (currentMonthExpensesResponse != null && currentMonthExpensesResponse.success == true) {
+          final expenses = currentMonthExpensesResponse.data ?? [];
+          for (var expense in expenses) {
+            // Sadece mevcut ayın faturalarını topla
+            final issueDate = DateTime.tryParse(expense.issueDate);
+            if (issueDate != null && 
+                issueDate.year == now.year && 
+                issueDate.month == now.month) {
+              totalExpenses += expense.amounts.payableAmount;
+            }
+          }
+        }
+        
+        // Area chart verileri: Son 3 ay (2 ay önce, 1 ay önce, şu anki ay)
+        final List<Map<String, dynamic>> monthlyChartData = [];
+        final monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+          'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        
+        for (int i = 2; i >= 0; i--) {
+          final targetDate = DateTime(now.year, now.month - i, 1);
+          final monthName = monthNames[targetDate.month - 1];
+          
+          // Bu ayın satışlarını çek
+          final monthSalesResponse = await _homeRepository.getMonthlySales(targetDate);
+          double monthTotal = 0.0;
+          
+          if (monthSalesResponse != null && monthSalesResponse.success == true) {
+            final monthSales = monthSalesResponse.data ?? [];
+            for (var sale in monthSales) {
+              if (sale.saleDate.year == targetDate.year && 
+                  sale.saleDate.month == targetDate.month) {
+                final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+                monthTotal += amount;
+              }
+            }
+          }
+          
+          monthlyChartData.add({
+            'month': monthName,
+            'amount': monthTotal,
+          });
+        }
+
         if (kDebugMode) {
           print('✅ VERİLER YENİLENDİ');
           print('   Mevcut Ay: $monthlyTotal $currency ($currentMonthCount satış)');
           if (previousMonthTotal > 0) {
             print('   Önceki Ay: $previousMonthTotal $currency ($previousMonthCount satış)');
           }
-          print('   Büyüme: ${growthPercentage?.toStringAsFixed(2) ?? "N/A"}%\n');
+          print('   Büyüme: ${growthPercentage?.toStringAsFixed(2) ?? "N/A"}%');
+          print('   Toplam Gelir (Pie): $totalRevenue $currency');
+          print('   İşletme Giderleri (Pie): $totalExpenses $currency\n');
         }
 
         final loadedState = HomeLoaded(
@@ -294,6 +403,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           monthlyTotalAmount: monthlyTotal,
           growthPercentage: growthPercentage,
           currency: currency,
+          totalRevenue: totalRevenue,
+          totalExpenses: totalExpenses,
+          monthlyChartData: monthlyChartData,
         );
         
         // Cache'e kaydet

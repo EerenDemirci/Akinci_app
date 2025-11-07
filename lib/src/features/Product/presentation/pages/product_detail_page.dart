@@ -1,33 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fl_chart/fl_chart.dart';
-
-// MOCK DATA - Ürün Detay Veri Modeli
-class ProductDetailData {
-  final String id;
-  final String name;
-  final String sku;
-  final String? type;
-  final String? unit;
-  final String? tracked;
-  final bool isWeighted;
-  final bool isActive;
-  final String lastUpdate;
-  final String creationDate;
-
-  ProductDetailData({
-    required this.id,
-    required this.name,
-    required this.sku,
-    this.type,
-    this.unit,
-    this.tracked,
-    required this.isWeighted,
-    required this.isActive,
-    required this.lastUpdate,
-    required this.creationDate,
-  });
-}
+import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
+import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:intl/intl.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final String productId;
@@ -45,24 +21,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   late PageController _pageController;
   int _pageIndex = 0;
   bool _isSalesDistribution = true;
-
-  // MOCK DATA - Ürün Detayı
-  late ProductDetailData _product;
-
-  // MOCK DATA - KPI Verileri
-  final double _profitMargin = 11.1;
-  final double _totalSalesAmount = 945.0;
-  final int _totalSalesQuantity = 21;
-  final int _totalStock = 29;
-  final String _lastMovement = '02.11.2025';
-
-  // MOCK DATA - Fiyat Bilgileri
-  final double _accountingBuyPrice = 20.00;
-  final double _accountingSellPrice = 40.00;
-  final double _accountingTaxRate = 0.0;
-  final double _retailBuyPrice = 40.00;
-  final double _retailSellPrice = 45.00;
-  final double _retailTaxRate = 0.0;
+  
+  final FastSaleRepository _repository = FastSaleRepository();
+  ListProductsModel? _product;
+  bool _isLoading = true;
+  String? _errorMessage;
 
   // MOCK DATA - Pie Chart Verileri
   List<PieChartSectionData> _buildSalesDistributionData() {
@@ -103,19 +66,44 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   void initState() {
     super.initState();
     _pageController = PageController();
-    // MOCK DATA - Ürün detayını yükle
-    _product = ProductDetailData(
-      id: widget.productId,
-      name: 'Bulgur',
-      sku: '0003',
-      type: null,
-      unit: null,
-      tracked: null,
-      isWeighted: true,
-      isActive: true,
-      lastUpdate: '13.10.2025 21:40',
-      creationDate: '21.06.2025 11:26',
-    );
+    _loadProductDetail();
+  }
+  
+  Future<void> _loadProductDetail() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    
+    try {
+      final productId = int.tryParse(widget.productId);
+      if (productId == null) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Geçersiz ürün ID';
+        });
+        return;
+      }
+      
+      final result = await _repository.getProductDetail(productId);
+      
+      if (result?.success == true && result?.data != null) {
+        setState(() {
+          _product = result!.data;
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = result?.message ?? 'Ürün detayı yüklenemedi';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Ürün detayı yüklenirken hata oluştu: $e';
+      });
+    }
   }
 
   @override
@@ -126,6 +114,55 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    
+    if (_errorMessage != null || _product == null) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 64,
+                  color: Colors.grey[400],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  _errorMessage ?? 'Ürün bulunamadı',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey[700],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/products');
+                    }
+                  },
+                  child: const Text('Geri Dön'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -237,29 +274,31 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 children: [
                   _buildKPICard(
                     icon: Icons.trending_down,
-                    value: '%${_profitMargin.toStringAsFixed(1)}',
+                    value: '%0.0',
                     title: 'Kar Marjı',
-                    badgeText: 'Düşük Performans',
-                    badgeColor: Colors.red,
-                    badgeIcon: Icons.arrow_downward,
+                    badgeText: 'Hesaplanamadı',
+                    badgeColor: Colors.grey,
+                    badgeIcon: Icons.help_outline,
                   ),
                   _buildKPICard(
                     icon: Icons.shopping_cart,
-                    value: '₺${_totalSalesAmount.toStringAsFixed(0)}',
+                    value: '₺0',
                     title: 'Toplam Satış Tutarı',
                     background: const Color(0xFF2E7D32),
                     iconBg: Colors.white,
                   ),
                   _buildKPICard(
                     icon: Icons.public,
-                    value: '$_totalSalesQuantity',
+                    value: '0',
                     title: 'Toplam Satış Miktarı',
                   ),
                   _buildKPICard(
                     icon: Icons.inventory_2,
-                    value: '$_totalStock',
+                    value: '${_product?.stockQuantity ?? 0}',
                     title: 'Toplam Stok',
-                    footer: 'Son Hareket: $_lastMovement',
+                    footer: _product?.updatedAt != null
+                        ? 'Son Güncelleme: ${DateFormat('dd.MM.yyyy').format(_product!.updatedAt!)}'
+                        : null,
                   ),
                 ],
               ),
@@ -332,97 +371,156 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
           ),
           const SizedBox(height: 16),
-          // Ürün Adı - SKU
+          // İki kolonlu layout
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _buildInfoRow('Ürün Adı', _product.name),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildInfoRow('SKU', _product.sku),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          // Ürün Türü - Birim
-          Row(
-            children: [
-              Expanded(
-                child: _buildInfoRow('Ürün Türü', _product.type ?? '-'),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildInfoRow('Birim', _product.unit ?? '-'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          // Takipli - Tartılabilir Ürün
-          Row(
-            children: [
-              Expanded(
-                child: _buildInfoRow('Takipli', _product.tracked ?? '-'),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildInfoRow(
-                  'Tartılabilir Ürün',
-                  _product.isWeighted ? 'Evet' : 'Hayır',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          // Durum
-          Row(
-            children: [
+              // Sol kolon
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Durum',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: _product.isActive
-                            ? const Color(0xFF2E7D32).withOpacity(0.1)
-                            : Colors.grey[200],
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        _product.isActive ? 'Aktif' : 'Pasif',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: _product.isActive
-                              ? const Color(0xFF2E7D32)
-                              : Colors.grey[700],
+                    _buildInfoRow('Ürün Adı', _product?.name ?? '-'),
+                    const SizedBox(height: 16),
+                    // Barkod
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Barkod',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _product?.barcode ?? '-',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        if (_product?.barcode != null && _product!.barcode!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                // TODO: Barkod yazdırma işlemi
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Barkod yazdırma özelliği yakında eklenecek')),
+                                );
+                              },
+                              icon: const Icon(Icons.print, size: 16),
+                              label: const Text('Barkod Yazdır'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF2E7D32),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildInfoRow('Birim', _product?.unitCode?.label ?? '-'),
+                    const SizedBox(height: 16),
+                    // Tartılabilir Ürün
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tartılabilir Ürün',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            _product?.isWeighted == true ? 'Evet' : 'Hayır',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildInfoRow(
+                      'Oluşturulma Tarihi',
+                      _product?.createdAt != null
+                          ? DateFormat('dd MMMM yyyy HH:mm', 'tr_TR').format(_product!.createdAt!)
+                          : '-',
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          // Son güncelleme - Oluşturma Tarihi
-          Row(
-            children: [
+              const SizedBox(width: 24),
+              // Sağ kolon
               Expanded(
-                child: _buildInfoRow('Son güncelleme', _product.lastUpdate),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildInfoRow('Oluşturma Tarihi', _product.creationDate),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildInfoRow('SKU', _product?.sku ?? '-'),
+                    const SizedBox(height: 16),
+                    _buildInfoRow('Ürün Türü', _product?.type?.label ?? '-'),
+                    const SizedBox(height: 16),
+                    // Durum
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Durum',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: _product?.isActive == true
+                                ? const Color(0xFF2E7D32).withOpacity(0.1)
+                                : Colors.grey[200],
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            _product?.isActive == true ? 'Aktif' : 'Pasif',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: _product?.isActive == true
+                                  ? const Color(0xFF2E7D32)
+                                  : Colors.grey[700],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _buildInfoRow('Kategoriler', 'Kategori yok'),
+                    const SizedBox(height: 16),
+                    _buildInfoRow(
+                      'Son Güncelleme',
+                      _product?.updatedAt != null
+                          ? DateFormat('dd MMMM yyyy HH:mm', 'tr_TR').format(_product!.updatedAt!)
+                          : '-',
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -465,21 +563,21 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               Expanded(
                 child: _buildInfoRow(
                   'Alış Fiyatı (Net)',
-                  '${_accountingBuyPrice.toStringAsFixed(2)}₺',
+                  '${((_product?.accountBuyingPrice ?? 0)).toStringAsFixed(2)} ${_product?.accountCurrency?.symbol ?? '₺'}',
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInfoRow(
                   'Satış Fiyatı (Net)',
-                  '${_accountingSellPrice.toStringAsFixed(2)}₺',
+                  '${((_product?.accountSellingPrice ?? 0)).toStringAsFixed(2)} ${_product?.accountCurrency?.symbol ?? '₺'}',
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInfoRow(
                   'KDV Oranı',
-                  '%${_accountingTaxRate.toStringAsFixed(0)}',
+                  '%${_product?.accountTaxRate?.percentage ?? 0}',
                 ),
               ),
             ],
@@ -488,42 +586,43 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SizedBox(height: 6),
           
           // Brüt Fiyatlar (Pill şeklinde)
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  'Brüt Alış Fiyatı: ${(_accountingBuyPrice * (1 + _accountingTaxRate / 100)).toStringAsFixed(2)}₺',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+          if (_product != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'Brüt Alış Fiyatı: ${((_product!.accountBuyingPrice ?? 0) * (1 + (_product!.accountTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.accountCurrency?.symbol ?? '₺'}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  'Brüt Satış Fiyatı: ${(_accountingSellPrice * (1 + _accountingTaxRate / 100)).toStringAsFixed(2)}₺',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'Brüt Satış Fiyatı: ${((_product!.accountSellingPrice ?? 0) * (1 + (_product!.accountTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.accountCurrency?.symbol ?? '₺'}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           
           const Divider(height: 24),
           
@@ -544,21 +643,21 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               Expanded(
                 child: _buildInfoRow(
                   'Alış Fiyatı (Net)',
-                  '${_retailBuyPrice.toStringAsFixed(2)}₺',
+                  '${((_product?.retailBuyingPrice ?? 0)).toStringAsFixed(2)} ${_product?.retailCurrency?.symbol ?? '₺'}',
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInfoRow(
                   'Satış Fiyatı (Net)',
-                  '${_retailSellPrice.toStringAsFixed(2)}₺',
+                  '${((_product?.retailSellingPrice ?? 0)).toStringAsFixed(2)} ${_product?.retailCurrency?.symbol ?? '₺'}',
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInfoRow(
                   'KDV Oranı',
-                  '%${_retailTaxRate.toStringAsFixed(0)}',
+                  '%${_product?.retailTaxRate?.percentage ?? 0}',
                 ),
               ),
             ],
@@ -567,42 +666,43 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SizedBox(height: 6),
           
           // Brüt Fiyatlar (Pill şeklinde)
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  'Brüt Alış Fiyatı: ${(_retailBuyPrice * (1 + _retailTaxRate / 100)).toStringAsFixed(2)}₺',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+          if (_product != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'Brüt Alış Fiyatı: ${((_product!.retailBuyingPrice ?? 0) * (1 + (_product!.retailTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.retailCurrency?.symbol ?? '₺'}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  'Brüt Satış Fiyatı: ${(_retailSellPrice * (1 + _retailTaxRate / 100)).toStringAsFixed(2)}₺',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'Brüt Satış Fiyatı: ${((_product!.retailSellingPrice ?? 0) * (1 + (_product!.retailTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.retailCurrency?.symbol ?? '₺'}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -658,7 +758,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }) {
     final bool filled = background != Colors.white;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(20),
@@ -671,12 +771,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: iconBg ??
                       (filled
@@ -687,7 +788,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 child: Icon(
                   icon,
                   color: filled ? Colors.black87 : const Color(0xFF2E7D32),
-                  size: 20,
+                  size: 18,
                 ),
               ),
               const Spacer(),
@@ -696,57 +797,73 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   child: Text(
                     footer,
                     textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 8,
                       color: Colors.grey[600],
                     ),
                   ),
                 )
               else if (badgeText != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        badgeIcon ?? Icons.arrow_upward,
-                        size: 10,
-                        color: badgeColor,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        badgeText,
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          badgeIcon ?? Icons.arrow_upward,
+                          size: 9,
                           color: badgeColor,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            badgeText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w600,
+                              color: badgeColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: filled ? Colors.white : Colors.black87,
+          const SizedBox(height: 8),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: filled ? Colors.white : Colors.black87,
+              ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: filled ? Colors.white.withOpacity(0.87) : Colors.grey[700],
-              fontWeight: FontWeight.w600,
+          const SizedBox(height: 2),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: filled ? Colors.white.withOpacity(0.87) : Colors.grey[700],
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

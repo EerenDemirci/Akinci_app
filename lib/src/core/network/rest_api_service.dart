@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:synclist/src/core/network/config.dart';
+import 'package:synclist/src/features/Auth/data/service/service.dart';
 
 class RestApiService {
   static final RestApiService _instance = RestApiService._internal();
@@ -148,7 +149,50 @@ class RestApiService {
       },
       onError: (error, handler) async {
         if (error.response?.statusCode == 401) {
-          // Access token süresi doldu veya geçersiz → direkt login'e yönlendir
+          // Refresh API'si ise sonsuz döngüye girmemek için direkt login'e yönlendir
+          if (error.requestOptions.path == '/auth/refresh') {
+            await Config.storage.delete(key: 'access_token');
+            handler.next(error);
+            try {
+              final context = error.requestOptions.extra['context'];
+              if (context != null) {
+                GoRouter.of(context).go('/login');
+              }
+            } catch (_) {}
+            return;
+          }
+          
+          // Access token süresi doldu veya geçersiz → önce refresh dene
+          final authService = AuthService();
+          final refreshSuccess = await authService.refreshToken();
+          
+          if (refreshSuccess) {
+            // Refresh başarılı → orijinal isteği yeni token ile tekrar dene
+            final options = error.requestOptions;
+            
+            // Yeni token'ı header'a ekle
+            final newToken = await Config.storage.read(key: 'access_token');
+            if (newToken != null) {
+              options.headers['Authorization'] = 'Bearer $newToken';
+            }
+            
+            // Orijinal isteği tekrar dene
+            try {
+              final response = await dio.fetch(options);
+              return handler.resolve(response);
+            } catch (e) {
+              // Tekrar deneme de başarısız oldu → login'e yönlendir
+              await Config.storage.delete(key: 'access_token');
+              handler.next(error);
+              try {
+                final context = error.requestOptions.extra['context'];
+                if (context != null) {
+                  GoRouter.of(context).go('/login');
+                }
+              } catch (_) {}
+            }
+          } else {
+            // Refresh başarısız → token'ı sil ve login'e yönlendir
           await Config.storage.delete(key: 'access_token');
           handler.next(error);
           try {
@@ -157,6 +201,7 @@ class RestApiService {
               GoRouter.of(context).go('/login');
             }
           } catch (_) {}
+          }
         } else if (error.response?.statusCode == 500) {
           // 500 hatası için özel işlem
           print('Server error: ${error.response?.data}');

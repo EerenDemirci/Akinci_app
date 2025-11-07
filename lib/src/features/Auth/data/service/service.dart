@@ -17,6 +17,7 @@ import 'package:synclist/src/core/helpers/device_info_helper.dart';
 import 'package:synclist/src/core/network/config.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
 import 'package:synclist/src/features/Auth/data/models/login_response_model.dart';
+import 'package:dio/dio.dart';
 import 'package:synclist/src/features/Auth/data/models/sign_up_model.dart';
 import 'package:synclist/src/features/Auth/data/service/cf_turnstile_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -579,6 +580,55 @@ class AuthService {
         print("🔥 HATA: $e");
       }
       return null;
+    }
+  }
+
+  /// Token'ı yeniler - Refresh API'sini çağırır
+  /// 
+  /// Returns: Yeni token başarıyla alındıysa true, aksi halde false
+  Future<bool> refreshToken() async {
+    try {
+      final currentToken = await Config.storage.read(key: 'access_token');
+      
+      // Token yoksa refresh yapılamaz
+      if (currentToken == null || currentToken.isEmpty) {
+        return false;
+      }
+
+      // Refresh API'sini çağır
+      final result = await RestApiService.instance.dio.post(
+        '/auth/refresh',
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $currentToken',
+          },
+        ),
+      );
+
+      if (result.statusCode == 200 && result.data['success'] == true) {
+        // Yeni token'ı kaydet
+        final newToken = result.data['data']['token'];
+        await Config.storage.write(key: 'access_token', value: newToken);
+        
+        // GraphQL client'ı da güncelle
+        Config.setClient(newToken);
+        
+        if (kDebugMode) {
+          print('✅ Token başarıyla yenilendi');
+        }
+        
+        return true;
+      } else {
+        if (kDebugMode) {
+          print('⚠️ Token yenileme başarısız: ${result.data}');
+        }
+        return false;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Token yenileme hatası: $e');
+      }
+      return false;
     }
   }
 

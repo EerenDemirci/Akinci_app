@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:synclist/src/features/DailyReport/data/repositories/daily_report_repository.dart';
+import 'package:synclist/src/features/DailyReport/data/models/branch_model.dart';
+import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:synclist/src/features/FastSale/presentation/widgets/customer_selection_sheet.dart';
+import 'package:synclist/src/features/Customer/presentation/handlers/customer_list_handler.dart';
 
 enum CustomerTabType {
   general, // Genel Bilgiler
@@ -17,23 +22,33 @@ class AddCustomerPage extends StatefulWidget {
 class _AddCustomerPageState extends State<AddCustomerPage> {
   CustomerTabType _selectedTab = CustomerTabType.general;
 
-  // MOCK DATA - Genel Bilgiler form verileri
-  String? _selectedBranch;
+  // API Repository
+  final DailyReportRepository _dailyReportRepository = DailyReportRepository();
+  final FastSaleRepository _fastSaleRepository = FastSaleRepository();
+  
+  // API Data
+  List<BranchModel> _branchesList = [];
+  bool _isLoadingBranches = false;
+  bool _isSaving = false;
+  
+  // Genel Bilgiler form verileri
+  int? _selectedBranch;
   String? _selectedCustomerType;
   String? _selectedLegalType;
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _tradeNameController = TextEditingController(); // Kurumsal için
   final TextEditingController _tcIdController = TextEditingController();
+  final TextEditingController _taxNumberController = TextEditingController(); // Kurumsal için
   final TextEditingController _taxOfficeController = TextEditingController();
-  final TextEditingController _balanceController = TextEditingController();
+  final TextEditingController _openingBalanceAmountController = TextEditingController();
   bool _hasOpeningBalance = false;
   bool _isActive = true;
   bool _isDefaultRetailCustomer = false;
   
-  // MOCK DATA - Açılış Bakiyesi için dropdown'lar
-  String? _selectedCurrencyPreference;
-  String? _selectedCustomerGroup;
-  String? _selectedSalesRepresentative;
+  // Para birimi tercihi ve açılış bakiyesi
+  String? _selectedCurrencyPreference; // buying_rate veya selling_rate
+  String? _selectedOpeningBalanceCurrency; // TRY, USD, EUR, GBP
 
   // MOCK DATA - İletişim Bilgileri form verileri
   final TextEditingController _emailController = TextEditingController();
@@ -61,10 +76,25 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     if (_selectedBranch == null ||
         _selectedCustomerType == null ||
         _selectedLegalType == null ||
-        _firstNameController.text.trim().isEmpty ||
-        _lastNameController.text.trim().isEmpty) {
+        _selectedCurrencyPreference == null) {
       return false;
     }
+    
+    // Bireysel müşteri için first_name ve last_name zorunlu
+    if (_selectedLegalType == 'individual') {
+      if (_firstNameController.text.trim().isEmpty ||
+          _lastNameController.text.trim().isEmpty) {
+        return false;
+      }
+    }
+    
+    // Kurumsal müşteri için trade_name zorunlu
+    if (_selectedLegalType == 'corporate') {
+      if (_tradeNameController.text.trim().isEmpty) {
+        return false;
+      }
+    }
+    
     return true;
   }
 
@@ -123,13 +153,15 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     );
   }
 
-  // MOCK DATA - Dropdown seçenekleri
-  final List<String> _branches = ['Şube 1', 'Şube 2', 'Merkez Şube', 'Depo'];
-  final List<String> _customerTypes = ['Perakende', 'Toptan', 'Kurumsal'];
-  final List<String> _legalTypes = ['Bireysel', 'Kurumsal'];
-  final List<String> _currencyPreferences = ['TL', 'USD', 'EUR', 'GBP'];
-  final List<String> _customerGroups = ['Grup 1', 'Grup 2', 'VIP', 'Standart'];
-  final List<String> _salesRepresentatives = ['Temsilci 1', 'Temsilci 2', 'Temsilci 3'];
+  // Dropdown seçenekleri
+  final List<String> _customerTypes = ['customer', 'supplier', 'both'];
+  final List<String> _customerTypesLabels = ['Müşteri', 'Tedarikçi', 'Her İkisi'];
+  final List<String> _legalTypes = ['individual', 'corporate'];
+  final List<String> _legalTypesLabels = ['Bireysel', 'Kurumsal'];
+  final List<String> _currencyPreferences = ['buying_rate', 'selling_rate'];
+  final List<String> _currencyPreferencesLabels = ['Alış Kuru', 'Satış Kuru'];
+  final List<String> _openingBalanceCurrencies = ['TRY', 'USD', 'EUR', 'GBP'];
+  final List<String> _openingBalanceCurrencyLabels = ['TL', 'USD', 'EUR', 'GBP'];
 
   @override
   void initState() {
@@ -142,15 +174,269 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     _authorizedPersons.add(AuthorizedPersonData(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
     )..isPrimary = true); // İlk yetkili kişi birincil olarak seçili
+    
+    // Şubeleri yükle
+    _loadBranches();
+  }
+  
+  Future<void> _loadBranches() async {
+    setState(() {
+      _isLoadingBranches = true;
+    });
+    
+    try {
+      final result = await _dailyReportRepository.getBranches();
+      if (result?.success == true && result?.data != null) {
+        setState(() {
+          _branchesList = result!.data!;
+        });
+      }
+    } catch (e) {
+      print('Error loading branches: $e');
+    } finally {
+      setState(() {
+        _isLoadingBranches = false;
+      });
+    }
+  }
+  
+  void _resetForm() {
+    setState(() {
+      // Genel Bilgiler
+      _selectedBranch = null;
+      _selectedCustomerType = null;
+      _selectedLegalType = null;
+      _firstNameController.clear();
+      _lastNameController.clear();
+      _tradeNameController.clear();
+      _tcIdController.clear();
+      _taxNumberController.clear();
+      _taxOfficeController.clear();
+      _hasOpeningBalance = false;
+      _openingBalanceAmountController.clear();
+      _selectedOpeningBalanceCurrency = null;
+      _isActive = true;
+      _isDefaultRetailCustomer = false;
+      _selectedCurrencyPreference = null;
+      
+      // İletişim Bilgileri
+      _emailController.clear();
+      _phoneController.clear();
+      _faxController.clear();
+      _addressController.clear();
+      _cityController.clear();
+      _districtController.clear();
+      _postalCodeController.clear();
+      
+      // Fatura Ayarları
+      _defaultDueDateController.clear();
+      _criticalBalanceThresholdController.clear();
+      _sendNotificationOnCriticalBalance = true;
+      
+      // Banka Hesapları ve Yetkili Kişiler
+      for (var account in _bankAccounts) {
+        account.dispose();
+      }
+      _bankAccounts.clear();
+      // Varsayılan olarak 1 banka hesabı ekle
+      _bankAccounts.add(BankAccountData(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+      )..isDefault = true);
+      
+      for (var person in _authorizedPersons) {
+        person.dispose();
+      }
+      _authorizedPersons.clear();
+      // Varsayılan olarak 1 yetkili kişi ekle
+      _authorizedPersons.add(AuthorizedPersonData(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+      )..isPrimary = true);
+      
+      // İlk sekmeye dön
+      _selectedTab = CustomerTabType.general;
+    });
+  }
+  
+  Future<void> _saveCustomer() async {
+    if (!_validateGeneralInfo()) {
+      _showGeneralInfoRequiredDialog();
+      return;
+    }
+    
+    setState(() {
+      _isSaving = true;
+    });
+    
+    try {
+      // Müşteri verilerini hazırla
+      final customerData = <String, dynamic>{
+        'branch_id': _selectedBranch,
+        'type': _selectedCustomerType,
+        'customer_legal_type': _selectedLegalType,
+        'currency_preference_for_calculations': _selectedCurrencyPreference,
+        'is_active': _isActive,
+        'is_default_retail_customer': _isDefaultRetailCustomer,
+        
+        // Bireysel müşteri için
+        if (_selectedLegalType == 'individual') 
+          'first_name': _firstNameController.text.trim().isNotEmpty ? _firstNameController.text.trim() : null,
+        if (_selectedLegalType == 'individual')
+          'last_name': _lastNameController.text.trim().isNotEmpty ? _lastNameController.text.trim() : null,
+        if (_selectedLegalType == 'individual')
+          'identity_number': _tcIdController.text.trim().isNotEmpty ? _tcIdController.text.trim() : null,
+        
+        // Kurumsal müşteri için
+        if (_selectedLegalType == 'corporate')
+          'trade_name': _tradeNameController.text.trim().isNotEmpty ? _tradeNameController.text.trim() : null,
+        if (_selectedLegalType == 'corporate')
+          'tax_number': _taxNumberController.text.trim().isNotEmpty ? _taxNumberController.text.trim() : null,
+        
+        'tax_office': _taxOfficeController.text.trim().isNotEmpty ? _taxOfficeController.text.trim() : null,
+        
+        // İletişim Bilgileri
+        'email': _emailController.text.trim().isNotEmpty ? _emailController.text.trim() : null,
+        'phone': _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
+        'fax': _faxController.text.trim().isNotEmpty ? _faxController.text.trim() : null,
+        'address': _addressController.text.trim().isNotEmpty ? _addressController.text.trim() : null,
+        'city': _cityController.text.trim().isNotEmpty ? _cityController.text.trim() : null,
+        'district': _districtController.text.trim().isNotEmpty ? _districtController.text.trim() : null,
+        'postal_code': _postalCodeController.text.trim().isNotEmpty ? _postalCodeController.text.trim() : null,
+        
+        // Fatura Ayarları
+        'default_due_days': _defaultDueDateController.text.trim().isNotEmpty ? int.tryParse(_defaultDueDateController.text.trim()) : null,
+        'critical_balance_threshold': _criticalBalanceThresholdController.text.trim().isNotEmpty ? double.tryParse(_criticalBalanceThresholdController.text.trim()) : null,
+        'send_notifications_on_critical_balance': _sendNotificationOnCriticalBalance,
+        
+        // Açılış Bakiyesi - Sadece true ise gönder
+        if (_hasOpeningBalance) 
+          'opening_balance': true,
+        if (_hasOpeningBalance && _openingBalanceAmountController.text.trim().isNotEmpty)
+          'opening_balance_amount': double.tryParse(_openingBalanceAmountController.text.trim()) ?? 0.0,
+        if (_hasOpeningBalance && _selectedOpeningBalanceCurrency != null)
+          'opening_balance_currency': _selectedOpeningBalanceCurrency,
+        
+        // Banka Hesapları - Sadece dolu olanları gönder
+        'bank_accounts': _bankAccounts
+            .where((account) =>
+                account.bankNameController.text.trim().isNotEmpty ||
+                account.branchNameController.text.trim().isNotEmpty ||
+                account.accountNumberController.text.trim().isNotEmpty ||
+                account.ibanController.text.trim().isNotEmpty)
+            .map((account) {
+          return {
+            'bank_name': account.bankNameController.text.trim().isNotEmpty
+                ? account.bankNameController.text.trim()
+                : null,
+            'branch_name': account.branchNameController.text.trim().isNotEmpty
+                ? account.branchNameController.text.trim()
+                : null,
+            'account_number': account.accountNumberController.text.trim().isNotEmpty
+                ? account.accountNumberController.text.trim()
+                : null,
+            'iban': account.ibanController.text.trim().isNotEmpty
+                ? account.ibanController.text.trim()
+                : null,
+            'currency': account.selectedCurrency ?? 'TRY',
+            'is_default': account.isDefault,
+          };
+        }).toList(),
+        
+        // Yetkili Kişiler - Sadece dolu olanları gönder
+        'authorized_persons': _authorizedPersons
+            .where((person) =>
+                person.fullNameController.text.trim().isNotEmpty ||
+                person.positionController.text.trim().isNotEmpty ||
+                person.phoneController.text.trim().isNotEmpty ||
+                person.emailController.text.trim().isNotEmpty)
+            .map((person) {
+          return {
+            'name': person.fullNameController.text.trim().isNotEmpty
+                ? person.fullNameController.text.trim()
+                : null,
+            'position': person.positionController.text.trim().isNotEmpty
+                ? person.positionController.text.trim()
+                : null,
+            'phone': person.phoneController.text.trim().isNotEmpty
+                ? person.phoneController.text.trim()
+                : null,
+            'email': person.emailController.text.trim().isNotEmpty
+                ? person.emailController.text.trim()
+                : null,
+            'is_primary': person.isPrimary,
+          };
+        }).toList(),
+      };
+      
+      // Boş string'leri null'a çevir
+      customerData.forEach((key, value) {
+        if (value is String && value.isEmpty) {
+          customerData[key] = null;
+        }
+      });
+      
+      // Null değerleri ve boş listeleri temizle
+      customerData.removeWhere((key, value) {
+        if (value == null) return true;
+        if (value is List && value.isEmpty) return true;
+        return false;
+      });
+      
+      final result = await _fastSaleRepository.createCustomer(customerData);
+      
+      if (result?.success == true) {
+        // Cache'leri temizle
+        CustomerListHandler.clearCustomerCache();
+        CustomerSelectionSheet.clearCustomerCache();
+        
+        if (mounted) {
+          // Formu sıfırla
+          _resetForm();
+          
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Müşteri başarıyla oluşturuldu'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result?.message ?? 'Müşteri oluşturulurken bir hata oluştu'),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
     _firstNameController.dispose();
     _lastNameController.dispose();
+    _tradeNameController.dispose();
     _tcIdController.dispose();
+    _taxNumberController.dispose();
     _taxOfficeController.dispose();
-    _balanceController.dispose();
+    _openingBalanceAmountController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _faxController.dispose();
@@ -317,29 +603,51 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         const SizedBox(height: 16),
         
         // Şube
-        _buildDropdownField(
-          label: 'Şube',
-          value: _selectedBranch,
-          items: _branches,
-          placeholder: 'Seçiniz',
-          onChanged: (value) {
-            setState(() {
-              _selectedBranch = value;
-            });
-          },
-        ),
+        _isLoadingBranches
+            ? const Center(child: CircularProgressIndicator())
+            : _branchesList.isEmpty
+                ? const Text(
+                    'Şube bulunamadı',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  )
+                : _buildDropdownField(
+                    label: 'Şube',
+                    value: _selectedBranch != null && _branchesList.isNotEmpty
+                        ? _branchesList.firstWhere((b) => b.id == _selectedBranch, orElse: () => _branchesList.first).name
+                        : null,
+                    items: _branchesList.map((b) => b.name).toList(),
+                    placeholder: 'Seçiniz',
+                    onChanged: (value) {
+                      setState(() {
+                        if (value != null && _branchesList.isNotEmpty) {
+                          _selectedBranch = _branchesList.firstWhere((b) => b.name == value).id;
+                        } else {
+                          _selectedBranch = null;
+                        }
+                      });
+                    },
+                  ),
         
         const SizedBox(height: 16),
         
         // Müşteri Tipi
         _buildDropdownField(
           label: 'Müşteri Tipi',
-          value: _selectedCustomerType,
-          items: _customerTypes,
+          value: _selectedCustomerType != null
+              ? _customerTypesLabels[_customerTypes.indexOf(_selectedCustomerType!)]
+              : null,
+          items: _customerTypesLabels,
           placeholder: 'Seçiniz',
           onChanged: (value) {
             setState(() {
-              _selectedCustomerType = value;
+              if (value != null) {
+                _selectedCustomerType = _customerTypes[_customerTypesLabels.indexOf(value)];
+              } else {
+                _selectedCustomerType = null;
+              }
             });
           },
         ),
@@ -349,45 +657,93 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         // Yasal Tür
         _buildDropdownField(
           label: 'Yasal Tür',
-          value: _selectedLegalType,
-          items: _legalTypes,
+          value: _selectedLegalType != null
+              ? _legalTypesLabels[_legalTypes.indexOf(_selectedLegalType!)]
+              : null,
+          items: _legalTypesLabels,
           placeholder: 'Seçiniz',
           onChanged: (value) {
             setState(() {
-              _selectedLegalType = value;
+              if (value != null) {
+                _selectedLegalType = _legalTypes[_legalTypesLabels.indexOf(value)];
+              } else {
+                _selectedLegalType = null;
+              }
             });
           },
         ),
         
         const SizedBox(height: 16),
         
-        // Ad ve Soyad (Yan Yana)
-        Row(
-          children: [
-            Expanded(
-              child: _buildTextField(
-                label: 'Ad',
-                controller: _firstNameController,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTextField(
-                label: 'Soyad',
-                controller: _lastNameController,
-              ),
-            ),
-          ],
+        // Para Birimi Hesaplama Tercihi (Zorunlu)
+        _buildDropdownField(
+          label: 'Para Birimi Hesaplama Tercihi *',
+          value: _selectedCurrencyPreference != null
+              ? _currencyPreferencesLabels[_currencyPreferences.indexOf(_selectedCurrencyPreference!)]
+              : null,
+          items: _currencyPreferencesLabels,
+          placeholder: 'Seçiniz',
+          onChanged: (value) {
+            setState(() {
+              if (value != null) {
+                _selectedCurrencyPreference = _currencyPreferences[_currencyPreferencesLabels.indexOf(value)];
+              } else {
+                _selectedCurrencyPreference = null;
+              }
+            });
+          },
         ),
         
         const SizedBox(height: 16),
         
-        // TC Kimlik Numarası
-        _buildTextField(
-          label: 'TC Kimlik Numarası',
-          controller: _tcIdController,
-          keyboardType: TextInputType.number,
-        ),
+        // Bireysel müşteri için alanlar
+        if (_selectedLegalType == 'individual') ...[
+          // Ad ve Soyad (Yan Yana)
+          Row(
+            children: [
+              Expanded(
+                child: _buildTextField(
+                  label: 'Ad *',
+                  controller: _firstNameController,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildTextField(
+                  label: 'Soyad *',
+                  controller: _lastNameController,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // TC Kimlik Numarası
+          _buildTextField(
+            label: 'TC Kimlik Numarası',
+            controller: _tcIdController,
+            keyboardType: TextInputType.number,
+          ),
+        ],
+        
+        // Kurumsal müşteri için alanlar
+        if (_selectedLegalType == 'corporate') ...[
+          // Ticari Unvan
+          _buildTextField(
+            label: 'Ticari Unvan *',
+            controller: _tradeNameController,
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Vergi Numarası
+          _buildTextField(
+            label: 'Vergi Numarası',
+            controller: _taxNumberController,
+            keyboardType: TextInputType.number,
+          ),
+        ],
         
         const SizedBox(height: 16),
         
@@ -414,57 +770,36 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         if (_hasOpeningBalance) ...[
           const SizedBox(height: 16),
           
-          // Bakiye
+          // Açılış Bakiyesi Tutarı
           _buildTextField(
-            label: 'Bakiye',
-            controller: _balanceController,
+            label: 'Açılış Bakiyesi Tutarı',
+            controller: _openingBalanceAmountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
           
           const SizedBox(height: 16),
           
-          // Para Birimi Hesaplama Tercihi
+          // Açılış Bakiyesi Para Birimi
           _buildDropdownField(
-            label: 'Para Birimi Hesaplama Tercihi',
-            value: _selectedCurrencyPreference,
-            items: _currencyPreferences,
+            label: 'Açılış Bakiyesi Para Birimi',
+            value: _selectedOpeningBalanceCurrency != null
+                ? _openingBalanceCurrencyLabels[_openingBalanceCurrencies.indexOf(_selectedOpeningBalanceCurrency!)]
+                : null,
+            items: _openingBalanceCurrencyLabels,
             placeholder: 'Seçiniz',
             onChanged: (value) {
               setState(() {
-                _selectedCurrencyPreference = value;
+                if (value != null) {
+                  _selectedOpeningBalanceCurrency = _openingBalanceCurrencies[_openingBalanceCurrencyLabels.indexOf(value)];
+                } else {
+                  _selectedOpeningBalanceCurrency = null;
+                }
               });
             },
           ),
           
           const SizedBox(height: 16),
           
-          // Müşteri Grupları
-          _buildDropdownField(
-            label: 'Müşteri Grupları',
-            value: _selectedCustomerGroup,
-            items: _customerGroups,
-            placeholder: 'Seçiniz',
-            onChanged: (value) {
-              setState(() {
-                _selectedCustomerGroup = value;
-              });
-            },
-          ),
-          
-          const SizedBox(height: 16),
-          
-          // Satış Temsilcisi
-          _buildDropdownField(
-            label: 'Satış Temsilcisi',
-            value: _selectedSalesRepresentative,
-            items: _salesRepresentatives,
-            placeholder: 'Seçiniz',
-            onChanged: (value) {
-              setState(() {
-                _selectedSalesRepresentative = value;
-              });
-            },
-          ),
         ],
         
         const SizedBox(height: 16),
@@ -504,24 +839,31 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         SizedBox(
           width: double.infinity,
           child: GestureDetector(
-            onTap: () {
-              // TODO: Müşteriyi kaydet
-            },
+            onTap: _isSaving ? null : _saveCustomer,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
                 color: const Color(0xFF2E7D32),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Center(
-                child: Text(
-                  'Kaydet',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+              child: Center(
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : const Text(
+                        'Kaydet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
           ),
@@ -614,9 +956,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         SizedBox(
           width: double.infinity,
           child: GestureDetector(
-            onTap: () {
+            onTap: _isSaving ? null : () {
               if (_validateGeneralInfo()) {
-                // TODO: Müşteriyi kaydet
+                _saveCustomer();
               } else {
                 _showGeneralInfoRequiredDialog();
               }
@@ -627,15 +969,24 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 color: const Color(0xFF2E7D32),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Center(
-                child: Text(
-                  'Kaydet',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+              child: Center(
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : const Text(
+                        'Kaydet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
           ),
@@ -802,9 +1153,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         SizedBox(
           width: double.infinity,
           child: GestureDetector(
-            onTap: () {
+            onTap: _isSaving ? null : () {
               if (_validateGeneralInfo()) {
-                // TODO: Müşteriyi kaydet
+                _saveCustomer();
               } else {
                 _showGeneralInfoRequiredDialog();
               }
@@ -815,15 +1166,24 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 color: const Color(0xFF2E7D32),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Center(
-                child: Text(
-                  'Kaydet',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+              child: Center(
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : const Text(
+                        'Kaydet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
           ),
@@ -1239,9 +1599,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         SizedBox(
           width: double.infinity,
           child: GestureDetector(
-            onTap: () {
+            onTap: _isSaving ? null : () {
               if (_validateGeneralInfo()) {
-                // TODO: Müşteriyi kaydet
+                _saveCustomer();
               } else {
                 _showGeneralInfoRequiredDialog();
               }
@@ -1252,15 +1612,24 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 color: const Color(0xFF2E7D32),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Center(
-                child: Text(
-                  'Kaydet',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
+              child: Center(
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      )
+                    : const Text(
+                        'Kaydet',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
               ),
             ),
           ),
