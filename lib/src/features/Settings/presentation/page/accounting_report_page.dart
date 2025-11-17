@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:synclist/src/features/Accounting/data/models/accounting_data_model.dart';
 import 'package:synclist/src/features/Accounting/data/repositories/accounting_repository.dart';
 import 'package:synclist/src/features/Accounting/presentation/bloc/accounting_bloc.dart';
@@ -321,7 +322,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                 title: 'Ortalama Satış',
                 value: data.averageSale,
                 color: const Color(0xFF7B2CBF), // Mor
-                icon: Icons.bar_chart,
+                iconPath: 'assets/icons/chart-simple.svg',
               ),
             ),
             const SizedBox(width: 12),
@@ -330,7 +331,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                 title: 'Gelen Faturalar',
                 value: data.incomingInvoices,
                 color: const Color(0xFF2196F3), // Mavi
-                icon: Icons.receipt,
+                iconPath: 'assets/icons/receipt.svg',
               ),
             ),
           ],
@@ -343,7 +344,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                 title: 'Müşteri Bakiyesi',
                 value: data.customerBalance,
                 color: const Color(0xFF2E7D32), // Yeşil
-                icon: Icons.account_balance_wallet,
+                iconPath: 'assets/icons/wallet.svg',
               ),
             ),
             const SizedBox(width: 12),
@@ -352,7 +353,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                 title: 'Toplam Gider',
                 value: data.totalExpense,
                 color: const Color(0xFFE53935), // Kırmızı
-                icon: Icons.trending_down,
+                iconPath: 'assets/icons/arrow-trend-down.svg',
               ),
             ),
           ],
@@ -365,7 +366,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
     required String title,
     required double value,
     required Color color,
-    required IconData icon,
+    required String iconPath,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -394,10 +395,11 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                   color: Colors.black87,
                 ),
               ),
-              Icon(
-                icon,
-                color: color,
-                size: 20,
+              SvgPicture.asset(
+                iconPath,
+                width: 20,
+                height: 20,
+                colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
               ),
             ],
           ),

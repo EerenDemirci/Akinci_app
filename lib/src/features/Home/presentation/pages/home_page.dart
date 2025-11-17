@@ -17,7 +17,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final List<String> _tabOptions = ['Satışlar', 'Performans'];
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
-
+  bool _hasLoadedData = false; // Veri yükleme flag'i
 
   @override
   void initState() {
@@ -30,9 +30,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fadeController.forward();
-    
-    // Verileri yükle
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Verileri sadece bir kez yükle
+    if (!_hasLoadedData) {
+      _hasLoadedData = true;
     context.read<HomeBloc>().add(const LoadHomeDataEvent());
+    }
   }
 
   @override

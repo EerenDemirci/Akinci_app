@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 class Sidebar extends StatefulWidget {
@@ -66,9 +67,9 @@ class _SidebarState extends State<Sidebar> {
                     // Şube Seçimi
                     _buildBranchSelection(),
                     // Menu Items
-                    _buildMenuItem(Icons.dashboard, 'ANA SAYFA', isExpandable: false),
+                    _buildMenuItem('assets/icons/home.svg', 'ANA SAYFA', isExpandable: false),
                     const SizedBox(height: 6),
-                    _buildExpandableMenuItem(Icons.receipt, 'FATURALAR', [
+                    _buildExpandableMenuItem('assets/icons/receipt.svg', 'FATURALAR', [
                       'Yeni Satış Faturası',
                       'Satış Faturaları',
                       'Yeni Alış Faturası',
@@ -76,17 +77,17 @@ class _SidebarState extends State<Sidebar> {
                       'Gelen Kutusu',
                     ]),
                     const SizedBox(height: 6),
-                    _buildExpandableMenuItem(Icons.people, 'MÜŞTERİLER', [
+                    _buildExpandableMenuItem('assets/icons/users.svg', 'MÜŞTERİLER', [
                       'Tüm Müşteriler',
                       'Yeni Müşteri Ekle',
                     ]),
                     const SizedBox(height: 6),
-                    _buildExpandableMenuItem(Icons.inventory_2, 'ÜRÜNLER', [
+                    _buildExpandableMenuItem('assets/icons/box-open.svg', 'ÜRÜNLER', [
                       'Tüm Ürünler',
                       'Yeni Ürün Ekle',
                     ]),
                     const SizedBox(height: 6),
-                    _buildExpandableMenuItem(Icons.bar_chart, 'RAPORLAR', [
+                    _buildExpandableMenuItem('assets/icons/file-medical-alt.svg', 'RAPORLAR', [
                       'Finansal Raporlar',
                       'Satış Raporları',
                       'Müşteri Raporları',
@@ -135,7 +136,7 @@ class _SidebarState extends State<Sidebar> {
               // Hesap İkonu
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticFeedback.mediumImpact();
                   context.go('/profile');
                   widget.onToggle();
                 },
@@ -146,10 +147,14 @@ class _SidebarState extends State<Sidebar> {
                     color: Colors.grey[200],
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.person,
-                    color: Colors.black87,
-                    size: 20,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/icons/user.svg',
+                      width: 18,
+                      height: 18,
+                      fit: BoxFit.scaleDown,
+                      colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+                    ),
                   ),
                 ),
               ),
@@ -157,7 +162,7 @@ class _SidebarState extends State<Sidebar> {
               // QR Login İkonu
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticFeedback.mediumImpact();
                   context.go('/qr-login');
                   widget.onToggle();
                 },
@@ -168,10 +173,14 @@ class _SidebarState extends State<Sidebar> {
                     color: Colors.grey[200],
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.qr_code_scanner,
-                    color: Colors.black87,
-                    size: 20,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/icons/qr.svg',
+                      width: 19,
+                      height: 19,
+                      fit: BoxFit.scaleDown,
+                      colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+                    ),
                   ),
                 ),
               ),
@@ -179,7 +188,7 @@ class _SidebarState extends State<Sidebar> {
               // Kapatma İkonu
               GestureDetector(
                 onTap: () {
-                  HapticFeedback.selectionClick();
+                  HapticFeedback.mediumImpact();
                   widget.onToggle();
                 },
                 child: Container(
@@ -196,10 +205,17 @@ class _SidebarState extends State<Sidebar> {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                    size: 20,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 2.0), // azıcık sola kaydırdık
+                      child: SvgPicture.asset(
+                        'assets/icons/angle-left.svg',
+                        width: 18,
+                        height: 18,
+                        fit: BoxFit.scaleDown,
+                        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -237,10 +253,11 @@ class _SidebarState extends State<Sidebar> {
               // Başlık
               Row(
                 children: [
-                  Icon(
-                    Icons.business,
-                    color: const Color(0xFF2E7D32),
-                    size: 22,
+                  SvgPicture.asset(
+                    'assets/icons/city.svg',
+                    width: 18,
+                    height: 18,
+                    colorFilter: const ColorFilter.mode(Color(0xFF2E7D32), BlendMode.srcIn),
                   ),
                   const SizedBox(width: 8),
                   const Text(
@@ -272,10 +289,11 @@ class _SidebarState extends State<Sidebar> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.store,
-                        color: const Color(0xFF2E7D32),
-                        size: 20,
+                      SvgPicture.asset(
+                        'assets/icons/shop.svg',
+                        width: 18,
+                        height: 18,
+                        colorFilter: const ColorFilter.mode(Color(0xFF2E7D32), BlendMode.srcIn),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -313,7 +331,7 @@ class _SidebarState extends State<Sidebar> {
   }
 
   // Normal Menu Item (ANA SAYFA)
-  Widget _buildMenuItem(IconData icon, String title, {bool isExpandable = false}) {
+  Widget _buildMenuItem(String iconPath, String title, {bool isExpandable = false}) {
     // Mevcut route'u kontrol et
     final currentRoute = GoRouterState.of(context).uri.path;
     final isSelected = title == 'ANA SAYFA' && currentRoute == '/';
@@ -358,10 +376,14 @@ class _SidebarState extends State<Sidebar> {
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                icon,
-                color: isSelected ? Colors.white : Colors.black87,
-                size: 20,
+              child: SvgPicture.asset(
+                iconPath,
+                width: 18,
+                height: 18,
+                colorFilter: ColorFilter.mode(
+                  isSelected ? Colors.white : Colors.black87,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -444,7 +466,7 @@ class _SidebarState extends State<Sidebar> {
   }
 
   // Expandable Menu Item
-  Widget _buildExpandableMenuItem(IconData icon, String title, List<String> subItems) {
+  Widget _buildExpandableMenuItem(String iconPath, String title, List<String> subItems) {
     bool isExpanded = false;
     switch (title) {
       case 'FATURALAR':
@@ -515,10 +537,14 @@ class _SidebarState extends State<Sidebar> {
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    icon,
-                    color: isExpanded ? Colors.white : Colors.black87,
-                    size: 22,
+                  child: SvgPicture.asset(
+                    iconPath,
+                    width: 18,
+                    height: 18,
+                    colorFilter: ColorFilter.mode(
+                      isExpanded ? Colors.white : Colors.black87,
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -577,7 +603,7 @@ class _SidebarState extends State<Sidebar> {
                           padding: const EdgeInsets.only(bottom: 4),
                           child: GestureDetector(
                             onTap: () {
-                              HapticFeedback.selectionClick();
+                              HapticFeedback.mediumImpact();
                               _navigateToSubItem(title, subItem);
                               widget.onToggle();
                             },

@@ -303,6 +303,17 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     );
   }
 
+  String _formatCurrencyPreference(String code) {
+    switch (code) {
+      case 'buying_rate':
+        return 'Alış Kuru';
+      case 'selling_rate':
+        return 'Satış Kuru';
+      default:
+        return '-';
+    }
+  }
+
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -392,10 +403,10 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     final isActive = customer['is_active'] as bool? ?? false;
     final typeLabel = customer['type_label'] as String? ?? 'Müşteri';
     final fullName = customer['full_name'] as String? ?? '';
-    final identityNumber = customer['identity_number'] ?? customer['tax_or_identity_number'] ?? '';
+    final identityNumber = customer['identity_number'] as String? ?? '';
     final id = customer['id'] as int? ?? widget.customerId;
     final currencyPreference = customer['currency_preference_for_calculations'] as String? ?? '';
-    final isDefaultRetail = customer['is_default_retail_customer'] as bool? ?? false;
+    final currencyLabel = _formatCurrencyPreference(currencyPreference);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -424,37 +435,42 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                   color: Colors.black87,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isActive ? Colors.green[100] : Colors.red[100],
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  isActive ? 'Aktif' : 'Pasif',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isActive ? Colors.green[700] : Colors.red[700],
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isActive ? Colors.green[100] : Colors.red[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      isActive ? 'Aktif' : 'Pasif',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isActive ? Colors.green[700] : Colors.red[700],
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      typeLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.grey[100],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              typeLabel,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[700],
-              ),
-            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -465,11 +481,10 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                   children: [
                     _buildInfoRow('İsim Soyisim', fullName.isNotEmpty ? fullName : '-'),
                     const SizedBox(height: 12),
-                    _buildInfoRow('Perakende Müşteri (Depo)', isDefaultRetail ? 'Evet' : 'Hayır'),
-                    const SizedBox(height: 12),
-                    _buildInfoRow('Para Birimi Hesaplama Tercihi', currencyPreference.isNotEmpty ? currencyPreference : '-'),
-                    const SizedBox(height: 12),
-                    _buildInfoRow('Satış Kuru', '-'),
+                    _buildInfoRow(
+                      'TC Kimlik Numarası',
+                      identityNumber.isNotEmpty ? identityNumber : '-',
+                    ),
                   ],
                 ),
               ),
@@ -478,7 +493,10 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('TC Kimlik Numarası', identityNumber.toString()),
+                    _buildInfoRow(
+                      'Para Birimi Hesaplama Tercihi',
+                      currencyLabel,
+                    ),
                     const SizedBox(height: 12),
                     _buildInfoRow('ID', id.toString()),
                   ],

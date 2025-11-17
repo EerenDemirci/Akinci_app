@@ -1,3 +1,4 @@
+import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:app_links/app_links.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -49,7 +50,7 @@ class MyApp extends StatefulWidget {
     required this.routerConfig,
   });
 
-  static final GlobalKey<_MyAppState> globalKey = GlobalKey<_MyAppState>();
+  static final GlobalKey<State<MyApp>> globalKey = GlobalKey<State<MyApp>>();
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -150,6 +151,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
   }
 
+  ThemeMode _themeModeFromAdaptive(AdaptiveThemeMode mode) {
+    switch (mode) {
+      case AdaptiveThemeMode.dark:
+        return ThemeMode.dark;
+      case AdaptiveThemeMode.light:
+        return ThemeMode.light;
+      case AdaptiveThemeMode.system:
+        return ThemeMode.system;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MediaQuery(
@@ -231,31 +243,59 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               designSize: const Size(390, 844),
               minTextAdapt: true,
               splitScreenMode: true,
-              builder: (_, child) {
+            builder: (context, child) {
+              final materialLightTheme = AppTheme.lightTheme(context);
+              final materialDarkTheme = AppTheme.darkTheme(context);
+              final cupertinoLightTheme = AppTheme.cupertinoLightTheme();
+              final cupertinoDarkTheme = AppTheme.cupertinoDarkTheme();
+
                 return AdaptiveTheme(
-                  light: AppTheme.lightTheme(context),
-                  dark: AppTheme.darkTheme(context),
+                light: materialLightTheme,
+                dark: materialDarkTheme,
                   initial: widget.savedThemeMode ?? AdaptiveThemeMode.light,
                   debugShowFloatingThemeButton: false,
-                  builder: (theme, darkTheme) => ToastificationWrapper(
+                builder: (theme, darkTheme) {
+                  return Builder(
+                    builder: (themeContext) {
+                      final themeMode = _themeModeFromAdaptive(AdaptiveTheme.of(themeContext).mode);
+                      return ToastificationWrapper(
                     child: BlocBuilder<NetworkBloc, NetworkState>(
                       builder: (context, state) {
                         if (state is NetworkSuccess) {
-                          return MaterialApp.router(
+                              return AdaptiveApp.router(
                             key: _appKey,
+                                routerConfig: widget.routerConfig,
+                                materialLightTheme: theme,
+                                materialDarkTheme: darkTheme,
+                                cupertinoLightTheme: cupertinoLightTheme,
+                                cupertinoDarkTheme: cupertinoDarkTheme,
+                                themeMode: themeMode,
+                                locale: context.locale,
                             localizationsDelegates: context.localizationDelegates,
                             supportedLocales: context.supportedLocales,
-                            locale: context.locale,
+                                material: (context, platform) => const MaterialAppData(
+                                  debugShowCheckedModeBanner: false,
+                                ),
+                                cupertino: (context, platform) => const CupertinoAppData(
                             debugShowCheckedModeBanner: false,
-                            routerConfig: widget.routerConfig,
-                            theme: theme,
-                            darkTheme: darkTheme,
+                                ),
                           );
                         } else if (state is NetworkFailure) {
-                          return MaterialApp(
+                              return AdaptiveApp(
+                                materialLightTheme: theme,
+                                materialDarkTheme: darkTheme,
+                                cupertinoLightTheme: cupertinoLightTheme,
+                                cupertinoDarkTheme: cupertinoDarkTheme,
+                                themeMode: themeMode,
+                                locale: context.locale,
+                                localizationsDelegates: context.localizationDelegates,
+                                supportedLocales: context.supportedLocales,
+                                material: (context, platform) => const MaterialAppData(
+                                  debugShowCheckedModeBanner: false,
+                                ),
+                                cupertino: (context, platform) => const CupertinoAppData(
                             debugShowCheckedModeBanner: false,
-                            theme: theme,
-                            darkTheme: darkTheme,
+                                ),
                             home: Scaffold(
                               backgroundColor: theme.scaffoldBackgroundColor,
                               body: SafeArea(
@@ -326,9 +366,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         }
                       },
                     ),
-                  ),
+                      );
+                    },
+                  );
+                },
                 );
-              }),
+            },
+          ),
         ),
       ),
     );

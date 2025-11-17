@@ -21,7 +21,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   late PageController _pageController;
   int _pageIndex = 0;
   bool _isSalesDistribution = true;
-  
+
   final FastSaleRepository _repository = FastSaleRepository();
   ListProductsModel? _product;
   bool _isLoading = true;
@@ -391,8 +391,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey[600],
-                          ),
-                        ),
+              ),
+          ),
                         const SizedBox(height: 6),
                         Text(
                           _product?.barcode ?? '-',
@@ -422,18 +422,18 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
+              ),
+            ],
+          ),
                     const SizedBox(height: 16),
                     _buildInfoRow('Birim', _product?.unitCode?.label ?? '-'),
                     const SizedBox(height: 16),
                     // Tartılabilir Ürün
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+            children: [
                         Text(
-                          'Tartılabilir Ürün',
+                  'Tartılabilir Ürün',
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey[600],
@@ -453,10 +453,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               fontWeight: FontWeight.w600,
                               color: Colors.black87,
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
+                ),
+              ),
+            ],
+          ),
                     const SizedBox(height: 16),
                     _buildInfoRow(
                       'Oluşturulma Tarihi',
@@ -479,37 +479,37 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     const SizedBox(height: 16),
                     // Durum
                     Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Durum',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: _product?.isActive == true
-                                ? const Color(0xFF2E7D32).withOpacity(0.1)
-                                : Colors.grey[200],
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            _product?.isActive == true ? 'Aktif' : 'Pasif',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: _product?.isActive == true
-                                  ? const Color(0xFF2E7D32)
-                                  : Colors.grey[700],
-                            ),
-                          ),
-                        ),
-                      ],
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Durum',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[600],
+                      ),
                     ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                            color: _product?.isActive == true
+                            ? const Color(0xFF2E7D32).withOpacity(0.1)
+                            : Colors.grey[200],
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                            _product?.isActive == true ? 'Aktif' : 'Pasif',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                              color: _product?.isActive == true
+                              ? const Color(0xFF2E7D32)
+                              : Colors.grey[700],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                     const SizedBox(height: 16),
                     _buildInfoRow('Kategoriler', 'Kategori yok'),
                     const SizedBox(height: 16),
@@ -518,9 +518,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       _product?.updatedAt != null
                           ? DateFormat('dd MMMM yyyy HH:mm', 'tr_TR').format(_product!.updatedAt!)
                           : '-',
-                    ),
-                  ],
-                ),
+              ),
+            ],
+          ),
               ),
             ],
           ),
@@ -587,42 +587,42 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           
           // Brüt Fiyatlar (Pill şeklinde)
           if (_product != null)
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
                     'Brüt Alış Fiyatı: ${((_product!.accountBuyingPrice ?? 0) * (1 + (_product!.accountTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.accountCurrency?.symbol ?? '₺'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
                     'Brüt Satış Fiyatı: ${((_product!.accountSellingPrice ?? 0) * (1 + (_product!.accountTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.accountCurrency?.symbol ?? '₺'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
           
           const Divider(height: 24),
           
@@ -667,42 +667,42 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           
           // Brüt Fiyatlar (Pill şeklinde)
           if (_product != null)
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
                     'Brüt Alış Fiyatı: ${((_product!.retailBuyingPrice ?? 0) * (1 + (_product!.retailTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.retailCurrency?.symbol ?? '₺'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
                     'Brüt Satış Fiyatı: ${((_product!.retailSellingPrice ?? 0) * (1 + (_product!.retailTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.retailCurrency?.symbol ?? '₺'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -809,32 +809,32 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 Flexible(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: badgeColor.withOpacity(0.12),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          badgeIcon ?? Icons.arrow_upward,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        badgeIcon ?? Icons.arrow_upward,
                           size: 9,
-                          color: badgeColor,
-                        ),
+                        color: badgeColor,
+                      ),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
-                            badgeText,
+                        badgeText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                        style: TextStyle(
                               fontSize: 8,
-                              fontWeight: FontWeight.w600,
-                              color: badgeColor,
+                          fontWeight: FontWeight.w600,
+                          color: badgeColor,
                             ),
-                          ),
                         ),
-                      ],
+                      ),
+                    ],
                     ),
                   ),
                 ),
@@ -843,26 +843,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SizedBox(height: 8),
           Flexible(
             child: Text(
-              value,
+            value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+            style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: filled ? Colors.white : Colors.black87,
-              ),
+              fontWeight: FontWeight.bold,
+              color: filled ? Colors.white : Colors.black87,
             ),
+          ),
           ),
           const SizedBox(height: 2),
           Flexible(
             child: Text(
-              title,
+            title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+            style: TextStyle(
                 fontSize: 11,
-                color: filled ? Colors.white.withOpacity(0.87) : Colors.grey[700],
-                fontWeight: FontWeight.w600,
+              color: filled ? Colors.white.withOpacity(0.87) : Colors.grey[700],
+              fontWeight: FontWeight.w600,
               ),
             ),
           ),

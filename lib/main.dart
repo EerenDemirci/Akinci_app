@@ -9,7 +9,6 @@ import 'package:synclist/src/core/helpers/device_info_helper.dart';
 import 'package:synclist/src/core/helpers/remote_config_helper.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
 import 'package:synclist/src/core/router/router_config.dart';
-import 'package:synclist/src/features/Auth/data/service/cf_turnstile_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

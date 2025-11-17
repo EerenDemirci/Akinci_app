@@ -10,7 +10,6 @@ import 'package:synclist/src/core/graphql/authgraphql/mobile_send_otp_for_reset_
 import 'package:synclist/src/core/graphql/authgraphql/mobile_social_login.graphql.dart';
 import 'package:synclist/src/core/graphql/authgraphql/mobile_verify_reset_password_otp.graphql.dart';
 import 'package:synclist/src/core/graphql/authgraphql/mobile_verify_signup.graphql.dart';
-import 'package:synclist/src/core/graphql/authgraphql/mobile_login.graphql.dart';
 import 'package:synclist/src/core/graphql/authgraphql/verify_two_step_otp.graphql.dart';
 import 'package:synclist/src/core/graphql/scheme.graphql.dart';
 import 'package:synclist/src/core/helpers/device_info_helper.dart';
@@ -120,7 +119,7 @@ class AuthService {
       }
 
       return result;
-    } on TurnstileException catch (e) {
+    } on TurnstileException {
       return null;
     }
   }
@@ -595,12 +594,15 @@ class AuthService {
         return false;
       }
 
-      // Refresh API'sini çağır
+      // Refresh API'sini çağır - skipRetry flag'i ile sonsuz döngüyü önle
       final result = await RestApiService.instance.dio.post(
         '/auth/refresh',
         options: Options(
           headers: {
             'Authorization': 'Bearer $currentToken',
+          },
+          extra: {
+            'skipRetry': true, // Retry mekanizmasını atla
           },
         ),
       );

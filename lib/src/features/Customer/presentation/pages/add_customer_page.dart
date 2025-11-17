@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:synclist/src/features/DailyReport/data/repositories/daily_report_repository.dart';
 import 'package:synclist/src/features/DailyReport/data/models/branch_model.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
@@ -83,9 +84,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     // Bireysel müşteri için first_name ve last_name zorunlu
     if (_selectedLegalType == 'individual') {
       if (_firstNameController.text.trim().isEmpty ||
-          _lastNameController.text.trim().isEmpty) {
-        return false;
-      }
+        _lastNameController.text.trim().isEmpty) {
+      return false;
+    }
     }
     
     // Kurumsal müşteri için trade_name zorunlu
@@ -96,6 +97,45 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     }
     
     return true;
+  }
+
+  // Açılış bakiyesi uyarısı
+  void _showOpeningBalanceRequiredDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Açılış Bakiyesi Tutarı Gerekli',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: const Text(
+          'Açılış bakiyesi açıksa lütfen bir tutar girin veya açılış bakiyesini kapatın.',
+          style: TextStyle(
+            fontSize: 14,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text(
+              'Tamam',
+              style: TextStyle(
+                color: Color(0xFF2E7D32),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   // Genel Bilgiler eksik uyarısı göster
@@ -161,7 +201,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   final List<String> _currencyPreferences = ['buying_rate', 'selling_rate'];
   final List<String> _currencyPreferencesLabels = ['Alış Kuru', 'Satış Kuru'];
   final List<String> _openingBalanceCurrencies = ['TRY', 'USD', 'EUR', 'GBP'];
-  final List<String> _openingBalanceCurrencyLabels = ['TL', 'USD', 'EUR', 'GBP'];
+  final List<String> _openingBalanceCurrencySymbols = ['₺', '\$', '€', '£'];
 
   @override
   void initState() {
@@ -174,6 +214,11 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     _authorizedPersons.add(AuthorizedPersonData(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
     )..isPrimary = true); // İlk yetkili kişi birincil olarak seçili
+
+    // Varsayılan seçimler
+    _selectedCustomerType = 'customer'; // Müşteri tipi: Müşteri
+    _selectedLegalType = 'individual'; // Yasal tür: Bireysel
+    _selectedCurrencyPreference = 'buying_rate'; // Para birimi hesaplama tercihi: Alış Kuru
     
     // Şubeleri yükle
     _loadBranches();
@@ -189,6 +234,15 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
       if (result?.success == true && result?.data != null) {
         setState(() {
           _branchesList = result!.data!;
+
+          // Varsayılan şubeyi seç
+          if (_branchesList.isNotEmpty) {
+            final defaultBranch = _branchesList.firstWhere(
+              (b) => b.isDefault,
+              orElse: () => _branchesList.first,
+            );
+            _selectedBranch = defaultBranch.id;
+          }
         });
       }
     } catch (e) {
@@ -203,9 +257,22 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   void _resetForm() {
     setState(() {
       // Genel Bilgiler
-      _selectedBranch = null;
-      _selectedCustomerType = null;
-      _selectedLegalType = null;
+      // Şube: mevcut listeye göre varsayılan/ilk şube
+      if (_branchesList.isNotEmpty) {
+        final defaultBranch = _branchesList.firstWhere(
+          (b) => b.isDefault,
+          orElse: () => _branchesList.first,
+        );
+        _selectedBranch = defaultBranch.id;
+      } else {
+        _selectedBranch = null;
+      }
+
+      // Müşteri tipi / yasal tür / para birimi tercihi varsayılanları
+      _selectedCustomerType = 'customer';
+      _selectedLegalType = 'individual';
+      _selectedCurrencyPreference = 'buying_rate';
+
       _firstNameController.clear();
       _lastNameController.clear();
       _tradeNameController.clear();
@@ -217,7 +284,6 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
       _selectedOpeningBalanceCurrency = null;
       _isActive = true;
       _isDefaultRetailCustomer = false;
-      _selectedCurrencyPreference = null;
       
       // İletişim Bilgileri
       _emailController.clear();
@@ -260,6 +326,13 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   Future<void> _saveCustomer() async {
     if (!_validateGeneralInfo()) {
       _showGeneralInfoRequiredDialog();
+      return;
+    }
+
+    // Açılış bakiyesi açıksa tutar zorunlu
+    if (_hasOpeningBalance &&
+        _openingBalanceAmountController.text.trim().isEmpty) {
+      _showOpeningBalanceRequiredDialog();
       return;
     }
     
@@ -308,12 +381,16 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         'send_notifications_on_critical_balance': _sendNotificationOnCriticalBalance,
         
         // Açılış Bakiyesi - Sadece true ise gönder
-        if (_hasOpeningBalance) 
+        if (_hasOpeningBalance) ...{
           'opening_balance': true,
-        if (_hasOpeningBalance && _openingBalanceAmountController.text.trim().isNotEmpty)
-          'opening_balance_amount': double.tryParse(_openingBalanceAmountController.text.trim()) ?? 0.0,
-        if (_hasOpeningBalance && _selectedOpeningBalanceCurrency != null)
-          'opening_balance_currency': _selectedOpeningBalanceCurrency,
+          if (_openingBalanceAmountController.text.trim().isNotEmpty)
+            'opening_balance_amount':
+                double.tryParse(_openingBalanceAmountController.text.trim()) ??
+                    0.0,
+          // Backend tarafı para birimi zorunlu istediği için her zaman gönder
+          'opening_balance_currency':
+              _selectedOpeningBalanceCurrency ?? 'TRY',
+        },
         
         // Banka Hesapları - Sadece dolu olanları gönder
         'bank_accounts': _bankAccounts
@@ -486,6 +563,56 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     );
   }
 
+  Widget _buildOpeningBalanceCurrencySelector() {
+    // Varsayılan olarak TRY seçili olsun
+    _selectedOpeningBalanceCurrency ??= 'TRY';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: DropdownButton<String>(
+        value: _selectedOpeningBalanceCurrency,
+        underline: const SizedBox(),
+        icon: Icon(
+          Icons.keyboard_arrow_down,
+          size: 18,
+          color: Colors.grey[600],
+        ),
+        items: List.generate(_openingBalanceCurrencies.length, (index) {
+          final code = _openingBalanceCurrencies[index];
+          final sym = _openingBalanceCurrencySymbols[index];
+          return DropdownMenuItem<String>(
+            value: code,
+            child: Text(
+              '$sym $code',
+              style: const TextStyle(fontSize: 12),
+            ),
+          );
+        }),
+        onChanged: (value) {
+          setState(() {
+            _selectedOpeningBalanceCurrency = value;
+          });
+        },
+        isDense: true,
+        style: const TextStyle(
+          fontSize: 12,
+          color: Colors.black87,
+        ),
+      ),
+    );
+  }
+
   Widget _buildTabNavigation() {
     return Column(
       children: [
@@ -614,22 +741,22 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                     ),
                   )
                 : _buildDropdownField(
-                    label: 'Şube',
+          label: 'Şube',
                     value: _selectedBranch != null && _branchesList.isNotEmpty
                         ? _branchesList.firstWhere((b) => b.id == _selectedBranch, orElse: () => _branchesList.first).name
                         : null,
                     items: _branchesList.map((b) => b.name).toList(),
-                    placeholder: 'Seçiniz',
-                    onChanged: (value) {
-                      setState(() {
+          placeholder: 'Seçiniz',
+          onChanged: (value) {
+            setState(() {
                         if (value != null && _branchesList.isNotEmpty) {
                           _selectedBranch = _branchesList.firstWhere((b) => b.name == value).id;
                         } else {
                           _selectedBranch = null;
                         }
-                      });
-                    },
-                  ),
+            });
+          },
+        ),
         
         const SizedBox(height: 16),
         
@@ -724,6 +851,18 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             label: 'TC Kimlik Numarası',
             controller: _tcIdController,
             keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(11),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Vergi Dairesi
+          _buildTextField(
+            label: 'Vergi Dairesi',
+            controller: _taxOfficeController,
           ),
         ],
         
@@ -743,15 +882,15 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             controller: _taxNumberController,
             keyboardType: TextInputType.number,
           ),
+          
+          const SizedBox(height: 16),
+          
+          // Vergi Dairesi
+          _buildTextField(
+            label: 'Vergi Dairesi',
+            controller: _taxOfficeController,
+          ),
         ],
-        
-        const SizedBox(height: 16),
-        
-        // Vergi Dairesi
-        _buildTextField(
-          label: 'Vergi Dairesi',
-          controller: _taxOfficeController,
-        ),
         
         const SizedBox(height: 16),
         
@@ -769,37 +908,64 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         // Açılış Bakiyesi Alanları (Görünürlük kontrolü)
         if (_hasOpeningBalance) ...[
           const SizedBox(height: 16),
-          
-          // Açılış Bakiyesi Tutarı
-          _buildTextField(
-            label: 'Açılış Bakiyesi Tutarı',
-            controller: _openingBalanceAmountController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+
+          // Açılış Bakiyesi Tutarı ve Para Birimi
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Açılış Bakiyesi Tutarı',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.08),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: _openingBalanceAmountController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                          isDense: true,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  _buildOpeningBalanceCurrencySelector(),
+                ],
+              ),
+            ],
           ),
-          
-          const SizedBox(height: 16),
-          
-          // Açılış Bakiyesi Para Birimi
-          _buildDropdownField(
-            label: 'Açılış Bakiyesi Para Birimi',
-            value: _selectedOpeningBalanceCurrency != null
-                ? _openingBalanceCurrencyLabels[_openingBalanceCurrencies.indexOf(_selectedOpeningBalanceCurrency!)]
-                : null,
-            items: _openingBalanceCurrencyLabels,
-            placeholder: 'Seçiniz',
-            onChanged: (value) {
-              setState(() {
-                if (value != null) {
-                  _selectedOpeningBalanceCurrency = _openingBalanceCurrencies[_openingBalanceCurrencyLabels.indexOf(value)];
-                } else {
-                  _selectedOpeningBalanceCurrency = null;
-                }
-              });
-            },
-          ),
-          
-          const SizedBox(height: 16),
-          
         ],
         
         const SizedBox(height: 16),
@@ -857,13 +1023,13 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                         ),
                       )
                     : const Text(
-                        'Kaydet',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                  'Kaydet',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ),
@@ -980,13 +1146,13 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                         ),
                       )
                     : const Text(
-                        'Kaydet',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                  'Kaydet',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1177,13 +1343,13 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                         ),
                       )
                     : const Text(
-                        'Kaydet',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                  'Kaydet',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1623,13 +1789,13 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                         ),
                       )
                     : const Text(
-                        'Kaydet',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                  'Kaydet',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1708,6 +1874,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     required TextEditingController controller,
     TextInputType? keyboardType,
     int maxLines = 1,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1738,6 +1905,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             controller: controller,
             keyboardType: keyboardType,
             maxLines: maxLines,
+            inputFormatters: inputFormatters,
             decoration: const InputDecoration(
               border: InputBorder.none,
               enabledBorder: InputBorder.none,

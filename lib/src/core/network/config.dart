@@ -1,5 +1,7 @@
 import 'package:synclist/src/core/helpers/crashlytic_helper.dart';
 import 'package:synclist/src/core/services/navigaton_services.dart';
+import 'package:synclist/src/features/Auth/data/service/service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -168,11 +170,9 @@ class Config {
           debugPrint('GraphQL error: ${error.message}');
           final extension = Extensions.fromJson(error.extensions!);
           if (extension.originalError?.statusCode == 401) {
-            storage.deleteAll();
-            final context = NavigationService().navigatorKey.currentContext;
-            if (context != null) {
-              NavigationService().navigateToLogin(context);
-            }
+            // Token yenilemeyi dene (async işlem ama ErrorLink senkron olduğu için
+            // token yenileme başlatılır ve sonuç beklenmeden login'e yönlendirilir)
+            _handleGraphQLUnauthenticated();
           }
           CrashlyticsHelper.logError(
             'GraphQL error: ${error.message}',
@@ -207,5 +207,43 @@ class Config {
       ),
       queryRequestTimeout: const Duration(minutes: 10),
     );
+  }
+
+  /// GraphQL tarafında unauthenticated hatası alındığında token yenilemeyi dener
+  /// Başarısız olursa login'e yönlendirir
+  static Future<void> _handleGraphQLUnauthenticated() async {
+    try {
+      // Önce token yenilemeyi dene
+      final authService = AuthService();
+      final refreshSuccess = await authService.refreshToken();
+      
+      if (refreshSuccess) {
+        // Token yenilendi, GraphQL client'ı güncelle
+        final newToken = await storage.read(key: 'access_token');
+        if (newToken != null) {
+          setClient(newToken);
+          if (kDebugMode) {
+            debugPrint('✅ GraphQL token yenilendi');
+          }
+        }
+      } else {
+        // Token yenilenemedi → token'ı sil ve login'e yönlendir
+        await storage.deleteAll();
+        final context = NavigationService().navigatorKey.currentContext;
+        if (context != null) {
+          NavigationService().navigateToLogin(context);
+        }
+      }
+    } catch (e) {
+      // Hata oluştu → token'ı sil ve login'e yönlendir
+      if (kDebugMode) {
+        debugPrint('❌ GraphQL token yenileme hatası: $e');
+      }
+      await storage.deleteAll();
+      final context = NavigationService().navigatorKey.currentContext;
+      if (context != null) {
+        NavigationService().navigateToLogin(context);
+      }
+    }
   }
 }

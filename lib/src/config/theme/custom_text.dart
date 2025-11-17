@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/colors.dart';
 
 /// Typography system for the application
@@ -7,7 +6,7 @@ import '../theme/colors.dart';
 /// All styles can be customized with copyWith
 class CustomText {
   /// The default font family used in the application
-  static const String _defaultFontFamily = 'Urbanist';
+  static const String _defaultFontFamily = 'Inter';
 
   /// Get the base text style with default properties
   static TextStyle _getBaseTextStyle({
@@ -18,7 +17,8 @@ class CustomText {
     TextDecoration? decoration,
     double? letterSpacing,
   }) {
-    return GoogleFonts.urbanist(
+    return TextStyle(
+      fontFamily: _defaultFontFamily,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? AppColors.textPrimary,

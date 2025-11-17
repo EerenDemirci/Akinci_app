@@ -14,11 +14,11 @@ class NetworkBloc extends Bloc<NetworkEvent, NetworkState> {
 
   factory NetworkBloc() => _instance;
 
-  void _observe(event, emit) {
-    NetworkHelper.observeNetwork();
+  Future<void> _observe(NetworkObserve event, Emitter<NetworkState> emit) async {
+    await NetworkHelper.observeNetwork();
   }
 
-  void _notifyStatus(NetworkNotify event, emit) {
-    event.isConnected ? emit(NetworkSuccess()) : emit(NetworkFailure());
+  void _notifyStatus(NetworkNotify event, Emitter<NetworkState> emit) {
+    emit(event.isConnected ? NetworkSuccess() : NetworkFailure());
   }
 }

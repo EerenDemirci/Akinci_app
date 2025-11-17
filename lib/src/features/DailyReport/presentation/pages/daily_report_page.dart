@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:synclist/src/features/DailyReport/presentation/blocs/daily_report_bloc.dart';
 import 'package:synclist/src/features/DailyReport/data/repositories/daily_report_repository.dart';
 
@@ -298,7 +299,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 value: reportData.totalSales,
                 description: '${reportData.transactionCount} işlem',
                 color: const Color(0xFF7B2CBF), // Mor
-                icon: Icons.bar_chart,
+                iconPath: 'assets/icons/chart-simple.svg',
                 currencySymbol: reportData.currencySymbol,
               ),
             ),
@@ -309,7 +310,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 value: reportData.netSales,
                 description: reportData.netSalesDescription,
                 color: const Color(0xFF2196F3), // Mavi
-                icon: Icons.show_chart,
+                iconPath: 'assets/icons/arrow-trend-up.svg',
                 currencySymbol: reportData.currencySymbol,
               ),
             ),
@@ -324,7 +325,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 value: reportData.cashPayment,
                 description: reportData.cashPaymentDescription,
                 color: const Color(0xFF2E7D32), // Yeşil
-                icon: Icons.account_balance_wallet,
+                iconPath: 'assets/icons/money-bills.svg',
                 currencySymbol: reportData.currencySymbol,
               ),
             ),
@@ -335,7 +336,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 value: reportData.cardPayment,
                 description: reportData.cardPaymentDescription,
                 color: const Color(0xFFF59E0B), // Sarı
-                icon: Icons.credit_card,
+                iconPath: 'assets/icons/credit-card (2).svg',
                 currencySymbol: reportData.currencySymbol,
               ),
             ),
@@ -350,7 +351,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
     required double value,
     required String description,
     required Color color,
-    required IconData icon,
+    required String iconPath,
     required String currencySymbol,
   }) {
     return Container(
@@ -380,10 +381,11 @@ class _DailyReportPageState extends State<DailyReportPage> {
                   color: Colors.black87,
                 ),
               ),
-              Icon(
-                icon,
-                color: color,
-                size: 20,
+              SvgPicture.asset(
+                iconPath,
+                width: 20,
+                height: 20,
+                colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
               ),
             ],
           ),

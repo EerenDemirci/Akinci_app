@@ -208,7 +208,7 @@ Future<GoRouter> createRouter() async {
         pageBuilder: (context, state, child) {
           return NoTransitionPage(
             child: Navbar(
-              location: state.matchedLocation,
+              location: state.uri.path,
               child: child,
             ),
           );

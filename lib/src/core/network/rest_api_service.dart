@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:synclist/src/core/network/config.dart';
+import 'package:synclist/src/core/services/navigaton_services.dart';
 import 'package:synclist/src/features/Auth/data/service/service.dart';
 
 class RestApiService {
@@ -35,19 +36,27 @@ class RestApiService {
         onError: (error, handler) async {
           // Eğer skipRetry flag'i varsa, retry mekanizmasını atla
           if (error.requestOptions.extra['skipRetry'] == true) {
-            print('⚠️ skipRetry flag set, skipping retry mechanism');
+            if (kDebugMode) {
+              print('⚠️ skipRetry flag set, skipping retry mechanism');
+            }
             return handler.next(error);
           }
           
-          if (error.type == DioExceptionType.connectionTimeout ||
+          // Sadece timeout ve connection hataları için retry yap
+          // 500 hataları server hatalarıdır, retry yapmak mantıklı değil
+          final shouldRetry = error.type == DioExceptionType.connectionTimeout ||
               error.type == DioExceptionType.receiveTimeout ||
               error.type == DioExceptionType.sendTimeout ||
-              error.response?.statusCode == 500) {
+              error.type == DioExceptionType.connectionError;
+          
+          if (shouldRetry) {
             // Retry logic
             final options = error.requestOptions;
             final retryCount = options.extra['retryCount'] ?? 0;
             if (retryCount < 3) {
-              print('🔄 Retrying request (attempt ${retryCount + 1}/3)');
+              if (kDebugMode) {
+                print('🔄 Retrying request (attempt ${retryCount + 1}/3)');
+              }
               options.extra['retryCount'] = retryCount + 1;
               await Future.delayed(Duration(seconds: (2 * (retryCount + 1)).toInt()));
               try {
@@ -71,11 +80,15 @@ class RestApiService {
                 );
                 return handler.resolve(response);
               } catch (e) {
-                print('❌ Retry failed: $e');
+                if (kDebugMode) {
+                  print('❌ Retry failed: $e');
+                }
                 return handler.next(error);
               }
             } else {
-              print('❌ Max retries reached (3), giving up');
+              if (kDebugMode) {
+                print('❌ Max retries reached (3), giving up');
+              }
             }
           }
           return handler.next(error);
@@ -153,8 +166,9 @@ class RestApiService {
           if (error.requestOptions.path == '/auth/refresh') {
             await Config.storage.delete(key: 'access_token');
             handler.next(error);
+            // Global navigator key ile login'e yönlendir
             try {
-              final context = error.requestOptions.extra['context'];
+              final context = NavigationService().navigatorKey.currentContext;
               if (context != null) {
                 GoRouter.of(context).go('/login');
               }
@@ -184,8 +198,9 @@ class RestApiService {
               // Tekrar deneme de başarısız oldu → login'e yönlendir
               await Config.storage.delete(key: 'access_token');
               handler.next(error);
+              // Global navigator key ile login'e yönlendir
               try {
-                final context = error.requestOptions.extra['context'];
+                final context = NavigationService().navigatorKey.currentContext;
                 if (context != null) {
                   GoRouter.of(context).go('/login');
                 }
@@ -193,14 +208,15 @@ class RestApiService {
             }
           } else {
             // Refresh başarısız → token'ı sil ve login'e yönlendir
-          await Config.storage.delete(key: 'access_token');
-          handler.next(error);
-          try {
-            final context = error.requestOptions.extra['context'];
-            if (context != null) {
-              GoRouter.of(context).go('/login');
-            }
-          } catch (_) {}
+            await Config.storage.delete(key: 'access_token');
+            handler.next(error);
+            // Global navigator key ile login'e yönlendir
+            try {
+              final context = NavigationService().navigatorKey.currentContext;
+              if (context != null) {
+                GoRouter.of(context).go('/login');
+              }
+            } catch (_) {}
           }
         } else if (error.response?.statusCode == 500) {
           // 500 hatası için özel işlem

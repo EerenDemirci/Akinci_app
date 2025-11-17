@@ -1,11 +1,19 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/constant/app_dimensions.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
+  static const String _primaryFontFamily = 'Inter';
+
+  static TextTheme _baseTextTheme() => ThemeData(
+        fontFamily: _primaryFontFamily,
+      ).textTheme;
+
   static ThemeData lightTheme(BuildContext context) {
+    final baseTextTheme = _baseTextTheme();
     return ThemeData(
+      fontFamily: _primaryFontFamily,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi
         foregroundColor: AppColors.white, // Floating Action Button'daki icon rengi
@@ -33,7 +41,8 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: true,
         surfaceTintColor: AppColors.grey200, // AppBar'ın yüzey ton rengi
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: const TextStyle(
+          fontFamily: _primaryFontFamily,
           fontSize: 18,
           color: AppColors.grey300, // AppBar başlık yazı rengi
         ),
@@ -59,7 +68,8 @@ class AppTheme {
         style: ButtonStyle(
           backgroundColor: WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi
           textStyle: WidgetStatePropertyAll(
-            GoogleFonts.inter(
+            const TextStyle(
+              fontFamily: _primaryFontFamily,
               color: AppColors.white, // Yükseltilmiş buton yazı rengi
               fontWeight: FontWeight.w600,
             ),
@@ -69,7 +79,7 @@ class AppTheme {
           ),
         ),
       ),
-      textTheme: GoogleFonts.interTextTheme().apply(
+      textTheme: baseTextTheme.apply(
         bodyColor: AppColors.grey500, // Genel metin rengi
         displayColor: AppColors.black, // Başlık metinlerinin rengi
       ),
@@ -169,7 +179,9 @@ class AppTheme {
   }
 
   static ThemeData darkTheme(BuildContext context) {
+    final baseTextTheme = _baseTextTheme();
     return ThemeData(
+      fontFamily: _primaryFontFamily,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi (karanlık tema)
         foregroundColor: AppColors.black, // Floating Action Button'daki icon rengi (karanlık tema)
@@ -197,7 +209,8 @@ class AppTheme {
         centerTitle: true,
         backgroundColor: AppColors.black, // AppBar arka plan rengi (karanlık tema)
         surfaceTintColor: Colors.grey[900], // AppBar'ın yüzey ton rengi (karanlık tema)
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: const TextStyle(
+          fontFamily: _primaryFontFamily,
           fontSize: 18,
           color: AppColors.white, // AppBar başlık yazı rengi (karanlık tema)
         ),
@@ -223,7 +236,8 @@ class AppTheme {
           backgroundColor:
               WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi (karanlık tema)
           textStyle: WidgetStatePropertyAll(
-            GoogleFonts.inter(
+            const TextStyle(
+              fontFamily: _primaryFontFamily,
               color: AppColors.white, // Yükseltilmiş buton yazı rengi (karanlık tema)
               fontWeight: FontWeight.w600,
             ),
@@ -233,7 +247,7 @@ class AppTheme {
           ),
         ),
       ),
-      textTheme: GoogleFonts.interTextTheme().apply(
+      textTheme: baseTextTheme.apply(
         bodyColor: AppColors.white, // Genel metin rengi (karanlık tema)
         displayColor: AppColors.white, // Başlık metinlerinin rengi (karanlık tema)
       ),
@@ -325,6 +339,46 @@ class AppTheme {
         ),
       ),
       brightness: Brightness.dark,
+    );
+  }
+
+  static CupertinoThemeData cupertinoLightTheme() {
+    const baseTextStyle = TextStyle(
+      fontFamily: _primaryFontFamily,
+    );
+    return CupertinoThemeData(
+      brightness: Brightness.light,
+      primaryColor: AppColors.primary,
+      barBackgroundColor: AppColors.white,
+      scaffoldBackgroundColor: AppColors.primaryBackground,
+      textTheme: CupertinoTextThemeData(
+        textStyle: baseTextStyle.copyWith(color: AppColors.grey500),
+        navTitleTextStyle: baseTextStyle.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColors.grey300,
+        ),
+      ),
+    );
+  }
+
+  static CupertinoThemeData cupertinoDarkTheme() {
+    const baseTextStyle = TextStyle(
+      fontFamily: _primaryFontFamily,
+    );
+    return CupertinoThemeData(
+      brightness: Brightness.dark,
+      primaryColor: AppColors.primary,
+      barBackgroundColor: AppColors.black,
+      scaffoldBackgroundColor: AppColors.black,
+      textTheme: CupertinoTextThemeData(
+        textStyle: baseTextStyle.copyWith(color: AppColors.white),
+        navTitleTextStyle: baseTextStyle.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColors.white,
+        ),
+      ),
     );
   }
 }

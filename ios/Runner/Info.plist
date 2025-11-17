@@ -46,6 +46,8 @@
 	<string>Çekilen fotoğrafları kaydetmek için fotoğraf kütüphanesine erişim gereklidir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galeriden fotoğraf seçmek için fotoğraf kütüphanesine erişim gereklidir.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>İnternet bağlantı durumunu kontrol etmek ve ağ üzerinden senkronizasyon yapabilmek için yerel ağ erişimine ihtiyaç duyuyoruz.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

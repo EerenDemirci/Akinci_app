@@ -50,9 +50,28 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     // Eğer başka bir handler yükleme yapıyorsa bekle
     if (_HomeCache.isLoading) {
+      if (kDebugMode) {
+        print('⏳ Home: Başka bir yükleme devam ediyor, bekleniyor...');
+      }
+      // Maksimum 5 saniye bekle
+      for (int i = 0; i < 50; i++) {
       await Future.delayed(const Duration(milliseconds: 100));
       if (_HomeCache.hasCache) {
+          if (kDebugMode) {
+            print('✅ Home: Cache\'den veri yüklendi (bekleme sonrası)');
+          }
         emit(_HomeCache.cachedData!);
+          return;
+        }
+        if (!_HomeCache.isLoading) {
+          break;
+        }
+      }
+      // Eğer hala yükleniyorsa, yeni bir yükleme başlatma
+      if (_HomeCache.isLoading) {
+        if (kDebugMode) {
+          print('⚠️ Home: Yükleme çok uzun sürdü, işlem iptal ediliyor');
+        }
         return;
       }
     }
@@ -60,18 +79,31 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     _HomeCache.setLoading(true);
     emit(HomeLoading());
     try {
-      // Son satışları çek (en son 10 satış - buton gösterimi için)
-      // UI'da sadece ilk 5'i gösterilecek
-      final recentSalesResponse = await _homeRepository.getRecentSales(10);
-
-      // Mevcut ayın satışlarını çek
       final now = DateTime.now();
+      final previousMonth = DateTime(now.year, now.month - 1, 1);
+      final twoMonthsAgo = DateTime(now.year, now.month - 2, 1);
       
       if (kDebugMode) {
-        print('📅 Mevcut Ay Verisi Çekiliyor: ${now.month}/${now.year}');
+        print('📅 Veriler paralel olarak çekiliyor...');
+        print('   - Mevcut Ay: ${now.month}/${now.year}');
+        print('   - Önceki Ay: ${previousMonth.month}/${previousMonth.year}');
+        print('   - 2 Ay Önce: ${twoMonthsAgo.month}/${twoMonthsAgo.year}');
       }
       
-      final currentMonthResponse = await _homeRepository.getMonthlySales(now);
+      // Tüm verileri paralel olarak çek (performans için)
+      final results = await Future.wait([
+        _homeRepository.getRecentSales(10),
+        _homeRepository.getMonthlySales(now),
+        _homeRepository.getMonthlySales(previousMonth),
+        _homeRepository.getMonthlySales(twoMonthsAgo),
+        _homeRepository.getMonthlyExpenses(now),
+      ]);
+      
+      final recentSalesResponse = results[0] as dynamic;
+      final currentMonthResponse = results[1] as dynamic;
+      final previousMonthResponse = results[2] as dynamic;
+      final twoMonthsAgoResponse = results[3] as dynamic;
+      final currentMonthExpensesResponse = results[4] as dynamic;
       
       // LOG: Mevcut ay response durumu
       if (kDebugMode) {
@@ -85,10 +117,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           print('   Çekilen Satış Sayısı: ${currentMonthResponse.data?.length ?? 0}');
         }
       }
-
-      // Önceki ayın satışlarını çek (büyüme hesaplaması için)
-      final previousMonth = DateTime(now.year, now.month - 1, 1);
-      final previousMonthResponse = await _homeRepository.getMonthlySales(previousMonth);
 
       if (recentSalesResponse != null && recentSalesResponse.success == true) {
         final recentSales = recentSalesResponse.data ?? <ListRetailSalesModel>[];
@@ -172,8 +200,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         double totalRevenue = monthlyTotal; // Mevcut ayın toplam satışları
         double totalExpenses = 0.0;
         
-        // Mevcut ayın işletme giderlerini çek (alış faturaları)
-        final currentMonthExpensesResponse = await _homeRepository.getMonthlyExpenses(now);
+        // Mevcut ayın işletme giderlerini hesapla (zaten paralel çekildi)
         if (currentMonthExpensesResponse != null && currentMonthExpensesResponse.success == true) {
           final expenses = currentMonthExpensesResponse.data ?? [];
           for (var expense in expenses) {
@@ -188,35 +215,51 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         }
         
         // Area chart verileri: Son 3 ay (2 ay önce, 1 ay önce, şu anki ay)
+        // NOT: Tüm veriler zaten paralel çekildi, sadece hesaplama yapıyoruz
         final List<Map<String, dynamic>> monthlyChartData = [];
         final monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
           'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
         
-        for (int i = 2; i >= 0; i--) {
-          final targetDate = DateTime(now.year, now.month - i, 1);
-          final monthName = monthNames[targetDate.month - 1];
-          
-          // Bu ayın satışlarını çek
-          final monthSalesResponse = await _homeRepository.getMonthlySales(targetDate);
-          double monthTotal = 0.0;
-          
-          if (monthSalesResponse != null && monthSalesResponse.success == true) {
-            final monthSales = monthSalesResponse.data ?? [];
-            for (var sale in monthSales) {
-              if (sale.saleDate.year == targetDate.year && 
-                  sale.saleDate.month == targetDate.month) {
-                final amount = double.tryParse(sale.totalAmount) ?? 0.0;
-                monthTotal += amount;
-              }
+        // 2 ay önceki ayın verilerini hesapla (zaten paralel çekildi)
+        double twoMonthsAgoTotal = 0.0;
+        if (twoMonthsAgoResponse != null && twoMonthsAgoResponse.success == true) {
+          final twoMonthsAgoSales = twoMonthsAgoResponse.data ?? [];
+          for (var sale in twoMonthsAgoSales) {
+            if (sale.saleDate.year == twoMonthsAgo.year && 
+                sale.saleDate.month == twoMonthsAgo.month) {
+              final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+              twoMonthsAgoTotal += amount;
             }
           }
-          
-          monthlyChartData.add({
-            'month': monthName,
-            'amount': monthTotal,
-          });
         }
         
+        // Önceki ayın toplamını hesapla (zaten çekilmiş veriden)
+        double previousMonthTotalForChart = 0.0;
+        if (previousMonthResponse != null && previousMonthResponse.success == true) {
+          final previousMonthSalesForChart = previousMonthResponse.data ?? [];
+          for (var sale in previousMonthSalesForChart) {
+            if (sale.saleDate.year == previousMonth.year && 
+                sale.saleDate.month == previousMonth.month) {
+              final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+              previousMonthTotalForChart += amount;
+            }
+          }
+        }
+        
+        // Grafik verilerini oluştur (2 ay önce, 1 ay önce, şu anki ay)
+        monthlyChartData.add({
+          'month': monthNames[twoMonthsAgo.month - 1],
+          'amount': twoMonthsAgoTotal,
+        });
+        monthlyChartData.add({
+          'month': monthNames[previousMonth.month - 1],
+          'amount': previousMonthTotalForChart,
+        });
+        monthlyChartData.add({
+          'month': monthNames[now.month - 1],
+          'amount': monthlyTotal,
+        });
+
         // LOG: Özet
         if (kDebugMode) {
           print('✅ ANA SAYFA VERİLERİ YÜKLENDİ');
@@ -277,17 +320,28 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     _HomeCache.clearCache();
     
     try {
-      // Son satışları çek (en son 10 satış - buton gösterimi için)
-      // UI'da sadece ilk 5'i gösterilecek
-      final recentSalesResponse = await _homeRepository.getRecentSales(10);
-
-      // Mevcut ayın satışlarını çek
       final now = DateTime.now();
-      final currentMonthResponse = await _homeRepository.getMonthlySales(now);
-
-      // Önceki ayın satışlarını çek (büyüme hesaplaması için)
       final previousMonth = DateTime(now.year, now.month - 1, 1);
-      final previousMonthResponse = await _homeRepository.getMonthlySales(previousMonth);
+      final twoMonthsAgo = DateTime(now.year, now.month - 2, 1);
+      
+      if (kDebugMode) {
+        print('🔄 Veriler yenileniyor (paralel)...');
+      }
+      
+      // Tüm verileri paralel olarak çek (performans için)
+      final results = await Future.wait([
+        _homeRepository.getRecentSales(10),
+        _homeRepository.getMonthlySales(now),
+        _homeRepository.getMonthlySales(previousMonth),
+        _homeRepository.getMonthlySales(twoMonthsAgo),
+        _homeRepository.getMonthlyExpenses(now),
+      ]);
+      
+      final recentSalesResponse = results[0] as dynamic;
+      final currentMonthResponse = results[1] as dynamic;
+      final previousMonthResponse = results[2] as dynamic;
+      final twoMonthsAgoResponse = results[3] as dynamic;
+      final currentMonthExpensesResponse = results[4] as dynamic;
 
       if (recentSalesResponse != null && recentSalesResponse.success == true) {
         final recentSales = recentSalesResponse.data ?? <ListRetailSalesModel>[];
@@ -342,8 +396,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         double totalRevenue = monthlyTotal; // Mevcut ayın toplam satışları
         double totalExpenses = 0.0;
         
-        // Mevcut ayın işletme giderlerini çek (alış faturaları)
-        final currentMonthExpensesResponse = await _homeRepository.getMonthlyExpenses(now);
+        // Mevcut ayın işletme giderlerini hesapla (zaten paralel çekildi)
         if (currentMonthExpensesResponse != null && currentMonthExpensesResponse.success == true) {
           final expenses = currentMonthExpensesResponse.data ?? [];
           for (var expense in expenses) {
@@ -358,34 +411,50 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         }
         
         // Area chart verileri: Son 3 ay (2 ay önce, 1 ay önce, şu anki ay)
+        // NOT: Tüm veriler zaten paralel çekildi, sadece hesaplama yapıyoruz
         final List<Map<String, dynamic>> monthlyChartData = [];
         final monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
           'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
         
-        for (int i = 2; i >= 0; i--) {
-          final targetDate = DateTime(now.year, now.month - i, 1);
-          final monthName = monthNames[targetDate.month - 1];
-          
-          // Bu ayın satışlarını çek
-          final monthSalesResponse = await _homeRepository.getMonthlySales(targetDate);
-          double monthTotal = 0.0;
-          
-          if (monthSalesResponse != null && monthSalesResponse.success == true) {
-            final monthSales = monthSalesResponse.data ?? [];
-            for (var sale in monthSales) {
-              if (sale.saleDate.year == targetDate.year && 
-                  sale.saleDate.month == targetDate.month) {
-                final amount = double.tryParse(sale.totalAmount) ?? 0.0;
-                monthTotal += amount;
-              }
+        // 2 ay önceki ayın verilerini hesapla (zaten paralel çekildi)
+        double twoMonthsAgoTotal = 0.0;
+        if (twoMonthsAgoResponse != null && twoMonthsAgoResponse.success == true) {
+          final twoMonthsAgoSales = twoMonthsAgoResponse.data ?? [];
+          for (var sale in twoMonthsAgoSales) {
+            if (sale.saleDate.year == twoMonthsAgo.year && 
+                sale.saleDate.month == twoMonthsAgo.month) {
+              final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+              twoMonthsAgoTotal += amount;
             }
           }
-          
-          monthlyChartData.add({
-            'month': monthName,
-            'amount': monthTotal,
-          });
         }
+        
+        // Önceki ayın toplamını hesapla (zaten çekilmiş veriden)
+        double previousMonthTotalForChart = 0.0;
+        if (previousMonthResponse != null && previousMonthResponse.success == true) {
+          final previousMonthSalesForChart = previousMonthResponse.data ?? [];
+          for (var sale in previousMonthSalesForChart) {
+            if (sale.saleDate.year == previousMonth.year && 
+                sale.saleDate.month == previousMonth.month) {
+              final amount = double.tryParse(sale.totalAmount) ?? 0.0;
+              previousMonthTotalForChart += amount;
+            }
+          }
+        }
+        
+        // Grafik verilerini oluştur (2 ay önce, 1 ay önce, şu anki ay)
+        monthlyChartData.add({
+          'month': monthNames[twoMonthsAgo.month - 1],
+          'amount': twoMonthsAgoTotal,
+        });
+        monthlyChartData.add({
+          'month': monthNames[previousMonth.month - 1],
+          'amount': previousMonthTotalForChart,
+        });
+        monthlyChartData.add({
+          'month': monthNames[now.month - 1],
+          'amount': monthlyTotal,
+        });
 
         if (kDebugMode) {
           print('✅ VERİLER YENİLENDİ');
