@@ -1,19 +1,18 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/constant/app_dimensions.dart';
 
 class AppTheme {
-  static const String _primaryFontFamily = 'Inter';
-
-  static TextTheme _baseTextTheme() => ThemeData(
-        fontFamily: _primaryFontFamily,
-      ).textTheme;
-
   static ThemeData lightTheme(BuildContext context) {
-    final baseTextTheme = _baseTextTheme();
+    final baseTextTheme = GoogleFonts.interTextTheme(ThemeData.light().textTheme).apply(
+      bodyColor: AppColors.grey500,
+      displayColor: AppColors.black,
+    );
+
     return ThemeData(
-      fontFamily: _primaryFontFamily,
+      textTheme: baseTextTheme,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi
         foregroundColor: AppColors.white, // Floating Action Button'daki icon rengi
@@ -41,9 +40,9 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: true,
         surfaceTintColor: AppColors.grey200, // AppBar'ın yüzey ton rengi
-        titleTextStyle: const TextStyle(
-          fontFamily: _primaryFontFamily,
+        titleTextStyle: GoogleFonts.inter(
           fontSize: 18,
+          fontWeight: FontWeight.w600,
           color: AppColors.grey300, // AppBar başlık yazı rengi
         ),
         iconTheme: IconThemeData(
@@ -68,8 +67,7 @@ class AppTheme {
         style: ButtonStyle(
           backgroundColor: WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi
           textStyle: WidgetStatePropertyAll(
-            const TextStyle(
-              fontFamily: _primaryFontFamily,
+            GoogleFonts.inter(
               color: AppColors.white, // Yükseltilmiş buton yazı rengi
               fontWeight: FontWeight.w600,
             ),
@@ -78,10 +76,6 @@ class AppTheme {
             AppColors.white, // Yükseltilmiş buton ön plan rengi (icon ve yazı)
           ),
         ),
-      ),
-      textTheme: baseTextTheme.apply(
-        bodyColor: AppColors.grey500, // Genel metin rengi
-        displayColor: AppColors.black, // Başlık metinlerinin rengi
       ),
       inputDecorationTheme: InputDecorationTheme(
         fillColor: AppColors.white, // Input alanlarının dolgu rengi
@@ -179,9 +173,13 @@ class AppTheme {
   }
 
   static ThemeData darkTheme(BuildContext context) {
-    final baseTextTheme = _baseTextTheme();
+    final baseTextTheme = GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
+      bodyColor: AppColors.white,
+      displayColor: AppColors.white,
+    );
+
     return ThemeData(
-      fontFamily: _primaryFontFamily,
+      textTheme: baseTextTheme,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi (karanlık tema)
         foregroundColor: AppColors.black, // Floating Action Button'daki icon rengi (karanlık tema)
@@ -209,9 +207,9 @@ class AppTheme {
         centerTitle: true,
         backgroundColor: AppColors.black, // AppBar arka plan rengi (karanlık tema)
         surfaceTintColor: Colors.grey[900], // AppBar'ın yüzey ton rengi (karanlık tema)
-        titleTextStyle: const TextStyle(
-          fontFamily: _primaryFontFamily,
+        titleTextStyle: GoogleFonts.inter(
           fontSize: 18,
+          fontWeight: FontWeight.w600,
           color: AppColors.white, // AppBar başlık yazı rengi (karanlık tema)
         ),
         iconTheme: IconThemeData(
@@ -236,8 +234,7 @@ class AppTheme {
           backgroundColor:
               WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi (karanlık tema)
           textStyle: WidgetStatePropertyAll(
-            const TextStyle(
-              fontFamily: _primaryFontFamily,
+            GoogleFonts.urbanist(
               color: AppColors.white, // Yükseltilmiş buton yazı rengi (karanlık tema)
               fontWeight: FontWeight.w600,
             ),
@@ -246,10 +243,6 @@ class AppTheme {
             AppColors.white, // Yükseltilmiş buton ön plan rengi (karanlık tema)
           ),
         ),
-      ),
-      textTheme: baseTextTheme.apply(
-        bodyColor: AppColors.white, // Genel metin rengi (karanlık tema)
-        displayColor: AppColors.white, // Başlık metinlerinin rengi (karanlık tema)
       ),
       inputDecorationTheme: InputDecorationTheme(
         fillColor: AppColors.black, // Input alanlarının dolgu rengi (karanlık tema)
@@ -343,9 +336,7 @@ class AppTheme {
   }
 
   static CupertinoThemeData cupertinoLightTheme() {
-    const baseTextStyle = TextStyle(
-      fontFamily: _primaryFontFamily,
-    );
+    final baseTextStyle = GoogleFonts.inter();
     return CupertinoThemeData(
       brightness: Brightness.light,
       primaryColor: AppColors.primary,
@@ -353,19 +344,27 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.primaryBackground,
       textTheme: CupertinoTextThemeData(
         textStyle: baseTextStyle.copyWith(color: AppColors.grey500),
+        actionTextStyle: baseTextStyle.copyWith(color: AppColors.primary),
+        tabLabelTextStyle: baseTextStyle.copyWith(fontSize: 10),
         navTitleTextStyle: baseTextStyle.copyWith(
           fontSize: 18,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w600, // SemiBold (Inter SemiBold mevcut)
           color: AppColors.grey300,
         ),
+        navLargeTitleTextStyle: baseTextStyle.copyWith(
+          fontSize: 34,
+          fontWeight: FontWeight.bold,
+          color: AppColors.grey300,
+        ),
+        pickerTextStyle: baseTextStyle.copyWith(fontSize: 20, color: AppColors.black),
+        dateTimePickerTextStyle:
+            baseTextStyle.copyWith(fontSize: 20, color: AppColors.black),
       ),
     );
   }
 
   static CupertinoThemeData cupertinoDarkTheme() {
-    const baseTextStyle = TextStyle(
-      fontFamily: _primaryFontFamily,
-    );
+    final baseTextStyle = GoogleFonts.inter();
     return CupertinoThemeData(
       brightness: Brightness.dark,
       primaryColor: AppColors.primary,
@@ -373,11 +372,21 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.black,
       textTheme: CupertinoTextThemeData(
         textStyle: baseTextStyle.copyWith(color: AppColors.white),
+        actionTextStyle: baseTextStyle.copyWith(color: AppColors.primary),
+        tabLabelTextStyle: baseTextStyle.copyWith(fontSize: 10),
         navTitleTextStyle: baseTextStyle.copyWith(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.white,
         ),
+        navLargeTitleTextStyle: baseTextStyle.copyWith(
+          fontSize: 34,
+          fontWeight: FontWeight.bold,
+          color: AppColors.white,
+        ),
+        pickerTextStyle: baseTextStyle.copyWith(fontSize: 20, color: AppColors.white),
+        dateTimePickerTextStyle:
+            baseTextStyle.copyWith(fontSize: 20, color: AppColors.white),
       ),
     );
   }

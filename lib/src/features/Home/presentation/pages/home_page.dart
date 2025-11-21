@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../bloc/home_bloc.dart';
 import '../../../Retail/data/models/list_retail_sales_model.dart';
 
@@ -68,7 +69,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   children: [
                     Text(
                       state.message,
-                      style: TextStyle(color: Colors.red[600]),
+                      style: GoogleFonts.inter(color: Colors.red[600]),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
@@ -130,7 +131,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         Text(
           '$currentMonth Verileri',
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 16,
             color: Colors.grey[600],
             fontWeight: FontWeight.w500,
@@ -141,10 +142,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         Text(
           '$currencySymbol ${state.monthlyTotalAmount.toStringAsFixed(2)}',
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 32,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF2E7D32),
+            color: const Color(0xFF2E7D32),
           ),
         ),
         const SizedBox(height: 8),
@@ -170,7 +171,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   const SizedBox(width: 4),
                   Text(
                     '${state.growthPercentage!.toStringAsFixed(2)}%',
-                    style: TextStyle(
+                    style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: state.growthPercentage! >= 0 ? const Color(0xFF2E7D32) : Colors.red,
@@ -248,7 +249,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       ),
                       child: Text(
                         lastThreeMonths[index],
-                        style: TextStyle(
+                        style: GoogleFonts.inter(
                           color: index == 2 ? Colors.white : Colors.grey[600],
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
@@ -270,7 +271,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   final currencySymbol = state.currency == 'TRY' ? '₺' : state.currency == 'USD' ? '\$' : state.currency == 'EUR' ? '€' : '₺';
                   return Text(
                     '$currencySymbol${amount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                    style: TextStyle(
+                    style: GoogleFonts.inter(
                       color: Colors.grey[600],
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
@@ -345,9 +346,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Başlık
-        const Text(
+        Text(
           'Son Satışlar',
-          style: TextStyle(
+          style: GoogleFonts.inter(
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
@@ -421,7 +422,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             child: Center(
                               child: Text(
                                 tab,
-                                style: TextStyle(
+                                style: GoogleFonts.inter(
                                   color: isSelected
                                       ? Colors.white
                                       : Colors.grey[600],
@@ -460,7 +461,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         child: Center(
           child: Text(
             'Henüz satış bulunmuyor',
-            style: TextStyle(
+            style: GoogleFonts.inter(
               color: Colors.grey[600],
               fontSize: 14,
             ),
@@ -538,7 +539,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     // Satış ID (bold)
                     Text(
                       sale.saleNumber,
-                      style: const TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
@@ -548,7 +549,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     // Müşteri adı
                     Text(
                       sale.customer.fullName,
-                      style: TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 14,
                         color: Colors.grey[600],
                         fontWeight: FontWeight.w400,
@@ -558,7 +559,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     // Tarih
                     Text(
                       formattedDate,
-                      style: TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 13,
                         color: Colors.grey[500],
                       ),
@@ -573,10 +574,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   // Tutar
                   Text(
                     '$currencySymbol${amount.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}',
-                    style: const TextStyle(
+                    style: GoogleFonts.inter(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E7D32),
+                      color: const Color(0xFF2E7D32),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -589,10 +590,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ),
                     child: Text(
                       statusLabel,
-                      style: const TextStyle(
+                      style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2E7D32),
+                        color: const Color(0xFF2E7D32),
                       ),
                     ),
                   ),
@@ -622,9 +623,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
+                child: Text(
                   'Daha Fazla',
-                  style: TextStyle(
+                  style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -657,7 +658,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         value: revenuePercent,
         title: total > 0 ? '${revenuePercent.toStringAsFixed(0)}%' : '0%',
         radius: 60,
-        titleStyle: const TextStyle(
+        titleStyle: GoogleFonts.inter(
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -668,7 +669,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         value: expensesPercent,
         title: total > 0 ? '${expensesPercent.toStringAsFixed(0)}%' : '0%',
         radius: 60,
-        titleStyle: const TextStyle(
+        titleStyle: GoogleFonts.inter(
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: Colors.white,
@@ -740,7 +741,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           Expanded(
                             child: Text(
                               item['label'] as String,
-                              style: TextStyle(
+                              style: GoogleFonts.inter(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.grey[700],
@@ -753,7 +754,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         padding: const EdgeInsets.only(left: 20, top: 2),
                         child: Text(
                           '$currencySymbol ${(item['amount'] as double).toStringAsFixed(2).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                          style: TextStyle(
+                          style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: Colors.grey[600],

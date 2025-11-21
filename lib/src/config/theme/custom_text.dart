@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme/colors.dart';
 
 /// Typography system for the application
 /// Provides predefined text styles that can be used throughout the app
 /// All styles can be customized with copyWith
 class CustomText {
-  /// The default font family used in the application
-  static const String _defaultFontFamily = 'Inter';
-
   /// Get the base text style with default properties
   static TextStyle _getBaseTextStyle({
     required double fontSize,
@@ -17,8 +15,7 @@ class CustomText {
     TextDecoration? decoration,
     double? letterSpacing,
   }) {
-    return TextStyle(
-      fontFamily: _defaultFontFamily,
+    return GoogleFonts.inter(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? AppColors.textPrimary,
@@ -75,21 +72,21 @@ class CustomText {
   /// Title text styles
   static TextStyle titleLarge({Color? color}) => _getBaseTextStyle(
         fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w600, // SemiBold
         color: color,
         height: 1.4,
       );
 
   static TextStyle titleMedium({Color? color}) => _getBaseTextStyle(
         fontSize: 20,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w600, // SemiBold
         color: color,
         height: 1.4,
       );
 
   static TextStyle titleSmall({Color? color}) => _getBaseTextStyle(
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w600, // SemiBold
         color: color,
         height: 1.4,
       );

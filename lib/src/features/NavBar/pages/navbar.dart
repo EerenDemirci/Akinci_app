@@ -1,6 +1,7 @@
 import 'dart:ui';
-import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
+// import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -18,8 +19,6 @@ class Navbar extends StatefulWidget {
 }
 
 class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
-  static const Color _selectedNavColor = Color(0xFF2E7D32);
-  static const Color _unselectedNavColor = Colors.grey;
   int _currentIndex = 0;
   bool _isSelectionMode = false;
   bool _isSidebarOpen = false;
@@ -33,52 +32,12 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
     'Gün Sonu Raporu',
   ];
 
-  List<AdaptiveNavigationDestination> get _navigationDestinations => const [
-        AdaptiveNavigationDestination(
-          icon: 'house',
-          selectedIcon: 'house.fill',
-          label: '',
-        ),
-        AdaptiveNavigationDestination(
-          icon: 'cart',
-          selectedIcon: 'cart.fill',
-          label: '',
-        ),
-        AdaptiveNavigationDestination(
-          icon: 'doc.text',
-          selectedIcon: 'doc.text.fill',
-          label: '',
-        ),
-        AdaptiveNavigationDestination(
-          icon: 'chart.bar',
-          selectedIcon: 'chart.bar.fill',
-          label: '',
-        ),
-        AdaptiveNavigationDestination(
-          icon: 'chart.pie',
-          selectedIcon: 'chart.pie.fill',
-          label: '',
-        ),
-      ];
-
   Widget _buildMenuButton(BuildContext context) {
-    if (PlatformInfo.isIOS) {
-      return IconButton(
-        icon: const Icon(
-          CupertinoIcons.line_horizontal_3,
-          color: Colors.black87,
-        ),
-        onPressed: _toggleSidebar,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(),
-      );
-    }
-
     return IconButton(
       icon: SvgPicture.asset(
         'assets/icons/menu.svg',
-        width: 24,
-        height: 12,
+        width: 32, // SVG boyutuna göre ayarlandı
+        height: 16, // SVG boyutuna göre ayarlandı
         colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
       ),
       onPressed: _toggleSidebar,
@@ -437,85 +396,76 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
     );
   }
 
-  AdaptiveAppBar? _buildAppBar() {
+  PreferredSizeWidget? _buildAppBar() {
     if (_isSidebarOpen) return null;
 
-    final bool useNativeToolbar = PlatformInfo.isIOS26OrHigher();
     final pageTitle = _getPageTitle();
 
-    // iOS 26+ için native toolbar kullan - title tıklanabilir olacak (overlay ile)
-    if (PlatformInfo.isIOS && useNativeToolbar) {
-      return AdaptiveAppBar(
-        title: pageTitle, // Native toolbar'da gösterilecek
-        useNativeToolbar: true,
-        leading: null, // Soldaki menü butonunu kaldırıyoruz
-        actions: [
-          AdaptiveAppBarAction(
-            iosSymbol: 'bell',
-            icon: Icons.notifications_none_outlined,
-            onPressed: () {
-              // TODO: Bildirimler sayfasına yönlendir
-            },
-          ),
-        ],
-      );
-    }
-
-    // iOS <26 için custom CupertinoNavigationBar - title tıklanabilir değil
-    if (PlatformInfo.isIOS) {
-      return AdaptiveAppBar(
-        title: pageTitle,
-        useNativeToolbar: false,
-        leading: _buildMenuButton(context), // iOS <26 için solda menü butonu
-        cupertinoNavigationBar: CupertinoNavigationBar(
-          automaticallyImplyLeading: false,
-          leading: _buildMenuButton(context),
-          middle: Text(
-            pageTitle,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
-          ),
-          trailing: CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: () {
-              // TODO: Bildirimler sayfasına yönlendir
-            },
-            child: const Icon(
-              CupertinoIcons.bell,
-              color: Colors.black87,
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Android için Material AppBar - title ortada
-    return AdaptiveAppBar(
-      title: pageTitle,
-      useNativeToolbar: false,
-      leading: _buildMenuButton(context),
-      appBar: AppBar(
+    // iOS için
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return CupertinoNavigationBar(
+        backgroundColor: Colors.white.withOpacity(0.7), // Yarısaydam arka plan
         automaticallyImplyLeading: false,
         leading: _buildMenuButton(context),
-        title: Text(
+        border: null, // Alt çizgiyi kaldır
+        middle: Text(
           pageTitle,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 18,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500, // Kalınlık burada 600 (SemiBold)
+            color: Colors.black87,
           ),
         ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_outlined),
-            onPressed: () {
-              // TODO: Bildirimler sayfasına yönlendir
-            },
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () {
+            // TODO: Bildirimler sayfasına yönlendir
+          },
+          child: SvgPicture.asset(
+            'assets/icons/bell (2).svg',
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
           ),
-        ],
+        ),
+      );
+    }
+
+    // Android için Material AppBar
+    return AppBar(
+      automaticallyImplyLeading: false,
+      leading: _buildMenuButton(context),
+      title: Text(
+        pageTitle,
+        style: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      centerTitle: true,
+      actions: [
+        IconButton(
+          icon: SvgPicture.asset(
+            'assets/icons/bell.svg',
+            width: 24,
+            height: 24,
+            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          ),
+          onPressed: () {
+            // TODO: Bildirimler sayfasına yönlendir
+          },
+        ),
+      ],
+      // Liquid Glass etkisi
+      backgroundColor: Colors.white.withOpacity(0.7),
+      elevation: 0,
+      flexibleSpace: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(color: Colors.transparent),
+        ),
       ),
     );
   }
@@ -523,61 +473,43 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final bool showBottomNavigation = !_isSelectionMode && !_isSidebarOpen;
-    final int? selectedIndex = _currentIndex >= 0 ? _currentIndex : null;
-    final bool useNativeToolbar = PlatformInfo.isIOS26OrHigher();
-    final bool isIOS = PlatformInfo.isIOS;
 
-    // Body'yi direkt widget.child olarak veriyoruz
-    // AdaptiveScaffold bunu StatefulNavigationShell olarak algılamalı
-    // NotificationListener wrapper'ı StatefulNavigationShell'i gizliyor,
-    // bu yüzden kaldırdık (geçici olarak SelectionModeNotification devre dışı)
     return Stack(
       children: [
-        NotificationListener<SelectionModeNotification>(
-          onNotification: (notification) {
-            _updateSelectionMode(notification.isSelectionMode);
-            return true;
-          },
-          child: AdaptiveScaffold(
-            appBar: _buildAppBar(),
-            body: _buildBody(), // widget.child direkt veriliyor
-            bottomNavigationBar: showBottomNavigation
-                ? AdaptiveBottomNavigationBar(
-                    items: _navigationDestinations,
-                    selectedIndex: selectedIndex,
-                    onTap: _goOtherTab,
-                    useNativeBottomBar: false, // GoRouter ile uyumlu olması için false
-                    selectedItemColor: _selectedNavColor,
-                    unselectedItemColor: _unselectedNavColor,
-                    bottomNavigationBar: _buildBottomNavBar(),
-                  )
-                : null,
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          // Body'yi barların arkasına taşır (Liquid Glass için kritik)
+          extendBody: true, 
+          extendBodyBehindAppBar: true,
+          
+          // 1. AppBar
+          appBar: _buildAppBar(),
+          
+          // 2. Body (İçerik)
+          body: NotificationListener<SelectionModeNotification>(
+            onNotification: (notification) {
+              _updateSelectionMode(notification.isSelectionMode);
+              return true;
+            },
+            child: _buildBody(),
           ),
+          
+          // 3. BottomNavigationBar
+          // Scaffold içinde render edilirse, extendBody: true olduğu için içerik arkasına uzanır.
+          // showBottomNavigation kontrolü önemli.
+          bottomNavigationBar: showBottomNavigation
+              ? _buildBottomNavBar()
+              : null,
         ),
+
         // Sidebar overlay - body'nin üstüne gelir
         _buildSidebarOverlay(),
-        // iOS 26+ için title'ın üzerine tıklanabilir overlay ekle
-        if (isIOS && useNativeToolbar && !_isSidebarOpen)
-          Positioned(
-            top: MediaQuery.of(context).padding.top,
-            left: 0,
-            right: 0,
-            height: 44, // Toolbar yüksekliği
-            child: Center(
-              child: GestureDetector(
-                onTap: () {
-                  // Title'a tıklayınca sidebar açılır
-                  HapticFeedback.mediumImpact();
-                  _toggleSidebar();
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 44,
-                  color: Colors.transparent, // Tıklanabilir alan
-                ),
-              ),
-            ),
-          ),
+        
+        // iOS 26+ native toolbar olmadığı için overlay'e gerek yok ama
+        // AppBar'ın şeffaf olduğu durumlarda title'a basıldığında sidebar açılması
+        // isteniyorsa benzer bir mantık kullanılabilir.
+        // Şimdilik native toolbar mantığını kaldırıyoruz çünkü custom AppBar kullanıyoruz.
+
         // Sidebar en üste, tüm öğelerin üstüne gelecek
         Sidebar(
           isOpen: _isSidebarOpen,
