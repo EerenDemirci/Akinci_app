@@ -338,6 +338,8 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
+                                    height: 1.5,
+                                    letterSpacing: -0.2,
                                     color: Color(0xFF2E7D32),
                                   ),
                                 ),
@@ -447,6 +449,8 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
+                                  height: 1.5,
+                                  letterSpacing: -0.2,
                                   color: Colors.white,
                                 ),
                               ),
@@ -460,6 +464,8 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
+                                  height: 1.5,
+                                  letterSpacing: -0.2,
                                   color: Colors.white,
                                 ),
                               ),
@@ -531,6 +537,8 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
                             style: TextStyle(
                               color: Colors.grey[600],
                               fontSize: 16,
+                              height: 1.2,
+                              letterSpacing: 0.3,
                             ),
                           ),
                           if (isSearching) ...[
@@ -540,6 +548,8 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
                               style: TextStyle(
                                 color: Colors.grey[500],
                                 fontSize: 14,
+                                height: 1.5,
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ],
@@ -622,8 +632,9 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
+                height: 1.2,
+                letterSpacing: -0.5,
                 color: Colors.black87,
-                height: 1.5, // Satır yüksekliği
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -810,9 +821,13 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
     showDialog(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true, // Root navigator kullan
       builder: (dialogBuildContext) {
         dialogContext = dialogBuildContext;
-        return const Center(child: CircularProgressIndicator());
+        return WillPopScope(
+          onWillPop: () async => false, // Geri tuşuyla kapatmayı engelle
+          child: const Center(child: CircularProgressIndicator()),
+        );
       },
     );
 
@@ -894,14 +909,30 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
         print('[LOG]    BarcodeData: ${barcodeData != null ? "var" : "null"}');
         print('[LOG]    Product: ${barcodeData?.product != null ? "var" : "null"}');
         
+        // Loading dialog'u kapat
+        if (dialogContext != null && mounted) {
+          try {
+            Navigator.of(dialogContext!, rootNavigator: true).pop();
+            print('[LOG] ✅ Loading dialog kapatıldı (ürün bulunamadı)');
+          } catch (e) {
+            print('[LOG] ⚠️ Loading dialog kapatılamadı: $e');
+          }
+        }
+        
+        // Hata mesajını göster (güvenli şekilde)
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Bu barkod için ürün bulunamadı'),
-              backgroundColor: Colors.orange,
-              duration: Duration(seconds: 2),
-            ),
-          );
+          try {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Bu barkod için ürün bulunamadı'),
+                backgroundColor: Colors.orange,
+                duration: Duration(seconds: 2),
+              ),
+            );
+            print('[LOG] ✅ Hata mesajı gösterildi');
+          } catch (e) {
+            print('[LOG] ⚠️ ScaffoldMessenger hatası: $e');
+          }
         }
         return;
       }
@@ -937,18 +968,32 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       final newQuantity = _selectedQuantities[product.id] ?? 0;
       print('[LOG]    Yeni Toplam Miktar: $newQuantity');
 
+      // Loading dialog'u kapat
+      if (dialogContext != null && mounted) {
+        try {
+          Navigator.of(dialogContext!, rootNavigator: true).pop();
+          print('[LOG] ✅ Loading dialog kapatıldı (başarılı)');
+        } catch (e) {
+          print('[LOG] ⚠️ Loading dialog kapatılamadı: $e');
+        }
+      }
+      
       // Başarı mesajı göster
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${product.name} sepete eklendi (${quantity} adet)',
+        try {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '${product.name} sepete eklendi (${quantity} adet)',
+              ),
+              backgroundColor: Colors.green,
+              duration: const Duration(seconds: 2),
             ),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        print('[LOG] ✅ Başarı mesajı gösterildi');
+          );
+          print('[LOG] ✅ Başarı mesajı gösterildi');
+        } catch (e) {
+          print('[LOG] ⚠️ ScaffoldMessenger hatası (başarı mesajı): $e');
+        }
       }
 
       // Ürün listesini güncelle (yeni ürün eklenmiş olabilir)
@@ -998,13 +1043,32 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       if (mounted) {
         final errorMessage = e.toString().length > 100 ? e.toString().substring(0, 100) + "..." : e.toString();
         print('[LOG] 📱 Kullanıcıya hata mesajı gösteriliyor: $errorMessage');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Barkod okunurken bir hata oluştu: $errorMessage'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        try {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Barkod okunurken bir hata oluştu: $errorMessage'),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+          print('[LOG] ✅ Hata mesajı gösterildi');
+        } catch (scaffoldError) {
+          print('[LOG] ⚠️ ScaffoldMessenger hatası: $scaffoldError');
+          // Alternatif: Root navigator ile dene
+          try {
+            if (dialogContext != null) {
+              ScaffoldMessenger.of(dialogContext!).showSnackBar(
+                SnackBar(
+                  content: Text('Barkod okunurken bir hata oluştu: $errorMessage'),
+                  backgroundColor: Colors.red,
+                  duration: const Duration(seconds: 3),
+                ),
+              );
+            }
+          } catch (_) {
+            print('[LOG] ⚠️ Alternatif ScaffoldMessenger de başarısız');
+          }
+        }
       }
     }
   }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/models/list_products_model.dart';
 import '../widgets/customer_selection_sheet.dart';
 import '../widgets/cashier_selection_sheet.dart';
+import '../../data/repositories/fast_sale_repository.dart';
 
 class CartPage extends StatefulWidget {
   final Map<int, int> cartItems; // productId -> quantity (int olarak)
@@ -27,6 +29,7 @@ class _CartPageState extends State<CartPage> {
   // Kasa durumu
   bool _isCashierOpen = false;
   String _selectedCashier = 'Varsayılan Kasa';
+  int? _selectedCashBoxId;
 
   // Sepetteki indirim
   double _cartDiscount = 0.0;
@@ -37,11 +40,76 @@ class _CartPageState extends State<CartPage> {
   // Sepet miktarları (state olarak tutuluyor - güncellemeler burada yapılacak)
   late Map<int, int> _cartItems;
   
+  final FastSaleRepository _repository = FastSaleRepository();
+  
   @override
   void initState() {
     super.initState();
     // Widget'tan gelen cartItems'ı kopyala (state için)
     _cartItems = Map<int, int>.from(widget.cartItems);
+    // Son seçilen kasayı yükle
+    _loadLastSelectedCashier();
+  }
+  
+  Future<void> _loadLastSelectedCashier() async {
+    try {
+      print('🔵 [CartPage] _loadLastSelectedCashier başladı...');
+      final prefs = await SharedPreferences.getInstance();
+      final lastCashBoxId = prefs.getInt('last_selected_cash_box_id');
+      print('🔵 [CartPage] Son seçilen kasa ID: $lastCashBoxId');
+      
+      // Kasaları çek
+      final cashBoxesResponse = await _repository.getListCashBoxes();
+      
+      if (cashBoxesResponse != null && cashBoxesResponse.success == true) {
+        final cashBoxes = cashBoxesResponse.data ?? [];
+        print('🔵 [CartPage] ${cashBoxes.length} kasa bulundu');
+        
+        if (cashBoxes.isEmpty) {
+          print('⚠️ [CartPage] Hiç kasa yok!');
+          return;
+        }
+        
+        // Varsayılan kasayı bul (ismi "Varsayılan" içeren)
+        final defaultCashBox = cashBoxes.firstWhere(
+          (c) => c.name.contains('Varsayılan'),
+          orElse: () => cashBoxes.first,
+        );
+        print('🔵 [CartPage] Varsayılan kasa: ${defaultCashBox.name} (ID: ${defaultCashBox.id})');
+        
+        // Eğer daha önce işlem yapıldıysa (lastCashBoxId varsa)
+        if (lastCashBoxId != null) {
+          // Son seçilen kasayı bul
+          final lastCashBox = cashBoxes.firstWhere(
+            (c) => c.id == lastCashBoxId,
+            orElse: () => defaultCashBox,
+          );
+          print('🔵 [CartPage] Son işlem yapılan kasa: ${lastCashBox.name} (ID: ${lastCashBox.id}, active: ${lastCashBox.hasActiveSession})');
+          
+          if (mounted) {
+            setState(() {
+              _selectedCashBoxId = lastCashBox.id;
+              _selectedCashier = lastCashBox.name;
+              _isCashierOpen = lastCashBox.hasActiveSession;
+            });
+            print('✅ [CartPage] State güncellendi (son işlem yapılan kasa)');
+          }
+        } else {
+          // İlk açılış - varsayılan kasayı göster
+          print('🔵 [CartPage] İlk açılış - varsayılan kasa gösteriliyor');
+          if (mounted) {
+            setState(() {
+              _selectedCashBoxId = defaultCashBox.id;
+              _selectedCashier = defaultCashBox.name;
+              _isCashierOpen = defaultCashBox.hasActiveSession;
+            });
+            print('✅ [CartPage] State güncellendi (varsayılan kasa)');
+          }
+        }
+      }
+    } catch (e) {
+      print('❌ [CartPage] Kasa bilgisi yüklenirken hata: $e');
+    }
   }
 
   void _showCustomerSelection() {
@@ -83,19 +151,48 @@ class _CartPageState extends State<CartPage> {
         ),
         child: CashierSelectionSheet(
           isCashierOpen: _isCashierOpen,
-          onCashierSelected: (cashier, openingBalance) {
+          selectedCashBoxId: _selectedCashBoxId,
+          onCashierSelected: (cashier, openingBalance) async {
             if (cashier != null) {
+              print('🔵 [CartPage] onCashierSelected çağrıldı: ${cashier.name}, active: ${cashier.hasActiveSession}');
+              
+              // ÖNCE setState yap (UI hemen güncellenir)
               setState(() {
+                _selectedCashBoxId = cashier.id;
                 _selectedCashier = cashier.name;
                 _isCashierOpen = cashier.hasActiveSession;
               });
+              print('✅ [CartPage] State güncellendi');
+              
+              // SONRA locale kaydet (arka planda)
+              try {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setInt('last_selected_cash_box_id', cashier.id);
+                print('✅ [CartPage] SharedPreferences\'a kaydedildi: ${cashier.id}');
+              } catch (e) {
+                print('⚠️ [CartPage] SharedPreferences kayıt hatası: $e');
+              }
             }
           },
-          onCloseDay: () {
+          onCloseDay: () async {
+            print('🔵 [CartPage] onCloseDay çağrıldı');
+            
+            // ÖNCE setState yap
             setState(() {
               _isCashierOpen = false;
-              _selectedCashier = 'Varsayılan Kasa'; // Reset
             });
+            print('✅ [CartPage] State güncellendi (kasa kapatıldı)');
+            
+            // SONRA locale kaydet
+            if (_selectedCashBoxId != null) {
+              try {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setInt('last_selected_cash_box_id', _selectedCashBoxId!);
+                print('✅ [CartPage] SharedPreferences\'a kaydedildi (kapatılan kasa): $_selectedCashBoxId');
+              } catch (e) {
+                print('⚠️ [CartPage] SharedPreferences kayıt hatası: $e');
+              }
+            }
           },
         ),
       ),

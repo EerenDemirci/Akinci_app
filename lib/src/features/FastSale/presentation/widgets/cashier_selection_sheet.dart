@@ -25,12 +25,14 @@ class Cashier {
 
 class CashierSelectionSheet extends StatefulWidget {
   final bool isCashierOpen;
+  final int? selectedCashBoxId; // Dışarıdan gelen seçili kasa ID'si
   final void Function(Cashier? cashier, double openingBalance)? onCashierSelected;
   final VoidCallback? onCloseDay;
 
   const CashierSelectionSheet({
     super.key,
     this.isCashierOpen = false,
+    this.selectedCashBoxId,
     this.onCashierSelected,
     this.onCloseDay,
   });
@@ -96,49 +98,93 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
           );
         }).toList();
 
-        // Eğer kasa seçiliyse ve aktif session varsa, o kasa seçili olsun
-        if (widget.isCashierOpen) {
-          final cashierWithSession = cashiers.firstWhere(
+        // İlk kasayı seç - öncelik sırası:
+        // 1. Eğer dışarıdan seçili kasa ID'si geldiyse onu seç
+        // 2. Eğer gelmemişse ve kasa açıksa, aktif session'lı kasayı seç
+        // 3. Hiçbiri yoksa ilk kasayı seç
+        final Cashier selectedCashier;
+        
+        if (widget.selectedCashBoxId != null) {
+          // Dışarıdan gelen ID'ye göre seç
+          selectedCashier = cashiers.firstWhere(
+            (c) => c.id == widget.selectedCashBoxId,
+            orElse: () => cashiers.first,
+          );
+        } else if (widget.isCashierOpen) {
+          // Aktif session'lı kasayı seç
+          selectedCashier = cashiers.firstWhere(
             (c) => c.hasActiveSession,
             orElse: () => cashiers.first,
           );
-          _selectedCashBoxId = cashierWithSession.id;
-          _selectedCashierName = cashierWithSession.name;
+        } else {
+          // Varsayılan kasayı seç (ismi "Varsayılan" içeren)
+          selectedCashier = cashiers.firstWhere(
+            (c) => c.name.contains('Varsayılan'),
+            orElse: () => cashiers.first,
+          );
         }
-
-        print('✅ [_loadCashiers] ${cashiers.length} kasa yüklendi');
-        setState(() {
-          _cashiers = cashiers;
-          // Tüm kasaları göster (aktif session durumuna göre filtreleme yapmıyoruz)
-          _filteredCashiers = cashiers;
-          // İlk kasayı seç
-          if (_filteredCashiers.isNotEmpty) {
-            _selectedCashierName = _filteredCashiers[0].name;
-            _selectedCashBoxId = _filteredCashiers[0].id;
+        
+        _selectedCashBoxId = selectedCashier.id;
+        _selectedCashierName = selectedCashier.name;
+        
+        // Seçili kasanın indeksini bul
+        final selectedIndex = cashiers.indexWhere((c) => c.id == selectedCashier.id);
+        print('✅ [_loadCashiers] ${cashiers.length} kasa yüklendi, seçili: ${selectedCashier.name} (index: $selectedIndex)');
+        
+        if (mounted) {
+          setState(() {
+            _cashiers = cashiers;
+            // Tüm kasaları göster (aktif session durumuna göre filtreleme yapmıyoruz)
+            _filteredCashiers = cashiers;
+            // Seçili kasanın indeksini güncelle
+            _currentIndex = selectedIndex >= 0 ? selectedIndex : 0;
+            if (setLoadingState) {
+              _isLoading = false;
+              print('🔵 [_loadCashiers] Loading state kapatıldı: _isLoading = false');
+            }
+          });
+          
+          // PageController'ı seçili kasaya kaydır (PostFrameCallback ile güvenli)
+          if (selectedIndex >= 0) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _pageController.hasClients) {
+                try {
+                  _pageController.jumpToPage(selectedIndex);
+                  print('✅ [_loadCashiers] PageController ${selectedIndex}. sayfaya kaydırıldı');
+                } catch (e) {
+                  print('⚠️ [_loadCashiers] PageController kaydırma hatası: $e');
+                }
+              }
+            });
           }
-          if (setLoadingState) {
-            _isLoading = false;
-            print('🔵 [_loadCashiers] Loading state kapatıldı: _isLoading = false');
-          }
-        });
-        print('✅ [_loadCashiers] Başarıyla tamamlandı - _isLoading: $_isLoading');
+          
+          print('✅ [_loadCashiers] Başarıyla tamamlandı - _isLoading: $_isLoading, _currentIndex: $_currentIndex');
+        } else {
+          print('⚠️ [_loadCashiers] Widget dispose olmuş, setState atlandı');
+        }
       } else {
         print('❌ [_loadCashiers] API hatası: ${cashBoxesResponse?.message}');
-        setState(() {
-          _errorMessage = cashBoxesResponse?.message ?? 'Kasalar yüklenirken bir hata oluştu';
-          if (setLoadingState) {
-            _isLoading = false;
-          }
-        });
+        if (mounted) {
+          setState(() {
+            _errorMessage = cashBoxesResponse?.message ?? 'Kasalar yüklenirken bir hata oluştu';
+            if (setLoadingState) {
+              _isLoading = false;
+            }
+          });
+        }
       }
     } catch (e) {
       print('❌ [_loadCashiers] Exception: $e');
-      setState(() {
-        _errorMessage = 'Kasalar yüklenirken bir hata oluştu: $e';
-        if (setLoadingState) {
-          _isLoading = false;
-        }
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Kasalar yüklenirken bir hata oluştu: $e';
+          if (setLoadingState) {
+            _isLoading = false;
+          }
+        });
+      } else {
+        print('⚠️ [_loadCashiers] Widget dispose olmuş (catch), setState atlandı');
+      }
     }
   }
 
@@ -178,18 +224,17 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       _isOpeningDay = true;
     });
 
-    // Loading dialog göster
-    print('🔵 [LOADER] showDialog çağrılıyor...');
-    bool dialogShown = false;
-    showDialog(
+    // Loading dialog göster - ROOT NAVIGATOR ile aç
+    print('🔵 [LOADER] showDialog çağrılıyor (ROOT NAVIGATOR)...');
+    showDialog<bool>(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true, // ← EN ÖNEMLİSİ BU!
       builder: (dialogCtx) {
         print('🔵 [LOADER] Dialog builder çağrıldı');
-        dialogShown = true;
         return WillPopScope(
           onWillPop: () async {
-            print('⚠️ [LOADER] WillPopScope - geri tuşu engellenedi');
+            print('⚠️ [LOADER] WillPopScope - geri tuşu engellendi');
             return false;
           },
           child: const Center(child: CircularProgressIndicator()),
@@ -199,7 +244,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
     
     // Dialog'un açılmasını bekle
     await Future.delayed(const Duration(milliseconds: 100));
-    print('🔵 [LOADER] Dialog açıldı mı: $dialogShown');
+    print('🔵 [LOADER] Dialog açıldı');
     
     // Navigator stack'i kontrol et
     if (mounted) {
@@ -233,11 +278,11 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       if (existingSession != null) {
         print('⚠️ [LOADER] Zaten açık session var, dialog kapatılıyor...');
         if (mounted) {
-          // Loading dialog'u kapat
+          // Loading dialog'u ROOT NAVIGATOR ile kapat
           try {
-            print('🔵 [LOADER] Navigator.pop() çağrılıyor (normal navigator)...');
-            Navigator.of(context).pop();
-            print('✅ [LOADER] Dialog kapatıldı');
+            print('🔵 [LOADER] Navigator.pop() çağrılıyor (ROOT navigator)...');
+            Navigator.of(context, rootNavigator: true).pop();
+            print('✅ [LOADER] Dialog kapatıldı (ROOT NAVIGATOR)');
             await Future.delayed(const Duration(milliseconds: 50)); // Pop işleminin tamamlanmasını bekle
           } catch (navError) {
             print('❌ [LOADER] Dialog kapatılamadı: $navError');
@@ -297,9 +342,9 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
           final canPopRoot = Navigator.of(context, rootNavigator: true).canPop();
           print('🔵 [LOADER] Kapatma öncesi - Normal canPop: $canPopNormal, Root canPop: $canPopRoot');
           
-          // Dialog'u kapat
-          Navigator.of(context).pop();
-          print('✅ [LOADER] Dialog kapatıldı');
+          // Dialog'u ROOT NAVIGATOR ile kapat
+          Navigator.of(context, rootNavigator: true).pop();
+          print('✅ [LOADER] Dialog kapatıldı (ROOT NAVIGATOR)');
           
           // Pop işleminin tamamlanmasını bekle
           await Future.delayed(const Duration(milliseconds: 100));
@@ -317,7 +362,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       if (success) {
         print('✅ [SUCCESS] Gün açıldı - işlemler başlıyor...');
         
-        // Önce başarı mesajını göster (sheet kapatılmadan önce)
+        // Önce başarı mesajını göster
         if (mounted) {
           try {
             print('🔵 [SUCCESS] Snackbar gösteriliyor...');
@@ -325,6 +370,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
               const SnackBar(
                 content: Text('Gün başarıyla açıldı'),
                 backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
               ),
             );
           } catch (e) {
@@ -332,50 +378,33 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
           }
         }
         
-        // Gün açıldıktan sonra kasa listesini yeniden yükle
-        print('🔵 [SUCCESS] Kasalar yeniden yükleniyor...');
+        // HEMEN callback'i çağır (sheet kapatılmadan önce) - güncel kasa bilgisiyle
         if (mounted) {
-          await _loadCashiers(setLoadingState: false);
-          print('✅ [SUCCESS] Kasalar yüklendi');
-        }
-        
-        if (mounted) {
-          print('🔵 [SUCCESS] Cashier callback çağrılıyor...');
-          final selectedCashier = _cashiers.firstWhere(
-            (c) => c.id == _selectedCashBoxId,
-            orElse: () => Cashier(id: _selectedCashBoxId!, name: _selectedCashierName),
+          print('🔵 [SUCCESS] Cashier callback çağrılıyor (ÖNCE)...');
+          final selectedCashier = Cashier(
+            id: _selectedCashBoxId!,
+            name: _selectedCashierName,
+            hasActiveSession: true, // Yeni açıldı
           );
           
           widget.onCashierSelected?.call(selectedCashier, openingBalance);
           print('✅ [SUCCESS] Callback tamamlandı');
         }
         
-        // Sheet'i kapat (mesaj gösterildikten sonra, güvenli şekilde)
-        print('🔵 [SUCCESS] Sheet kapatılıyor...');
+        // Sheet'i HEMEN kapat (kasalar yüklenmesini bekleme)
         if (mounted) {
-          try {
-            final navigator = Navigator.of(context, rootNavigator: false);
-            if (navigator.canPop()) {
-              navigator.pop();
-              print('✅ [SUCCESS] Sheet kapatıldı');
-            } else {
-              print('⚠️ [SUCCESS] Sheet canPop() false döndü');
-            }
-          } catch (e) {
-            print('⚠️ [SUCCESS] Sheet kapatma hatası: $e');
-            // Alternatif: root navigator ile dene
-            try {
-              final rootNavigator = Navigator.of(context, rootNavigator: true);
-              if (rootNavigator.canPop()) {
-                rootNavigator.pop();
-                print('✅ [SUCCESS] Sheet kapatıldı (root navigator)');
-              }
-            } catch (rootNavError) {
-              print('❌ [SUCCESS] Root navigator ile de sheet kapatılamadı: $rootNavError');
-            }
-          }
+          print('🔵 [SUCCESS] Sheet kapatılıyor...');
+          Navigator.of(context).pop();
+          print('✅ [SUCCESS] Sheet kapatıldı');
         }
-        print('✅ [SUCCESS] Tüm işlemler tamamlandı');
+        
+        // Kasaları arka planda yükle (await etme - non-blocking)
+        print('🔵 [SUCCESS] Kasalar arka planda yüklenecek...');
+        _loadCashiers(setLoadingState: false).then((_) {
+          print('✅ [SUCCESS] Kasalar arka planda yüklendi');
+        }).catchError((e) {
+          print('⚠️ [SUCCESS] Kasalar yüklenirken hata (arka plan): $e');
+        });
       } else {
         print('❌ [FAILURE] Gün açılamadı');
         if (mounted) {
@@ -402,8 +431,8 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       print('🔵 [LOADER] Hata oluştu, dialog kapatılıyor...');
       if (mounted) {
         try {
-          Navigator.of(context).pop();
-          print('✅ [LOADER] Dialog kapatıldı (catch bloğu)');
+          Navigator.of(context, rootNavigator: true).pop();
+          print('✅ [LOADER] Dialog kapatıldı (catch bloğu - ROOT NAVIGATOR)');
           await Future.delayed(const Duration(milliseconds: 50));
         } catch (navError) {
           print('❌ [LOADER] Dialog kapatılamadı (catch): $navError');
@@ -439,23 +468,8 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
           _isLoading = false;
         });
         print('✅ [LOADER] State güncellendi - _isOpeningDay: $_isOpeningDay, _isLoading: $_isLoading');
-        
-        // Navigator stack'i son kez kontrol et
-        await Future.delayed(const Duration(milliseconds: 50));
-        final canPopNormal = Navigator.of(context, rootNavigator: false).canPop();
-        final canPopRoot = Navigator.of(context, rootNavigator: true).canPop();
-        print('🔵 [LOADER] Finally sonrası - Normal canPop: $canPopNormal, Root canPop: $canPopRoot');
-        
-        // Eğer hala dialog varsa kapatmaya çalış
-        if (canPopNormal) {
-          print('⚠️ [LOADER] Hala açık dialog var! Zorla kapatılıyor...');
-          try {
-            Navigator.of(context).pop();
-            print('✅ [LOADER] Zorla kapatıldı');
-          } catch (e) {
-            print('❌ [LOADER] Zorla kapatılamadı: $e');
-          }
-        }
+      } else {
+        print('⚠️ [LOADER] Widget dispose olmuş, state güncellenmedi');
       }
     }
   }
@@ -489,10 +503,11 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
     // EOD session detaylarını çek (expected_closing_balance için)
     final activeSession = selectedCashier.activeSession!;
     
-    // Loading göster
+    // Loading göster - ROOT NAVIGATOR ile
     showDialog(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true,
       builder: (context) => const Center(child: CircularProgressIndicator()),
     );
     
@@ -521,7 +536,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
         } catch (__) {
           print('   ❌ Session detayları bulunamadı');
           if (mounted) {
-            Navigator.of(context).pop(); // Loading dialog'u kapat
+            Navigator.of(context, rootNavigator: true).pop(); // Loading dialog'u ROOT NAVIGATOR ile kapat
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Aktif session detayları bulunamadı. Lütfen tekrar deneyin.'),
@@ -534,7 +549,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       }
       
       if (mounted) {
-        Navigator.of(context).pop(); // Loading dialog'u kapat
+        Navigator.of(context, rootNavigator: true).pop(); // Loading dialog'u ROOT NAVIGATOR ile kapat
       }
       
       // Dialog açılmadan önce context'i ve gerekli bilgileri sakla
@@ -619,18 +634,19 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                     return;
                   }
                   
-                  // Loading dialog'u aç (balance dialog'un içinde, context geçerli)
-                  print('🔵 _closeDay: Loading dialog açılıyor (balance dialog içinde)...');
+                  // Loading dialog'u aç (balance dialog'un içinde, ROOT NAVIGATOR ile)
+                  print('🔵 _closeDay: Loading dialog açılıyor (balance dialog içinde - ROOT NAVIGATOR)...');
                   BuildContext? loadingDialogContext;
                   showDialog(
                     context: dialogBuilderContext,
                     barrierDismissible: false,
+                    useRootNavigator: true, // ← ROOT NAVIGATOR
                     builder: (context) {
                       loadingDialogContext = context;
                       return const Center(child: CircularProgressIndicator());
                     },
                   );
-                  print('🔵 _closeDay: Loading dialog açıldı');
+                  print('🔵 _closeDay: Loading dialog açıldı (ROOT NAVIGATOR)');
                   
                   try {
                     // API çağrısını yap
@@ -650,11 +666,11 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                     print('   Response success: ${response?.success}');
                     print('   Response message: ${response?.message}');
 
-                    // Loading dialog'u kapat
+                    // Loading dialog'u kapat (ROOT NAVIGATOR)
                     if (loadingDialogContext != null) {
                       try {
-                        Navigator.of(loadingDialogContext!).pop();
-                        print('✅ Loading dialog kapatıldı');
+                        Navigator.of(loadingDialogContext!, rootNavigator: true).pop();
+                        print('✅ Loading dialog kapatıldı (ROOT NAVIGATOR)');
                       } catch (e) {
                         print('⚠️ Loading dialog kapatılamadı: $e');
                       }
@@ -670,10 +686,11 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                     print('❌ ERROR in _closeDay API call: $e');
                     print('   Stack trace: $stackTrace');
                     
-                    // Loading dialog'u kapat
+                    // Loading dialog'u kapat (ROOT NAVIGATOR)
                     if (loadingDialogContext != null) {
                       try {
-                        Navigator.of(loadingDialogContext!).pop();
+                        Navigator.of(loadingDialogContext!, rootNavigator: true).pop();
+                        print('✅ Loading dialog kapatıldı (catch - ROOT NAVIGATOR)');
                       } catch (_) {}
                     }
                     
@@ -722,34 +739,54 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       }
 
       if (success && response != null) {
-          print('✅ Gün başarıyla kapatıldı, kasa listesi yenileniyor...');
+          print('✅ Gün başarıyla kapatıldı');
           
-          // Gün kapandıktan sonra kasa listesini yeniden yükle
+          // HEMEN callback'leri çağır (sheet kapatılmadan önce)
           if (mounted) {
-            await _loadCashiers();
-          }
-          
-          if (mounted) {
+            print('🔵 Callback çağrılıyor (kasa kapatıldı)...');
+            
+            // onCashierSelected callback'i ile güncel durumu bildir
+            final closedCashier = Cashier(
+              id: _selectedCashBoxId!,
+              name: _selectedCashierName,
+              hasActiveSession: false, // Kapatıldı
+            );
+            widget.onCashierSelected?.call(closedCashier, 0.0);
+            
+            // onCloseDay callback'i de çağır
             widget.onCloseDay?.call();
+            print('✅ Callback\'ler tamamlandı');
           }
           
-          // Sheet'i kapat
+          // Sheet'i HEMEN kapat
           if (mounted) {
+            print('🔵 Sheet kapatılıyor...');
             try {
               Navigator.of(context).pop();
+              print('✅ Sheet kapatıldı');
             } catch (e) {
               print('⚠️ Sheet kapatılırken hata: $e');
             }
           }
           
+          // Başarı mesajını göster
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(response.message ?? 'Gün başarıyla kapatıldı'),
                 backgroundColor: Colors.green,
+                duration: const Duration(seconds: 2),
               ),
             );
           }
+          
+          // Kasaları arka planda yükle (non-blocking)
+          print('🔵 Kasalar arka planda yüklenecek...');
+          _loadCashiers().then((_) {
+            print('✅ Kasalar arka planda yüklendi');
+          }).catchError((e) {
+            print('⚠️ Kasalar yüklenirken hata (arka plan): $e');
+          });
       } else {
         print('❌ Gün kapatma başarısız');
         print('   Response: $response');

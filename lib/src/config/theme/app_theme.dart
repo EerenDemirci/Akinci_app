@@ -6,13 +6,11 @@ import 'package:synclist/src/constant/app_dimensions.dart';
 
 class AppTheme {
   static ThemeData lightTheme(BuildContext context) {
-    final baseTextTheme = GoogleFonts.interTextTheme(ThemeData.light().textTheme).apply(
-      bodyColor: AppColors.grey500,
-      displayColor: AppColors.black,
-    );
-
     return ThemeData(
-      textTheme: baseTextTheme,
+      textTheme: GoogleFonts.interTextTheme().apply(
+        bodyColor: AppColors.grey500, // Genel metin rengi
+        displayColor: AppColors.black, // Başlık metinlerinin rengi
+      ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi
         foregroundColor: AppColors.white, // Floating Action Button'daki icon rengi
@@ -42,7 +40,6 @@ class AppTheme {
         surfaceTintColor: AppColors.grey200, // AppBar'ın yüzey ton rengi
         titleTextStyle: GoogleFonts.inter(
           fontSize: 18,
-          fontWeight: FontWeight.w600,
           color: AppColors.grey300, // AppBar başlık yazı rengi
         ),
         iconTheme: IconThemeData(

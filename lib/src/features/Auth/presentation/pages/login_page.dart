@@ -185,9 +185,9 @@ class _LoginPageState extends State<LoginPage> {
                     text: const TextSpan(
                       style: TextStyle(
                         color: Colors.black,
-                        fontFamily: 'Inter',
                         fontSize: 28,
                         height: 1.25,
+                        letterSpacing: -0.5,
                         fontWeight: FontWeight.w700,
                       ),
                       children: [
@@ -202,7 +202,7 @@ class _LoginPageState extends State<LoginPage> {
                     "Email adresi",
                     style: TextStyle(
                       fontSize: 14,
-                      fontFamily: 'Inter',
+                      fontFamily: 'Dm Sans',
                       fontWeight: FontWeight.w400,
                       color: Colors.black,
                     ),
@@ -238,7 +238,7 @@ class _LoginPageState extends State<LoginPage> {
                     "Şifre",
                     style: TextStyle(
                       fontSize: 14,
-                      fontFamily: 'Inter',
+                      fontFamily: 'Dm Sans',
                       fontWeight: FontWeight.w400,
                       color: Colors.black,
                     ),
@@ -296,7 +296,7 @@ class _LoginPageState extends State<LoginPage> {
                           const SizedBox(width: 8),
                           const Text(
                             "Beni Hatırla",
-                            style: TextStyle(fontFamily: 'Inter', color: Colors.black),
+                            style: TextStyle(fontFamily: 'Dm Sans', color: Colors.black),
                           ),
                         ],
                       ),
@@ -306,7 +306,7 @@ class _LoginPageState extends State<LoginPage> {
                         },
                         child: const Text(
                           "Parolamı Unuttum",
-                          style: TextStyle(color: Color(0xFF2E7D32), fontFamily: 'Inter'),
+                          style: TextStyle(color: Color(0xFF2E7D32), fontFamily: 'Dm Sans'),
                         ),
                       ),
                     ],
@@ -339,7 +339,7 @@ class _LoginPageState extends State<LoginPage> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: Colors.white,
-                                  fontFamily: 'Inter',
+                                  fontFamily: 'Dm Sans',
                                 ),
                               ),
                       ),
@@ -363,7 +363,7 @@ class _LoginPageState extends State<LoginPage> {
                             style: TextStyle(
                               color: Color(0xFFF7F8FA),
                               fontSize: 14,
-                              fontFamily: 'Inter',
+                              fontFamily: 'Dm Sans',
                             ),
                           ),
                         ),

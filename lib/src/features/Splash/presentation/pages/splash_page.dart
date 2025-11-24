@@ -45,9 +45,6 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
   Future<void> _goToLogin() async {
     if (!mounted) return;
-    // İlk kurulum flag'ini set et - splash ekranı bir daha gösterilmeyecek
-    await Config.storage.write(key: 'has_seen_splash', value: 'true');
-    
     // Fade-out animasyonunu başlat
     await _fadeController?.forward();
     // Animasyon tamamlandıktan sonra yönlendir
@@ -151,9 +148,9 @@ class _SplashTitle extends StatelessWidget {
       text: const TextSpan(
         style: TextStyle(
           color: Colors.black,
-          fontFamily: 'Inter',
           fontSize: 28,
           height: 1.25,
+          letterSpacing: -0.5,
           fontWeight: FontWeight.w700,
         ),
         children: [

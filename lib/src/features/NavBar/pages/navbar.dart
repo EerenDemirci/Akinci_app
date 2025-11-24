@@ -1,13 +1,8 @@
 import 'dart:ui';
-// import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../../config/theme/colors.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
 import 'sidebar.dart';
 
@@ -33,20 +28,6 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
     'Muhasebe Raporu',
     'Gün Sonu Raporu',
   ];
-
-  Widget _buildMenuButton(BuildContext context) {
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      minSize: 0,
-      onPressed: _toggleSidebar,
-      child: SvgPicture.asset(
-        'assets/icons/menu.svg',
-        width: 18,
-        height: 18,
-        colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
-      ),
-    );
-  }
 
   @override
   void initState() {
@@ -178,6 +159,8 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         return 'Profile';
       case '/qr-login':
         return 'QR Login';
+      case '/cart':
+        return 'Sepet';
       default:
         // Product detail route pattern check
         if (widget.location.startsWith('/product-detail/')) {
@@ -370,164 +353,84 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  Widget _buildBody() {
-    // widget.child GoRouter'dan geliyor ve StatefulNavigationShell içeriyor
-    // AdaptiveScaffold bunu algılayıp body'yi çoğaltmamalı
-    // NotificationListener wrapper'ı StatefulNavigationShell'i gizliyor,
-    // bu yüzden body'yi direkt widget.child olarak veriyoruz
-    // NotificationListener'ı Stack içinde ayrı bir katman olarak ekleyeceğiz
-    return widget.child;
-  }
-
-  Widget _buildSidebarOverlay() {
-    // Sidebar overlay'ini ayrı bir method olarak oluşturuyoruz
-    if (!_isSidebarOpen) return const SizedBox.shrink();
-
-    return Positioned.fill(
-      child: GestureDetector(
-        onTap: _toggleSidebar,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0.0, end: 1.0),
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          builder: (context, value, child) {
-            return Opacity(
-              opacity: value,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(
-                  sigmaX: 10 * value,
-                  sigmaY: 10 * value,
-                ),
-                child: Container(
-                  color: Colors.black.withOpacity(0.3 * value),
-                ),
-              ),
-            );
-          },
+  Widget _buildTopBarGradient() {
+    return Container(
+      height: 70,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white,
+            Colors.white.withOpacity(0.98),
+            Colors.white.withOpacity(0.95),
+            Colors.white.withOpacity(0.88),
+            Colors.white.withOpacity(0.75),
+            Colors.white.withOpacity(0.55),
+            Colors.white.withOpacity(0.30),
+            Colors.white.withOpacity(0.12),
+            Colors.white.withOpacity(0.03),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.1, 0.2, 0.35, 0.50, 0.65, 0.78, 0.88, 0.95, 1.0],
+        ),
+      ),
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            color: Colors.transparent,
+          ),
         ),
       ),
     );
   }
 
-  PreferredSizeWidget? _buildAppBar() {
-    if (_isSidebarOpen) return null;
-
-    final pageTitle = _getPageTitle();
-
-    // iOS için
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return PreferredSize(
-        preferredSize: const Size.fromHeight(44.0),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withOpacity(0.7),
-                Colors.white.withOpacity(0.0),
-              ],
-              stops: const [0.0, 1.0],
+  Widget _buildTopBarIcons() {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Sol: Menü ikonu
+            IconButton(
+              icon: SvgPicture.asset(
+                'assets/icons/menu.svg',
+                width: 24,
+                height: 12,
+                colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+              ),
+              onPressed: _toggleSidebar,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
             ),
-          ),
-          child: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: CupertinoNavigationBar(
-                backgroundColor: Colors.transparent,
-                automaticallyImplyLeading: false,
-                leading: Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: _buildMenuButton(context),
-                ),
-                border: null, // Alt çizgiyi kaldır
-                middle: Text(
-                  pageTitle,
-                  style: GoogleFonts.inter(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.grey300,
-                  ),
-                ),
-                trailing: Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    minSize: 0,
-                    onPressed: () {
-                      // TODO: Bildirimler sayfasına yönlendir
-                    },
-                    child: SvgPicture.asset(
-                      'assets/icons/bell (2).svg',
-                      width: 18,
-                      height: 18,
-                      colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
-                    ),
-                  ),
-                ),
+            // Orta: Sayfa adı
+            Text(
+              _getPageTitle(),
+              style: const TextStyle(
+                height: 1.2,
+                letterSpacing: -0.2,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
               ),
             ),
-          ),
-        ),
-      );
-    }
-
-    // Android için Material AppBar
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(kToolbarHeight),
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.white.withOpacity(0.7),
-              Colors.white.withOpacity(0.0),
-            ],
-            stops: const [0.0, 1.0],
-          ),
-        ),
-        child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: AppBar(
-              automaticallyImplyLeading: false,
-              leading: Padding(
-                padding: const EdgeInsets.only(left: 8.0),
-                child: _buildMenuButton(context),
+            // Sağ: Bildirim ikonu
+            IconButton(
+              icon: SvgPicture.asset(
+                'assets/icons/bell (2).svg',
+                width: 20,
+                height: 20,
+                colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
               ),
-              leadingWidth: 40,
-              title: Text(
-                pageTitle,
-                style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.grey300,
-                ),
-              ),
-              centerTitle: true,
-              actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    minSize: 0,
-                    onPressed: () {
-                      // TODO: Bildirimler sayfasına yönlendir
-                    },
-                    child: SvgPicture.asset(
-                      'assets/icons/bell.svg',
-                      width: 18,
-                      height: 18,
-                      colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
-                    ),
-                  ),
-                ),
-              ],
-              backgroundColor: Colors.transparent,
-              elevation: 0,
+              onPressed: () {
+                // TODO: Bildirimler sayfasına yönlendir
+              },
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -535,50 +438,73 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final bool showBottomNavigation = !_isSelectionMode && !_isSidebarOpen;
-
-    return Stack(
-      children: [
-        Scaffold(
-          backgroundColor: Colors.transparent,
-          // Body'yi barların arkasına taşır (Liquid Glass için kritik)
-          extendBody: true, 
-          extendBodyBehindAppBar: true,
-          
-          // 1. AppBar
-          appBar: _buildAppBar(),
-          
-          // 2. Body (İçerik)
-          body: NotificationListener<SelectionModeNotification>(
+    return Scaffold(
+      backgroundColor: Colors.white,
+      extendBody: true,
+      body: Stack(
+        children: [
+          // Ana içerik - scroll edilebilir içerik üst bar'ın arkasından geçer
+          NotificationListener<SelectionModeNotification>(
             onNotification: (notification) {
               _updateSelectionMode(notification.isSelectionMode);
               return true;
             },
-            child: _buildBody(),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 50),
+              child: widget.child,
+            ),
           ),
-          
-          // 3. BottomNavigationBar
-          // Scaffold içinde render edilirse, extendBody: true olduğu için içerik arkasına uzanır.
-          // showBottomNavigation kontrolü önemli.
-          bottomNavigationBar: showBottomNavigation
-              ? _buildBottomNavBar()
-              : null,
-        ),
-
-        // Sidebar overlay - body'nin üstüne gelir
-        _buildSidebarOverlay(),
-        
-        // iOS 26+ native toolbar olmadığı için overlay'e gerek yok ama
-        // AppBar'ın şeffaf olduğu durumlarda title'a basıldığında sidebar açılması
-        // isteniyorsa benzer bir mantık kullanılabilir.
-        // Şimdilik native toolbar mantığını kaldırıyoruz çünkü custom AppBar kullanıyoruz.
-
-        // Sidebar en üste, tüm öğelerin üstüne gelecek
-        Sidebar(
-          isOpen: _isSidebarOpen,
-          onToggle: _toggleSidebar,
-        ),
-      ],
+          // Üst bar gradient arka plan
+          Positioned(
+            height: 70,
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _buildTopBarGradient(),
+          ),
+          // Üst bar ikonlar (ayrı positioning)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _buildTopBarIcons(),
+          ),
+          // Sidebar overlay (blur efekti) - Stack içinde direkt Positioned kullan
+          if (_isSidebarOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _toggleSidebar,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0.0, end: 1.0),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  builder: (context, value, child) {
+                    return Opacity(
+                      opacity: value,
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(
+                          sigmaX: 10 * value,
+                          sigmaY: 10 * value,
+                        ),
+                        child: Container(
+                          color: Colors.black.withOpacity(0.3 * value),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          // Sidebar
+          Sidebar(
+            isOpen: _isSidebarOpen,
+            onToggle: _toggleSidebar,
+          ),
+        ],
+      ),
+      bottomNavigationBar: _isSelectionMode || _isSidebarOpen
+          ? null
+          : _buildBottomNavBar(),
     );
   }
 }
