@@ -234,7 +234,8 @@ class AppTheme {
           backgroundColor:
               WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi (karanlık tema)
           textStyle: WidgetStatePropertyAll(
-            GoogleFonts.urbanist(
+            TextStyle(
+              fontFamily: 'Urbanist', // Local font kullan
               color: AppColors.white, // Yükseltilmiş buton yazı rengi (karanlık tema)
               fontWeight: FontWeight.w600,
             ),

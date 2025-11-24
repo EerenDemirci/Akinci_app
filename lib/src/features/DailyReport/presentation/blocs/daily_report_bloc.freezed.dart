@@ -110,12 +110,20 @@ class __$$LoadDataEventImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$LoadDataEventImpl implements LoadDataEvent {
+class _$LoadDataEventImpl
+    with DiagnosticableTreeMixin
+    implements LoadDataEvent {
   const _$LoadDataEventImpl();
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportEvent.loadData()';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties..add(DiagnosticsProperty('type', 'DailyReportEvent.loadData'));
   }
 
   @override
@@ -241,15 +249,25 @@ class __$$FilterByBranchEventImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FilterByBranchEventImpl implements FilterByBranchEvent {
+class _$FilterByBranchEventImpl
+    with DiagnosticableTreeMixin
+    implements FilterByBranchEvent {
   const _$FilterByBranchEventImpl(this.branchId);
 
   @override
   final int? branchId;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportEvent.filterByBranch(branchId: $branchId)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'DailyReportEvent.filterByBranch'))
+      ..add(DiagnosticsProperty('branchId', branchId));
   }
 
   @override
@@ -396,15 +414,25 @@ class __$$FilterByCashBoxEventImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FilterByCashBoxEventImpl implements FilterByCashBoxEvent {
+class _$FilterByCashBoxEventImpl
+    with DiagnosticableTreeMixin
+    implements FilterByCashBoxEvent {
   const _$FilterByCashBoxEventImpl(this.cashBoxId);
 
   @override
   final int? cashBoxId;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportEvent.filterByCashBox(cashBoxId: $cashBoxId)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'DailyReportEvent.filterByCashBox'))
+      ..add(DiagnosticsProperty('cashBoxId', cashBoxId));
   }
 
   @override
@@ -554,15 +582,25 @@ class __$$FilterByTimeRangeEventImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$FilterByTimeRangeEventImpl implements FilterByTimeRangeEvent {
+class _$FilterByTimeRangeEventImpl
+    with DiagnosticableTreeMixin
+    implements FilterByTimeRangeEvent {
   const _$FilterByTimeRangeEventImpl(this.timeRange);
 
   @override
   final TimeRange timeRange;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportEvent.filterByTimeRange(timeRange: $timeRange)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'DailyReportEvent.filterByTimeRange'))
+      ..add(DiagnosticsProperty('timeRange', timeRange));
   }
 
   @override
@@ -788,12 +826,18 @@ class __$$LoadingImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$LoadingImpl implements _Loading {
+class _$LoadingImpl with DiagnosticableTreeMixin implements _Loading {
   const _$LoadingImpl();
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportState.loading()';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties..add(DiagnosticsProperty('type', 'DailyReportState.loading'));
   }
 
   @override
@@ -974,7 +1018,7 @@ class __$$LoadedImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$LoadedImpl implements _Loaded {
+class _$LoadedImpl with DiagnosticableTreeMixin implements _Loaded {
   const _$LoadedImpl(
       {required final List<BranchModel> branches,
       required final List<ListCashBoxesModel> cashBoxes,
@@ -1022,8 +1066,22 @@ class _$LoadedImpl implements _Loaded {
   final TimeRange selectedTimeRange;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportState.loaded(branches: $branches, cashBoxes: $cashBoxes, eodSessions: $eodSessions, reportData: $reportData, selectedBranchId: $selectedBranchId, selectedCashBoxId: $selectedCashBoxId, selectedTimeRange: $selectedTimeRange)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'DailyReportState.loaded'))
+      ..add(DiagnosticsProperty('branches', branches))
+      ..add(DiagnosticsProperty('cashBoxes', cashBoxes))
+      ..add(DiagnosticsProperty('eodSessions', eodSessions))
+      ..add(DiagnosticsProperty('reportData', reportData))
+      ..add(DiagnosticsProperty('selectedBranchId', selectedBranchId))
+      ..add(DiagnosticsProperty('selectedCashBoxId', selectedCashBoxId))
+      ..add(DiagnosticsProperty('selectedTimeRange', selectedTimeRange));
   }
 
   @override
@@ -1221,15 +1279,23 @@ class __$$ErrorImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ErrorImpl implements _Error {
+class _$ErrorImpl with DiagnosticableTreeMixin implements _Error {
   const _$ErrorImpl(this.message);
 
   @override
   final String message;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'DailyReportState.error(message: $message)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'DailyReportState.error'))
+      ..add(DiagnosticsProperty('message', message));
   }
 
   @override

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../config/theme/colors.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
 import 'sidebar.dart';
 
@@ -33,16 +35,16 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   ];
 
   Widget _buildMenuButton(BuildContext context) {
-    return IconButton(
-      icon: SvgPicture.asset(
-        'assets/icons/menu.svg',
-        width: 32, // SVG boyutuna göre ayarlandı
-        height: 16, // SVG boyutuna göre ayarlandı
-        colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
-      ),
-      onPressed: _toggleSidebar,
+    return CupertinoButton(
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(),
+      minSize: 0,
+      onPressed: _toggleSidebar,
+      child: SvgPicture.asset(
+        'assets/icons/menu.svg',
+        width: 18,
+        height: 18,
+        colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+      ),
     );
   }
 
@@ -146,8 +148,18 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   }
 
   String _getPageTitle() {
-    // Sidebar'dan gidilen sayfalar için özel başlıklar
+    // Önce location'a göre kontrol et
     switch (widget.location) {
+      case '/':
+        return 'Ana Sayfa';
+      case '/fast-sale':
+        return 'Hızlı Satış';
+      case '/new-invoice':
+        return 'Fatura Oluştur';
+      case '/accounting-report':
+        return 'Muhasebe Raporu';
+      case '/daily-report':
+        return 'Gün Sonu Raporu';
       case '/sales-invoices':
         return 'Satış Faturaları';
       case '/purchase-invoices':
@@ -189,6 +201,7 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         if (widget.location == '/customer-reports') {
           return 'Müşteri Raporları';
         }
+        // Son çare olarak _currentIndex kullan
         if (_currentIndex >= 0 && _currentIndex < _labels.length) {
           return _labels[_currentIndex];
         }
@@ -403,68 +416,118 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
 
     // iOS için
     if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return CupertinoNavigationBar(
-        backgroundColor: Colors.white.withOpacity(0.7), // Yarısaydam arka plan
-        automaticallyImplyLeading: false,
-        leading: _buildMenuButton(context),
-        border: null, // Alt çizgiyi kaldır
-        middle: Text(
-          pageTitle,
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 18,
-            fontWeight: FontWeight.w500, // Kalınlık burada 600 (SemiBold)
-            color: Colors.black87,
+      return PreferredSize(
+        preferredSize: const Size.fromHeight(44.0),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withOpacity(0.7),
+                Colors.white.withOpacity(0.0),
+              ],
+              stops: const [0.0, 1.0],
+            ),
           ),
-        ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () {
-            // TODO: Bildirimler sayfasına yönlendir
-          },
-          child: SvgPicture.asset(
-            'assets/icons/bell (2).svg',
-            width: 24,
-            height: 24,
-            colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+          child: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: CupertinoNavigationBar(
+                backgroundColor: Colors.transparent,
+                automaticallyImplyLeading: false,
+                leading: Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: _buildMenuButton(context),
+                ),
+                border: null, // Alt çizgiyi kaldır
+                middle: Text(
+                  pageTitle,
+                  style: GoogleFonts.inter(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.grey300,
+                  ),
+                ),
+                trailing: Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minSize: 0,
+                    onPressed: () {
+                      // TODO: Bildirimler sayfasına yönlendir
+                    },
+                    child: SvgPicture.asset(
+                      'assets/icons/bell (2).svg',
+                      width: 18,
+                      height: 18,
+                      colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       );
     }
 
     // Android için Material AppBar
-    return AppBar(
-      automaticallyImplyLeading: false,
-      leading: _buildMenuButton(context),
-      title: Text(
-        pageTitle,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      centerTitle: true,
-      actions: [
-        IconButton(
-          icon: SvgPicture.asset(
-            'assets/icons/bell.svg',
-            width: 24,
-            height: 24,
-            colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(kToolbarHeight),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white.withOpacity(0.7),
+              Colors.white.withOpacity(0.0),
+            ],
+            stops: const [0.0, 1.0],
           ),
-          onPressed: () {
-            // TODO: Bildirimler sayfasına yönlendir
-          },
         ),
-      ],
-      // Liquid Glass etkisi
-      backgroundColor: Colors.white.withOpacity(0.7),
-      elevation: 0,
-      flexibleSpace: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(color: Colors.transparent),
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: AppBar(
+              automaticallyImplyLeading: false,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: _buildMenuButton(context),
+              ),
+              leadingWidth: 40,
+              title: Text(
+                pageTitle,
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.grey300,
+                ),
+              ),
+              centerTitle: true,
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minSize: 0,
+                    onPressed: () {
+                      // TODO: Bildirimler sayfasına yönlendir
+                    },
+                    child: SvgPicture.asset(
+                      'assets/icons/bell.svg',
+                      width: 18,
+                      height: 18,
+                      colorFilter: const ColorFilter.mode(Colors.black87, BlendMode.srcIn),
+                    ),
+                  ),
+                ),
+              ],
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+            ),
+          ),
         ),
       ),
     );

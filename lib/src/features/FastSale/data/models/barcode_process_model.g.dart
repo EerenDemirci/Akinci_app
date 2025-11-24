@@ -9,12 +9,12 @@ part of 'barcode_process_model.dart';
 _$BarcodeProcessModelImpl _$$BarcodeProcessModelImplFromJson(
         Map<String, dynamic> json) =>
     _$BarcodeProcessModelImpl(
-      status: json['status'] as String,
-      message: json['message'] as String,
+      status: json['status'] as String?,
+      message: json['message'] as String?,
       product: json['product'] == null
           ? null
           : BarcodeProduct.fromJson(json['product'] as Map<String, dynamic>),
-      barcodeWeighted: json['barcode_weighted'] as String?,
+      barcodeWeighted: json['barcode_weighted'] as bool?,
       scannedQuantity: json['scanned_quantity'] as String?,
       barcode: json['barcode'] as String?,
     );

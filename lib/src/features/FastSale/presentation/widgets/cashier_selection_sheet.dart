@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../data/models/list_cash_boxes_model.dart';
 import '../../data/models/list_active_eod_model.dart';
+import '../../data/models/close_eod_session_model.dart';
 import '../../data/repositories/fast_sale_repository.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/network/base_response.dart';
 
 class Cashier {
   final int id;
@@ -55,19 +57,30 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
   @override
   void initState() {
     super.initState();
+    print('🔵 [INIT] CashierSelectionSheet başlatıldı');
     _openingBalanceController.text = '0.00';
+    print('🔵 [INIT] _loadCashiers çağrılıyor...');
     _loadCashiers();
   }
 
-  Future<void> _loadCashiers() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  Future<void> _loadCashiers({bool setLoadingState = true}) async {
+    print('🔵 [_loadCashiers] Başladı - setLoadingState: $setLoadingState, mevcut _isLoading: $_isLoading');
+    
+    if (setLoadingState) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+      print('🔵 [_loadCashiers] Loading state güncellendi: _isLoading = true');
+    } else {
+      print('🔵 [_loadCashiers] Loading state güncellenmeyecek (zaten dialog var)');
+    }
 
     try {
       // Kasa listesini çek (zaten has_active_session ve active_session bilgisi içeriyor)
+      print('🔵 [_loadCashiers] API çağrısı yapılıyor...');
       final cashBoxesResponse = await _repository.getListCashBoxes();
+      print('🔵 [_loadCashiers] API yanıtı alındı - success: ${cashBoxesResponse?.success}');
 
       if (cashBoxesResponse != null && cashBoxesResponse.success == true) {
         final cashBoxes = cashBoxesResponse.data ?? [];
@@ -93,6 +106,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
           _selectedCashierName = cashierWithSession.name;
         }
 
+        print('✅ [_loadCashiers] ${cashiers.length} kasa yüklendi');
         setState(() {
           _cashiers = cashiers;
           // Tüm kasaları göster (aktif session durumuna göre filtreleme yapmıyoruz)
@@ -102,18 +116,28 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
             _selectedCashierName = _filteredCashiers[0].name;
             _selectedCashBoxId = _filteredCashiers[0].id;
           }
-          _isLoading = false;
+          if (setLoadingState) {
+            _isLoading = false;
+            print('🔵 [_loadCashiers] Loading state kapatıldı: _isLoading = false');
+          }
         });
+        print('✅ [_loadCashiers] Başarıyla tamamlandı - _isLoading: $_isLoading');
       } else {
+        print('❌ [_loadCashiers] API hatası: ${cashBoxesResponse?.message}');
         setState(() {
           _errorMessage = cashBoxesResponse?.message ?? 'Kasalar yüklenirken bir hata oluştu';
-          _isLoading = false;
+          if (setLoadingState) {
+            _isLoading = false;
+          }
         });
       }
     } catch (e) {
+      print('❌ [_loadCashiers] Exception: $e');
       setState(() {
         _errorMessage = 'Kasalar yüklenirken bir hata oluştu: $e';
-        _isLoading = false;
+        if (setLoadingState) {
+          _isLoading = false;
+        }
       });
     }
   }
@@ -134,12 +158,18 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
     }
 
     if (_selectedCashBoxId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lütfen bir kasa seçin'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        try {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Lütfen bir kasa seçin'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        } catch (e) {
+          print('⚠️ ScaffoldMessenger hatası: $e');
+        }
+      }
       return;
     }
 
@@ -148,12 +178,35 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       _isOpeningDay = true;
     });
 
-    // Loading göster
+    // Loading dialog göster
+    print('🔵 [LOADER] showDialog çağrılıyor...');
+    bool dialogShown = false;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
+      builder: (dialogCtx) {
+        print('🔵 [LOADER] Dialog builder çağrıldı');
+        dialogShown = true;
+        return WillPopScope(
+          onWillPop: () async {
+            print('⚠️ [LOADER] WillPopScope - geri tuşu engellenedi');
+            return false;
+          },
+          child: const Center(child: CircularProgressIndicator()),
+        );
+      },
     );
+    
+    // Dialog'un açılmasını bekle
+    await Future.delayed(const Duration(milliseconds: 100));
+    print('🔵 [LOADER] Dialog açıldı mı: $dialogShown');
+    
+    // Navigator stack'i kontrol et
+    if (mounted) {
+      final canPopNormal = Navigator.of(context, rootNavigator: false).canPop();
+      final canPopRoot = Navigator.of(context, rootNavigator: true).canPop();
+      print('🔵 [LOADER] Navigator durumu - Normal canPop: $canPopNormal, Root canPop: $canPopRoot');
+    }
 
     try {
       final openingBalance = double.tryParse(_openingBalanceController.text.replaceAll(',', '.')) ?? 0.0;
@@ -178,21 +231,35 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       
       // Eğer zaten açık session varsa, kullanıcıya bilgi ver
       if (existingSession != null) {
+        print('⚠️ [LOADER] Zaten açık session var, dialog kapatılıyor...');
+        if (mounted) {
+          // Loading dialog'u kapat
+          try {
+            print('🔵 [LOADER] Navigator.pop() çağrılıyor (normal navigator)...');
+            Navigator.of(context).pop();
+            print('✅ [LOADER] Dialog kapatıldı');
+            await Future.delayed(const Duration(milliseconds: 50)); // Pop işleminin tamamlanmasını bekle
+          } catch (navError) {
+            print('❌ [LOADER] Dialog kapatılamadı: $navError');
+          }
+        }
+        
+        // ScaffoldMessenger mesajını göster
         if (mounted) {
           try {
-            Navigator.of(context).pop(); // Loading dialog'u kapat
-          } catch (_) {}
-          
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Bu kasa için bugün (${todayDateString}) zaten açık bir gün var. '
-                'Önce mevcut günü kapatmanız gerekiyor.',
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Bu kasa için bugün (${todayDateString}) zaten açık bir gün var. '
+                  'Önce mevcut günü kapatmanız gerekiyor.',
+                ),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 5),
               ),
-              backgroundColor: Colors.orange,
-              duration: const Duration(seconds: 5),
-            ),
-          );
+            );
+          } catch (scaffoldError) {
+            print('⚠️ ScaffoldMessenger hatası: $scaffoldError');
+          }
         }
         return;
       }
@@ -222,46 +289,97 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
 
       print('🔵 _openDay result: $success');
 
+      print('🔵 [LOADER] API çağrısı tamamlandı, dialog kapatılıyor...');
       if (mounted) {
-        // Loading dialog'u kapat
         try {
+          // Navigator stack'i kontrol et
+          final canPopNormal = Navigator.of(context, rootNavigator: false).canPop();
+          final canPopRoot = Navigator.of(context, rootNavigator: true).canPop();
+          print('🔵 [LOADER] Kapatma öncesi - Normal canPop: $canPopNormal, Root canPop: $canPopRoot');
+          
+          // Dialog'u kapat
           Navigator.of(context).pop();
-        } catch (e) {
-          print('⚠️ Error closing loading dialog: $e');
+          print('✅ [LOADER] Dialog kapatıldı');
+          
+          // Pop işleminin tamamlanmasını bekle
+          await Future.delayed(const Duration(milliseconds: 100));
+          
+          // Tekrar kontrol et
+          final canPopAfterNormal = Navigator.of(context, rootNavigator: false).canPop();
+          final canPopAfterRoot = Navigator.of(context, rootNavigator: true).canPop();
+          print('🔵 [LOADER] Kapatma sonrası - Normal canPop: $canPopAfterNormal, Root canPop: $canPopAfterRoot');
+        } catch (navError) {
+          print('❌ [LOADER] Dialog kapatılamadı: $navError');
+          print('❌ [LOADER] Stack trace: ${StackTrace.current}');
         }
+      }
 
-        if (success) {
-          print('✅ Success - reloading cashiers');
-          // Gün açıldıktan sonra kasa listesini yeniden yükle
-          await _loadCashiers();
-          
-          final selectedCashier = _cashiers.firstWhere(
-            (c) => c.id == _selectedCashBoxId,
-            orElse: () => Cashier(id: _selectedCashBoxId!, name: _selectedCashierName),
-          );
-          
-          widget.onCashierSelected?.call(selectedCashier, openingBalance);
-          
-          // Sheet'i kapat
-          if (mounted) {
-            try {
-              Navigator.of(context).pop();
-            } catch (e) {
-              print('⚠️ Error closing sheet: $e');
-            }
-          }
-          
-          if (mounted) {
+      if (success) {
+        print('✅ [SUCCESS] Gün açıldı - işlemler başlıyor...');
+        
+        // Önce başarı mesajını göster (sheet kapatılmadan önce)
+        if (mounted) {
+          try {
+            print('🔵 [SUCCESS] Snackbar gösteriliyor...');
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Gün başarıyla açıldı'),
                 backgroundColor: Colors.green,
               ),
             );
+          } catch (e) {
+            print('⚠️ [SUCCESS] ScaffoldMessenger hatası: $e');
           }
-        } else {
-          print('❌ Failed to open day');
-          if (mounted) {
+        }
+        
+        // Gün açıldıktan sonra kasa listesini yeniden yükle
+        print('🔵 [SUCCESS] Kasalar yeniden yükleniyor...');
+        if (mounted) {
+          await _loadCashiers(setLoadingState: false);
+          print('✅ [SUCCESS] Kasalar yüklendi');
+        }
+        
+        if (mounted) {
+          print('🔵 [SUCCESS] Cashier callback çağrılıyor...');
+          final selectedCashier = _cashiers.firstWhere(
+            (c) => c.id == _selectedCashBoxId,
+            orElse: () => Cashier(id: _selectedCashBoxId!, name: _selectedCashierName),
+          );
+          
+          widget.onCashierSelected?.call(selectedCashier, openingBalance);
+          print('✅ [SUCCESS] Callback tamamlandı');
+        }
+        
+        // Sheet'i kapat (mesaj gösterildikten sonra, güvenli şekilde)
+        print('🔵 [SUCCESS] Sheet kapatılıyor...');
+        if (mounted) {
+          try {
+            final navigator = Navigator.of(context, rootNavigator: false);
+            if (navigator.canPop()) {
+              navigator.pop();
+              print('✅ [SUCCESS] Sheet kapatıldı');
+            } else {
+              print('⚠️ [SUCCESS] Sheet canPop() false döndü');
+            }
+          } catch (e) {
+            print('⚠️ [SUCCESS] Sheet kapatma hatası: $e');
+            // Alternatif: root navigator ile dene
+            try {
+              final rootNavigator = Navigator.of(context, rootNavigator: true);
+              if (rootNavigator.canPop()) {
+                rootNavigator.pop();
+                print('✅ [SUCCESS] Sheet kapatıldı (root navigator)');
+              }
+            } catch (rootNavError) {
+              print('❌ [SUCCESS] Root navigator ile de sheet kapatılamadı: $rootNavError');
+            }
+          }
+        }
+        print('✅ [SUCCESS] Tüm işlemler tamamlandı');
+      } else {
+        print('❌ [FAILURE] Gün açılamadı');
+        if (mounted) {
+          try {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
@@ -272,6 +390,8 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                 duration: Duration(seconds: 5),
               ),
             );
+          } catch (e) {
+            print('⚠️ ScaffoldMessenger hatası (görmezden geliniyor): $e');
           }
         }
       }
@@ -279,25 +399,63 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
       print('❌ ERROR in _openDay: $e');
       print('   Stack trace: $stackTrace');
       
+      print('🔵 [LOADER] Hata oluştu, dialog kapatılıyor...');
       if (mounted) {
-        // Loading dialog'u kapat
         try {
           Navigator.of(context).pop();
-        } catch (_) {}
-        
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gün açılırken bir hata oluştu: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
+          print('✅ [LOADER] Dialog kapatıldı (catch bloğu)');
+          await Future.delayed(const Duration(milliseconds: 50));
+        } catch (navError) {
+          print('❌ [LOADER] Dialog kapatılamadı (catch): $navError');
+        }
+      }
+      
+      // Loading state'ini false yap
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+      
+      // ScaffoldMessenger mesajını göster (try-catch ile)
+      if (mounted) {
+        try {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Gün açılırken bir hata oluştu: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        } catch (scaffoldError) {
+          print('⚠️ ScaffoldMessenger hatası (görmezden geliniyor): $scaffoldError');
+        }
       }
     } finally {
       // İşlem bittiğini işaretle (başarılı veya başarısız)
+      print('🔵 [LOADER] Finally bloğu - mounted: $mounted, _isOpeningDay: $_isOpeningDay, _isLoading: $_isLoading');
       if (mounted) {
         setState(() {
           _isOpeningDay = false;
+          _isLoading = false;
         });
+        print('✅ [LOADER] State güncellendi - _isOpeningDay: $_isOpeningDay, _isLoading: $_isLoading');
+        
+        // Navigator stack'i son kez kontrol et
+        await Future.delayed(const Duration(milliseconds: 50));
+        final canPopNormal = Navigator.of(context, rootNavigator: false).canPop();
+        final canPopRoot = Navigator.of(context, rootNavigator: true).canPop();
+        print('🔵 [LOADER] Finally sonrası - Normal canPop: $canPopNormal, Root canPop: $canPopRoot');
+        
+        // Eğer hala dialog varsa kapatmaya çalış
+        if (canPopNormal) {
+          print('⚠️ [LOADER] Hala açık dialog var! Zorla kapatılıyor...');
+          try {
+            Navigator.of(context).pop();
+            print('✅ [LOADER] Zorla kapatıldı');
+          } catch (e) {
+            print('❌ [LOADER] Zorla kapatılamadı: $e');
+          }
+        }
       }
     }
   }
@@ -340,26 +498,63 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
     
     try {
       // Aktif session'ları çekip expected_closing_balance'i bul
+      print('🔵 _closeDay: Aktif EOD session detayları çekiliyor...');
       final activeEodResponse = await _repository.getListActiveEod();
       final activeEodSessions = activeEodResponse?.data ?? [];
-      final sessionDetail = activeEodSessions.firstWhere(
-        (s) => s.id == activeSession.id,
-        orElse: () => activeEodSessions.firstWhere(
-          (s) => s.cashBoxId == selectedCashier.id,
-          orElse: () => throw Exception('Aktif session detayları bulunamadı'),
-        ),
-      );
+      
+      print('   Bulunan aktif session sayısı: ${activeEodSessions.length}');
+      print('   Aranan session ID: ${activeSession.id}');
+      print('   Aranan cash box ID: ${selectedCashier.id}');
+      
+      late ListActiveEodModel sessionDetail;
+      try {
+        sessionDetail = activeEodSessions.firstWhere(
+          (s) => s.id == activeSession.id,
+        );
+        print('   ✅ Session ID ile eşleşen session bulundu: ${sessionDetail.id}');
+      } catch (_) {
+        try {
+          sessionDetail = activeEodSessions.firstWhere(
+            (s) => s.cashBoxId == selectedCashier.id,
+          );
+          print('   ✅ Cash box ID ile eşleşen session bulundu: ${sessionDetail.id}');
+        } catch (__) {
+          print('   ❌ Session detayları bulunamadı');
+          if (mounted) {
+            Navigator.of(context).pop(); // Loading dialog'u kapat
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Aktif session detayları bulunamadı. Lütfen tekrar deneyin.'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+          return;
+        }
+      }
       
       if (mounted) {
         Navigator.of(context).pop(); // Loading dialog'u kapat
       }
       
+      // Dialog açılmadan önce context'i ve gerekli bilgileri sakla
+      if (!mounted) {
+        print('⚠️ Widget unmounted before showing balance dialog');
+        return;
+      }
+      
+      // Tüm gerekli bilgileri sakla (widget unmount olsa bile kullanılabilir)
+      final dialogContext = context;
+      final cashierName = selectedCashier.name;
+      final expectedBalance = sessionDetail.expectedClosingBalance;
+      final sessionIdToClose = sessionDetail.id;
+      
       // Kapanış bakiyesi input dialog'u
       final closingBalanceResult = await showDialog<Map<String, dynamic>>(
-        context: context,
-        builder: (context) {
+        context: dialogContext,
+        builder: (dialogBuilderContext) {
           final closingBalanceController = TextEditingController(
-            text: sessionDetail.expectedClosingBalance.toStringAsFixed(2),
+            text: expectedBalance.toStringAsFixed(2),
           );
           
           return AlertDialog(
@@ -370,7 +565,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${selectedCashier.name} için günü kapatmak istediğinize emin misiniz?',
+                    '$cashierName için günü kapatmak istediğinize emin misiniz?',
                     style: const TextStyle(fontSize: 14),
                   ),
                   const SizedBox(height: 16),
@@ -395,7 +590,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Beklenen Bakiye: ₺${sessionDetail.expectedClosingBalance.toStringAsFixed(2)}',
+                    'Beklenen Bakiye: ₺${expectedBalance.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey[600],
@@ -406,16 +601,16 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(null),
+                onPressed: () => Navigator.of(dialogBuilderContext).pop(null),
                 child: const Text('İptal'),
               ),
               TextButton(
-                onPressed: () {
+                onPressed: () async {
                   final balance = double.tryParse(
                     closingBalanceController.text.replaceAll(',', '.'),
                   );
                   if (balance == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    ScaffoldMessenger.of(dialogBuilderContext).showSnackBar(
                       const SnackBar(
                         content: Text('Lütfen geçerli bir bakiye girin'),
                         backgroundColor: Colors.red,
@@ -423,9 +618,77 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
                     );
                     return;
                   }
-                  Navigator.of(context).pop({
-                    'balance': balance,
-                  });
+                  
+                  // Loading dialog'u aç (balance dialog'un içinde, context geçerli)
+                  print('🔵 _closeDay: Loading dialog açılıyor (balance dialog içinde)...');
+                  BuildContext? loadingDialogContext;
+                  showDialog(
+                    context: dialogBuilderContext,
+                    barrierDismissible: false,
+                    builder: (context) {
+                      loadingDialogContext = context;
+                      return const Center(child: CircularProgressIndicator());
+                    },
+                  );
+                  print('🔵 _closeDay: Loading dialog açıldı');
+                  
+                  try {
+                    // API çağrısını yap
+                    print('🔵 _closeDay: API çağrısı yapılıyor...');
+                    print('   Session detail ID: $sessionIdToClose');
+                    print('   Actual closing balance: $balance');
+                    print('   Expected closing balance: $expectedBalance');
+                    
+                    final response = await _repository.getCloseEodSession(
+                      sessionIdToClose,
+                      '', // notes_closing - şimdilik boş
+                      balance,
+                    );
+
+                    print('🔵 _closeDay: API yanıtı alındı');
+                    print('   Response: $response');
+                    print('   Response success: ${response?.success}');
+                    print('   Response message: ${response?.message}');
+
+                    // Loading dialog'u kapat
+                    if (loadingDialogContext != null) {
+                      try {
+                        Navigator.of(loadingDialogContext!).pop();
+                        print('✅ Loading dialog kapatıldı');
+                      } catch (e) {
+                        print('⚠️ Loading dialog kapatılamadı: $e');
+                      }
+                    }
+
+                    // Balance dialog'u kapat
+                    Navigator.of(dialogBuilderContext).pop({
+                      'balance': balance,
+                      'success': response?.success ?? false,
+                      'response': response,
+                    });
+                  } catch (e, stackTrace) {
+                    print('❌ ERROR in _closeDay API call: $e');
+                    print('   Stack trace: $stackTrace');
+                    
+                    // Loading dialog'u kapat
+                    if (loadingDialogContext != null) {
+                      try {
+                        Navigator.of(loadingDialogContext!).pop();
+                      } catch (_) {}
+                    }
+                    
+                    // Hata mesajı göster
+                    try {
+                      ScaffoldMessenger.of(dialogBuilderContext).showSnackBar(
+                        SnackBar(
+                          content: Text('Gün kapatılırken bir hata oluştu: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    } catch (scaffoldError) {
+                      print('⚠️ ScaffoldMessenger hatası: $scaffoldError');
+                    }
+                  }
                 },
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
                 child: const Text('Kapat'),
@@ -435,72 +698,94 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
         },
       );
 
-      if (closingBalanceResult == null) return; // İptal edildi
+      // Dialog'dan döndükten sonra - önce result kontrolü
+      if (closingBalanceResult == null) {
+        print('🔵 Kullanıcı dialog\'u iptal etti');
+        return; // İptal edildi
+      }
 
-      final actualClosingBalance = closingBalanceResult['balance'] as double;
+      // API çağrısı balance dialog'un içinde yapıldı, sadece sonucu kontrol et
+      final success = closingBalanceResult['success'] as bool? ?? false;
+      final response = closingBalanceResult['response'] as BaseResponse<CloseEodSessionModel>?;
 
-      // Loading göster
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(child: CircularProgressIndicator()),
-      );
+      print('🔵 Dialog\'dan dönen sonuç: success=$success');
 
-      try {
-        final response = await _repository.getCloseEodSession(
-          activeSession.id,
-          '', // notes_closing - şimdilik boş
-          actualClosingBalance,
-        );
+      // Widget mounted kontrolü (UI işlemleri için)
+      if (!mounted) {
+        print('⚠️ Widget unmounted after dialog closed, UI işlemleri atlanıyor');
+        // API çağrısı başarılıysa, callback'i çağır
+        if (success && response != null) {
+          print('✅ API başarılı, callback çağrılıyor (widget unmounted)');
+          widget.onCloseDay?.call();
+        }
+        return;
+      }
 
-        if (mounted) {
-          Navigator.of(context).pop(); // Loading dialog'u kapat
-
-          if (response != null && response.success == true) {
-            // Gün kapandıktan sonra kasa listesini yeniden yükle
+      if (success && response != null) {
+          print('✅ Gün başarıyla kapatıldı, kasa listesi yenileniyor...');
+          
+          // Gün kapandıktan sonra kasa listesini yeniden yükle
+          if (mounted) {
             await _loadCashiers();
-            
+          }
+          
+          if (mounted) {
             widget.onCloseDay?.call();
-            Navigator.of(context).pop(); // Sheet'i kapat
-            
+          }
+          
+          // Sheet'i kapat
+          if (mounted) {
+            try {
+              Navigator.of(context).pop();
+            } catch (e) {
+              print('⚠️ Sheet kapatılırken hata: $e');
+            }
+          }
+          
+          if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(response.message ?? 'Gün başarıyla kapatıldı'),
                 backgroundColor: Colors.green,
               ),
             );
-          } else {
+          }
+      } else {
+        print('❌ Gün kapatma başarısız');
+        print('   Response: $response');
+        
+        if (mounted) {
+          try {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(response?.message ?? 'Gün kapatılırken bir hata oluştu'),
+                content: Text(
+                  response?.message ?? 'Gün kapatılırken bir hata oluştu. Lütfen tekrar deneyin.',
+                ),
                 backgroundColor: Colors.red,
+                duration: const Duration(seconds: 5),
               ),
             );
+          } catch (e) {
+            print('⚠️ ScaffoldMessenger hatası: $e');
           }
         }
-      } catch (closeError) {
-        if (mounted) {
-          Navigator.of(context).pop(); // Loading dialog'u kapat
+      }
+    } catch (e, stackTrace) {
+      print('❌ ERROR in _closeDay: $e');
+      print('   Stack trace: $stackTrace');
+      
+      if (mounted) {
+        try {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Gün kapatılırken bir hata oluştu: $closeError'),
+              content: Text('Gün kapatılırken bir hata oluştu: ${e.toString()}'),
               backgroundColor: Colors.red,
+              duration: const Duration(seconds: 5),
             ),
           );
+        } catch (scaffoldError) {
+          print('⚠️ ScaffoldMessenger hatası: $scaffoldError');
         }
-      }
-    } catch (e) {
-      if (mounted) {
-        // İlk loading dialog'u varsa kapat
-        try {
-          Navigator.of(context).pop();
-        } catch (_) {}
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gün kapatılırken bir hata oluştu: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
       }
     }
   }

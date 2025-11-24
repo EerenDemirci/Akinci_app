@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:qr_code_scanner/qr_code_scanner.dart' as qr_scanner;
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart' show openAppSettings;
+import 'package:synclist/src/constant/image_picker_utils.dart';
 
 class BarcodeScannerPage extends StatefulWidget {
   const BarcodeScannerPage({super.key});
@@ -12,7 +14,7 @@ class BarcodeScannerPage extends StatefulWidget {
 
 class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
+  qr_scanner.QRViewController? controller;
   bool _isProcessing = false;
   bool _hasError = false;
   String? _errorMessage;
@@ -23,7 +25,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
     super.dispose();
   }
 
-  void _onQRViewCreated(QRViewController controller) {
+  void _onQRViewCreated(qr_scanner.QRViewController controller) {
     this.controller = controller;
     
     // QRView'in kendi izin kontrolünü dinle
@@ -52,6 +54,115 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
     });
   }
 
+  Future<void> _pickImageFromGallery() async {
+    if (_isProcessing) {
+      print('[BARKOD] ⚠️ Zaten işlem devam ediyor, yeni istek reddedildi');
+      return;
+    }
+
+    print('[BARKOD] 📸 Galeriden görsel seçme başlatılıyor...');
+    
+    try {
+      setState(() {
+        _isProcessing = true;
+      });
+
+      // Galeriden görsel seç
+      print('[BARKOD] 🔄 ImagePickerUtils.pickImageFromGallery çağrılıyor...');
+      final File? imageFile = await ImagePickerUtils.pickImageFromGallery(
+        imageQuality: 80,
+        context: context,
+      );
+
+      print('[BARKOD] 📥 Görsel seçildi: ${imageFile != null ? imageFile.path : "null"}');
+
+      if (imageFile == null) {
+        print('[BARKOD] ❌ Görsel seçilmedi (null)');
+        if (mounted) {
+          setState(() {
+            _isProcessing = false;
+          });
+          _showError('Görsel seçilmedi');
+        }
+        return;
+      }
+
+      if (!mounted) {
+        print('[BARKOD] ❌ Widget mounted değil');
+        setState(() {
+          _isProcessing = false;
+        });
+        return;
+      }
+
+      // Görsel dosyasının var olup olmadığını kontrol et
+      if (!await imageFile.exists()) {
+        print('[BARKOD] ❌ Görsel dosyası bulunamadı: ${imageFile.path}');
+        if (mounted) {
+          setState(() {
+            _isProcessing = false;
+          });
+          _showError('Görsel dosyası bulunamadı');
+        }
+        return;
+      }
+
+      print('[BARKOD] ✅ Görsel dosyası mevcut, barkod okuma başlatılıyor...');
+      // Görselden barkod oku
+      await _scanBarcodeFromImage(imageFile);
+    } catch (e, stackTrace) {
+      print('[BARKOD] ❌ Görsel seçme hatası: $e');
+      print('[BARKOD] ❌ Stack trace: $stackTrace');
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+        _showError('Görsel seçilirken bir hata oluştu: ${e.toString()}');
+      }
+    }
+  }
+
+  Future<void> _scanBarcodeFromImage(File imageFile) async {
+    try {
+      print('[BARKOD] 🔍 Barkod okuma başlatılıyor...');
+      print('[BARKOD] 📁 Görsel yolu: ${imageFile.path}');
+
+      // Görselden barkod okuma - şimdilik desteklenmiyor
+      // QR code scanner paketi sadece kamera akışından okuma yapıyor
+      print('[BARKOD] ⚠️ Görselden barkod okuma özelliği henüz desteklenmiyor');
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+        _showError('Görselden barkod okuma özelliği henüz desteklenmiyor. Lütfen kameradan okutun.');
+      }
+    } catch (e, stackTrace) {
+      print('[BARKOD] ❌ Barkod okuma hatası: $e');
+      print('[BARKOD] ❌ Stack trace: $stackTrace');
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+        _showError('Barkod okunurken bir hata oluştu: ${e.toString()}');
+      }
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    try {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.orange,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    } catch (e) {
+      print('[BARKOD] ⚠️ ScaffoldMessenger hatası: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Hata durumu
@@ -70,6 +181,13 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
               }
             },
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.photo_library),
+              onPressed: _isProcessing ? null : _pickImageFromGallery,
+              tooltip: 'Galeriden görsel seç',
+            ),
+          ],
         ),
         body: Center(
           child: Padding(
@@ -137,14 +255,21 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
             }
           },
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.photo_library),
+            onPressed: _isProcessing ? null : _pickImageFromGallery,
+            tooltip: 'Galeriden görsel seç',
+          ),
+        ],
       ),
       body: Stack(
         children: [
           // QR Code Scanner
-          QRView(
+          qr_scanner.QRView(
             key: qrKey,
             onQRViewCreated: _onQRViewCreated,
-            overlay: QrScannerOverlayShape(
+            overlay: qr_scanner.QrScannerOverlayShape(
               borderColor: const Color(0xFF2E7D32),
               borderRadius: 10,
               borderLength: 30,

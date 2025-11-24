@@ -11,10 +11,10 @@ part 'barcode_process_model.g.dart';
 @freezed
 class BarcodeProcessModel with _$BarcodeProcessModel {
   const factory BarcodeProcessModel({
-    @JsonKey(name: "status") required String status,
-    @JsonKey(name: "message") required String message,
+    @JsonKey(name: "status") String? status,
+    @JsonKey(name: "message") String? message,
     @JsonKey(name: "product") BarcodeProduct? product,
-    @JsonKey(name: "barcode_weighted") String? barcodeWeighted,
+    @JsonKey(name: "barcode_weighted") bool? barcodeWeighted,
     @JsonKey(name: "scanned_quantity") String? scannedQuantity,
     @JsonKey(name: "barcode") String? barcode,
   }) = _BarcodeProcessModel;

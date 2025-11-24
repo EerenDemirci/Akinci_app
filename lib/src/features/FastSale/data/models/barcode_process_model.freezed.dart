@@ -21,13 +21,13 @@ BarcodeProcessModel _$BarcodeProcessModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$BarcodeProcessModel {
   @JsonKey(name: "status")
-  String get status => throw _privateConstructorUsedError;
+  String? get status => throw _privateConstructorUsedError;
   @JsonKey(name: "message")
-  String get message => throw _privateConstructorUsedError;
+  String? get message => throw _privateConstructorUsedError;
   @JsonKey(name: "product")
   BarcodeProduct? get product => throw _privateConstructorUsedError;
   @JsonKey(name: "barcode_weighted")
-  String? get barcodeWeighted => throw _privateConstructorUsedError;
+  bool? get barcodeWeighted => throw _privateConstructorUsedError;
   @JsonKey(name: "scanned_quantity")
   String? get scannedQuantity => throw _privateConstructorUsedError;
   @JsonKey(name: "barcode")
@@ -50,10 +50,10 @@ abstract class $BarcodeProcessModelCopyWith<$Res> {
       _$BarcodeProcessModelCopyWithImpl<$Res, BarcodeProcessModel>;
   @useResult
   $Res call(
-      {@JsonKey(name: "status") String status,
-      @JsonKey(name: "message") String message,
+      {@JsonKey(name: "status") String? status,
+      @JsonKey(name: "message") String? message,
       @JsonKey(name: "product") BarcodeProduct? product,
-      @JsonKey(name: "barcode_weighted") String? barcodeWeighted,
+      @JsonKey(name: "barcode_weighted") bool? barcodeWeighted,
       @JsonKey(name: "scanned_quantity") String? scannedQuantity,
       @JsonKey(name: "barcode") String? barcode});
 
@@ -75,22 +75,22 @@ class _$BarcodeProcessModelCopyWithImpl<$Res, $Val extends BarcodeProcessModel>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? status = null,
-    Object? message = null,
+    Object? status = freezed,
+    Object? message = freezed,
     Object? product = freezed,
     Object? barcodeWeighted = freezed,
     Object? scannedQuantity = freezed,
     Object? barcode = freezed,
   }) {
     return _then(_value.copyWith(
-      status: null == status
+      status: freezed == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
-              as String,
-      message: null == message
+              as String?,
+      message: freezed == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       product: freezed == product
           ? _value.product
           : product // ignore: cast_nullable_to_non_nullable
@@ -98,7 +98,7 @@ class _$BarcodeProcessModelCopyWithImpl<$Res, $Val extends BarcodeProcessModel>
       barcodeWeighted: freezed == barcodeWeighted
           ? _value.barcodeWeighted
           : barcodeWeighted // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as bool?,
       scannedQuantity: freezed == scannedQuantity
           ? _value.scannedQuantity
           : scannedQuantity // ignore: cast_nullable_to_non_nullable
@@ -134,10 +134,10 @@ abstract class _$$BarcodeProcessModelImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {@JsonKey(name: "status") String status,
-      @JsonKey(name: "message") String message,
+      {@JsonKey(name: "status") String? status,
+      @JsonKey(name: "message") String? message,
       @JsonKey(name: "product") BarcodeProduct? product,
-      @JsonKey(name: "barcode_weighted") String? barcodeWeighted,
+      @JsonKey(name: "barcode_weighted") bool? barcodeWeighted,
       @JsonKey(name: "scanned_quantity") String? scannedQuantity,
       @JsonKey(name: "barcode") String? barcode});
 
@@ -158,22 +158,22 @@ class __$$BarcodeProcessModelImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? status = null,
-    Object? message = null,
+    Object? status = freezed,
+    Object? message = freezed,
     Object? product = freezed,
     Object? barcodeWeighted = freezed,
     Object? scannedQuantity = freezed,
     Object? barcode = freezed,
   }) {
     return _then(_$BarcodeProcessModelImpl(
-      status: null == status
+      status: freezed == status
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
-              as String,
-      message: null == message
+              as String?,
+      message: freezed == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       product: freezed == product
           ? _value.product
           : product // ignore: cast_nullable_to_non_nullable
@@ -181,7 +181,7 @@ class __$$BarcodeProcessModelImplCopyWithImpl<$Res>
       barcodeWeighted: freezed == barcodeWeighted
           ? _value.barcodeWeighted
           : barcodeWeighted // ignore: cast_nullable_to_non_nullable
-              as String?,
+              as bool?,
       scannedQuantity: freezed == scannedQuantity
           ? _value.scannedQuantity
           : scannedQuantity // ignore: cast_nullable_to_non_nullable
@@ -198,8 +198,8 @@ class __$$BarcodeProcessModelImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$BarcodeProcessModelImpl implements _BarcodeProcessModel {
   const _$BarcodeProcessModelImpl(
-      {@JsonKey(name: "status") required this.status,
-      @JsonKey(name: "message") required this.message,
+      {@JsonKey(name: "status") this.status,
+      @JsonKey(name: "message") this.message,
       @JsonKey(name: "product") this.product,
       @JsonKey(name: "barcode_weighted") this.barcodeWeighted,
       @JsonKey(name: "scanned_quantity") this.scannedQuantity,
@@ -210,16 +210,16 @@ class _$BarcodeProcessModelImpl implements _BarcodeProcessModel {
 
   @override
   @JsonKey(name: "status")
-  final String status;
+  final String? status;
   @override
   @JsonKey(name: "message")
-  final String message;
+  final String? message;
   @override
   @JsonKey(name: "product")
   final BarcodeProduct? product;
   @override
   @JsonKey(name: "barcode_weighted")
-  final String? barcodeWeighted;
+  final bool? barcodeWeighted;
   @override
   @JsonKey(name: "scanned_quantity")
   final String? scannedQuantity;
@@ -271,10 +271,10 @@ class _$BarcodeProcessModelImpl implements _BarcodeProcessModel {
 
 abstract class _BarcodeProcessModel implements BarcodeProcessModel {
   const factory _BarcodeProcessModel(
-          {@JsonKey(name: "status") required final String status,
-          @JsonKey(name: "message") required final String message,
+          {@JsonKey(name: "status") final String? status,
+          @JsonKey(name: "message") final String? message,
           @JsonKey(name: "product") final BarcodeProduct? product,
-          @JsonKey(name: "barcode_weighted") final String? barcodeWeighted,
+          @JsonKey(name: "barcode_weighted") final bool? barcodeWeighted,
           @JsonKey(name: "scanned_quantity") final String? scannedQuantity,
           @JsonKey(name: "barcode") final String? barcode}) =
       _$BarcodeProcessModelImpl;
@@ -284,16 +284,16 @@ abstract class _BarcodeProcessModel implements BarcodeProcessModel {
 
   @override
   @JsonKey(name: "status")
-  String get status;
+  String? get status;
   @override
   @JsonKey(name: "message")
-  String get message;
+  String? get message;
   @override
   @JsonKey(name: "product")
   BarcodeProduct? get product;
   @override
   @JsonKey(name: "barcode_weighted")
-  String? get barcodeWeighted;
+  bool? get barcodeWeighted;
   @override
   @JsonKey(name: "scanned_quantity")
   String? get scannedQuantity;

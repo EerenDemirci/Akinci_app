@@ -661,26 +661,68 @@ class FastSaleRepository extends IFastSaleRepository {
         return false;
       }
       
-      // API response'u basit bir boolean (true) döndürüyor
-      // Status code kontrolü yeterli
+      // API dokümantasyonuna göre:
+      // - 200: true döner
+      // - 201: success: true, message, data, user döner (BaseResponse formatında)
       if (result.statusCode == 200 || result.statusCode == 201) {
-        // Response body true ise veya boşsa başarılı
         final responseData = result.data;
         print('   Response data value: $responseData');
+        print('   Response data type: ${responseData.runtimeType}');
         
-        // Boolean true, string "true", veya null ise başarılı
-        if (responseData == true || 
-            responseData == 'true' ||
-            responseData == null) {
-          print('✅ EOD session opened successfully (boolean/string true or null)');
-          return true;
+        // 200 durumu: Boolean true veya string "true" dönebilir
+        if (result.statusCode == 200) {
+          if (responseData == true || responseData == 'true' || responseData == null) {
+            print('✅ EOD session opened successfully (200 - boolean/string true)');
+            return true;
+          }
         }
         
-        // Eğer response bir JSON objesi ise success kontrolü yap
+        // 201 durumu: BaseResponse formatında JSON döner
+        if (result.statusCode == 201) {
+          try {
+            final Map<String, dynamic> jsonMap =
+                responseData is String ? jsonDecode(responseData) as Map<String, dynamic> : responseData as Map<String, dynamic>;
+            
+            // BaseResponse formatını parse et
+            final success = jsonMap['success'] as bool?;
+            final message = jsonMap['message'] as String?;
+            
+            if (success == true) {
+              print('✅ EOD session opened successfully (201 - BaseResponse)');
+              print('   Message: $message');
+              
+              // Data field'ı varsa parse et (opsiyonel)
+              if (jsonMap['data'] != null) {
+                try {
+                  final dataMap = jsonMap['data'] is Map<String, dynamic> 
+                      ? jsonMap['data'] as Map<String, dynamic>
+                      : jsonDecode(jsonMap['data'] as String) as Map<String, dynamic>;
+                  
+                  // ListActiveEodModel formatında parse edilebilir ama şimdilik sadece log
+                  print('   Session ID: ${dataMap['id'] ?? 'N/A'}');
+                } catch (e) {
+                  print('⚠️ Data parse edilemedi ama işlem başarılı: $e');
+                }
+              }
+              
+              return true;
+            } else {
+              print('❌ EOD session open failed: $message');
+              return false;
+            }
+          } catch (parseError) {
+            print('❌ Response parse hatası: $parseError');
+            print('   Response data: $responseData');
+            // Parse hatası olsa bile status code 201 ise başarılı say
+            return true;
+          }
+        }
+        
+        // Eğer response bir JSON objesi ise (genel durum)
         if (responseData is Map) {
           final success = responseData['success'];
           if (success == true) {
-            print('✅ EOD session opened successfully (from JSON)');
+            print('✅ EOD session opened successfully (from JSON Map)');
             return true;
           } else {
             print('❌ EOD session open failed: ${responseData['message'] ?? 'Unknown error'}');
@@ -925,6 +967,78 @@ class FastSaleRepository extends IFastSaleRepository {
       print('[LOG]    Data: ${jsonMap['data']}');
 
       print('[LOG] 🔄 BaseResponse parse ediliyor...');
+      
+      // Data'yı düzelt - tip uyumsuzluklarını çöz
+      if (jsonMap['data'] != null && jsonMap['data'] is Map) {
+        final dataMap = Map<String, dynamic>.from(jsonMap['data'] as Map);
+        if (dataMap['product'] != null && dataMap['product'] is Map) {
+          final productMap = Map<String, dynamic>.from(dataMap['product'] as Map);
+          
+          // retail_selling_price: String ise double'a çevir
+          if (productMap['retail_selling_price'] != null) {
+            final priceValue = productMap['retail_selling_price'];
+            if (priceValue is String) {
+              print('[LOG]    🔧 retail_selling_price String\'den double\'a çevriliyor: $priceValue');
+              double? doublePrice;
+              
+              // Önce direkt parse etmeyi dene
+              doublePrice = double.tryParse(priceValue);
+              
+              // Başarısız olursa, noktaları kaldır (binlik ayracı olabilir)
+              if (doublePrice == null) {
+                final withoutDots = priceValue.replaceAll('.', '');
+                doublePrice = double.tryParse(withoutDots);
+              }
+              
+              // Hala başarısız olursa, virgülü noktaya çevir (Türkçe format)
+              if (doublePrice == null) {
+                final withComma = priceValue.replaceAll(',', '.');
+                doublePrice = double.tryParse(withComma);
+              }
+              
+              // Hala başarısız olursa, hem noktaları kaldır hem virgülü noktaya çevir
+              if (doublePrice == null) {
+                final cleaned = priceValue.replaceAll('.', '').replaceAll(',', '.');
+                doublePrice = double.tryParse(cleaned);
+              }
+              
+              productMap['retail_selling_price'] = doublePrice ?? 0.0;
+              print('[LOG]    ✅ retail_selling_price çevrildi: ${productMap['retail_selling_price']}');
+            } else if (priceValue is num) {
+              // Zaten num ise, double'a çevir
+              productMap['retail_selling_price'] = priceValue.toDouble();
+            }
+          }
+          
+          // retail_tax_rate_value: int ise String'e çevir
+          if (productMap['retail_tax_rate_value'] != null) {
+            final taxRateValue = productMap['retail_tax_rate_value'];
+            if (taxRateValue is int) {
+              print('[LOG]    🔧 retail_tax_rate_value int\'den String\'e çevriliyor: $taxRateValue');
+              productMap['retail_tax_rate_value'] = taxRateValue.toString();
+              print('[LOG]    ✅ retail_tax_rate_value çevrildi: ${productMap['retail_tax_rate_value']}');
+            } else if (taxRateValue is num) {
+              productMap['retail_tax_rate_value'] = taxRateValue.toString();
+            }
+          }
+          
+          // stock_quantity: int ise double'a çevir
+          if (productMap['stock_quantity'] != null) {
+            final stockQty = productMap['stock_quantity'];
+            if (stockQty is int) {
+              print('[LOG]    🔧 stock_quantity int\'den double\'a çevriliyor: $stockQty');
+              productMap['stock_quantity'] = stockQty.toDouble();
+              print('[LOG]    ✅ stock_quantity çevrildi: ${productMap['stock_quantity']}');
+            } else if (stockQty is num) {
+              productMap['stock_quantity'] = stockQty.toDouble();
+            }
+          }
+          
+          dataMap['product'] = productMap;
+          jsonMap['data'] = dataMap;
+        }
+      }
+      
       final parsedResponse = BaseResponse<BarcodeProcessModel>.fromJson(
         jsonMap,
         (json) {
@@ -976,34 +1090,135 @@ class FastSaleRepository extends IFastSaleRepository {
   @override
   Future<BaseResponse<CloseEodSessionModel>?> getCloseEodSession(int eodSessionId, String notesClosing, double actualClosingBalance) async {
     try {
-      final result = await RestApiService.instance.dio.post(
-        '/company/eod-sessions/$eodSessionId/close',
-        data: {
-          "actual_closing_balance": actualClosingBalance,
-          "notes_closing": notesClosing.isEmpty ? null : notesClosing,
-        },
-      );
+      print('📤 Closing EOD session: $eodSessionId');
+      print('   Actual closing balance: $actualClosingBalance');
+      print('   Notes closing: ${notesClosing.isEmpty ? "null" : notesClosing}');
       
-      // API response BaseResponse<CloseEodSessionModel> formatında
-      final dynamic body = result.data;
+      Response? result;
+      try {
+        result = await RestApiService.instance.dio.post(
+          '/company/eod-sessions/$eodSessionId/close',
+          data: {
+            "actual_closing_balance": actualClosingBalance,
+            if (notesClosing.isNotEmpty) "notes_closing": notesClosing,
+          },
+          options: Options(
+            validateStatus: (status) {
+              // Tüm status kodlarını kabul et
+              return status != null && status < 600;
+            },
+            receiveTimeout: const Duration(seconds: 30),
+            sendTimeout: const Duration(seconds: 30),
+          ),
+        );
+        
+        print('✅ CloseEod response received');
+        print('   Status code: ${result.statusCode}');
+        print('   Response data: ${result.data}');
+        print('   Response data type: ${result.data.runtimeType}');
+      } on DioException catch (dioError) {
+        print('❌ DioException in getCloseEodSession:');
+        print('   Error type: ${dioError.type}');
+        print('   Message: ${dioError.message}');
+        print('   Response: ${dioError.response?.data}');
+        print('   Status code: ${dioError.response?.statusCode}');
+        
+        // Eğer response varsa (400, 422 gibi validation hataları), işlemi devam ettir
+        if (dioError.response != null) {
+          print('⚠️ Response var ama exception fırlatıldı, response u kullan');
+          result = dioError.response;
+        } else {
+          print('❌ No response from server - timeout or connection error');
+          return null;
+        }
+      } catch (e, stackTrace) {
+        print('❌ Unexpected error in getCloseEodSession: $e');
+        print('   Error type: ${e.runtimeType}');
+        print('   Stack trace: $stackTrace');
+        return null;
+      }
       
-      // Eğer response başarılıysa ama parsing hatası varsa, sadece success kontrolü yap
+      if (result == null) {
+        print('❌ Result is null');
+        return null;
+      }
+      
+      // 500 hatası kontrolü
+      if (result.statusCode == 500) {
+        print('❌ Server Error (500)');
+        return BaseResponse<CloseEodSessionModel>(
+          data: null,
+          message: 'Sunucu hatası oluştu',
+          success: false,
+        );
+      }
+      
+      // 400-499 arası hatalar (validation errors)
+      if (result.statusCode != null && result.statusCode! >= 400 && result.statusCode! < 500) {
+        print('❌ Client Error (${result.statusCode})');
+        final responseData = result.data;
+        
+        String errorMessage = 'Gün kapatılırken bir hata oluştu';
+        if (responseData is Map) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? errorMessage;
+        } else if (responseData is String) {
+          errorMessage = responseData;
+        }
+        
+        return BaseResponse<CloseEodSessionModel>(
+          data: null,
+          message: errorMessage,
+          success: false,
+        );
+      }
+      
+      // API dokümantasyonuna göre response BaseResponse<CloseEodSessionModel> formatında
+      // success: true, message, data, user döner
       if (result.statusCode == 200 || result.statusCode == 201) {
+        final dynamic body = result.data;
+        
         try {
           final Map<String, dynamic> jsonMap =
               body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
           
+          print('   Parsing BaseResponse...');
+          print('   Success: ${jsonMap['success']}');
+          print('   Message: ${jsonMap['message']}');
+          print('   Data: ${jsonMap['data']}');
+          
           // Response başarılıysa parsing'i dene
           if (jsonMap['success'] == true) {
             try {
-              return BaseResponse<CloseEodSessionModel>.fromJson(
+              // BaseResponse'ı parse et
+              final response = BaseResponse<CloseEodSessionModel>.fromJson(
                 jsonMap,
-                (json) => CloseEodSessionModel.fromJson(json as Map<String, dynamic>),
+                (json) {
+                  // data field'ı null olabilir
+                  if (json == null) {
+                    throw Exception('Data is null');
+                  }
+                  
+                  // data field'ı Map veya String olabilir
+                  final dynamic raw = json is String ? jsonDecode(json) : json;
+                  if (raw is Map<String, dynamic>) {
+                    print('   Parsing CloseEodSessionModel...');
+                    final model = CloseEodSessionModel.fromJson(raw);
+                    print('   ✅ CloseEodSessionModel parsed successfully');
+                    print('   Session ID: ${model.id}');
+                    print('   Status: ${model.status}');
+                    return model;
+                  }
+                  throw Exception('Invalid data format: ${raw.runtimeType}');
+                },
               );
-            } catch (parseError) {
+              
+              print('✅ EOD session closed successfully');
+              return response;
+            } catch (parseError, stackTrace) {
               // Parsing hatası varsa ama işlem başarılıysa, sadece success döndür
               print('⚠️ WARNING: Parsing error but operation successful: $parseError');
-              print('   Response: ${jsonMap.toString()}');
+              print('   Stack trace: $stackTrace');
+              print('   Response data: ${jsonMap['data']}');
               
               // Success response döndür (data olmadan)
               return BaseResponse<CloseEodSessionModel>(
@@ -1014,31 +1229,51 @@ class FastSaleRepository extends IFastSaleRepository {
             }
           } else {
             // Success false ise
+            print('❌ API returned success: false');
             return BaseResponse<CloseEodSessionModel>(
               data: null,
               message: jsonMap['message'] as String? ?? 'Gün kapatılırken bir hata oluştu',
               success: false,
             );
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           print('❌ ERROR parsing response: $e');
+          print('   Stack trace: $stackTrace');
+          print('   Response body: $body');
+          
           // Eğer body true ise (POST API bazen sadece true döndürüyor)
-          if (body == true) {
+          if (body == true || body == 'true') {
+            print('⚠️ Response is boolean true, returning success');
             return BaseResponse<CloseEodSessionModel>(
               data: null,
               message: 'Gün sonu oturumu başarıyla kapatıldı.',
               success: true,
             );
           }
-          return null;
+          
+          return BaseResponse<CloseEodSessionModel>(
+            data: null,
+            message: 'Yanıt parse edilemedi: $e',
+            success: false,
+          );
         }
       }
       
-      return null;
-    } catch (e) {
+      print('❌ Unexpected status code: ${result.statusCode}');
+      return BaseResponse<CloseEodSessionModel>(
+        data: null,
+        message: 'Beklenmeyen yanıt kodu: ${result.statusCode}',
+        success: false,
+      );
+    } catch (e, stackTrace) {
       print('❌ ERROR in getCloseEodSession: $e');
       print('   Error type: ${e.runtimeType}');
-      return null;
+      print('   Stack trace: $stackTrace');
+      return BaseResponse<CloseEodSessionModel>(
+        data: null,
+        message: 'Gün kapatılırken bir hata oluştu: $e',
+        success: false,
+      );
     }
   }
 

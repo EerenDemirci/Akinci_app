@@ -818,11 +818,11 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
 
     try {
       print('[LOG] 🔄 API çağrısı başlatılıyor...');
-      print('[LOG]    Mode: recognize_with_quantity');
+      print('[LOG]    Mode: recognize');
       print('[LOG]    Endpoint: /utils/barcode/process');
       
-      // recognize_with_quantity modunu kullan (ürün tanıma + miktar hesaplama)
-      final response = await _repository.processBarcode(barcode, 'recognize_with_quantity');
+      // recognize modunu kullan (sadece ürün tanıma, miktar hesaplama yok)
+      final response = await _repository.processBarcode(barcode, 'recognize');
 
       if (!mounted) {
         print('[LOG] ❌ Widget mounted değil (API çağrısından sonra), işlem iptal edildi');
@@ -867,12 +867,16 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
         print('[LOG]    Message: ${response.message ?? "null"}');
         print('[LOG]    Data: ${response.data}');
         
+        // BarcodeProcessModel'den mesaj al (eğer varsa)
+        String errorMessage = response.message ?? 'Barkod okunurken bir hata oluştu';
+        if (response.data != null && response.data!.message != null && response.data!.message!.isNotEmpty) {
+          errorMessage = response.data!.message!;
+        }
+        
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                response.message ?? 'Barkod okunurken bir hata oluştu',
-              ),
+              content: Text(errorMessage),
               backgroundColor: Colors.orange,
               duration: const Duration(seconds: 3),
             ),
@@ -913,20 +917,11 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       print('[LOG]    Fiyat: ${product.retailSellingPrice}');
       print('[LOG]    Para Birimi: ${product.retailCurrency}');
       
-      // Miktarı hesapla (tartılı ürünler için barkoddan, normal ürünler için 1)
+      // Miktarı hesapla - recognize modunda her zaman 1 adet
       int quantity = 1;
       print('[LOG] 🔢 Miktar Hesaplama:');
-      print('[LOG]    Scanned Quantity (raw): ${barcodeData.scannedQuantity}');
-      
-      if (barcodeData.scannedQuantity != null && barcodeData.scannedQuantity!.isNotEmpty) {
-        final scannedQty = double.tryParse(barcodeData.scannedQuantity ?? '1');
-        quantity = scannedQty?.round() ?? 1;
-        if (quantity <= 0) quantity = 1; // Minimum 1 adet
-        print('[LOG]    Parsed Quantity: $quantity');
-      } else {
-        print('[LOG]    Scanned Quantity boş, varsayılan: 1');
-      }
-      
+      print('[LOG]    Mode: recognize (her zaman 1 adet)');
+      print('[LOG]    Ürün Tartılı mı?: ${product.isWeighted}');
       print('[LOG]    Final Quantity: $quantity');
 
       // Sepete ekle

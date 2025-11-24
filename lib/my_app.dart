@@ -261,7 +261,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       return ToastificationWrapper(
                     child: BlocBuilder<NetworkBloc, NetworkState>(
                       builder: (context, state) {
-                        if (state is NetworkSuccess) {
+                        // iOS gerçek cihazlarda network kontrolü çalışmıyor
+                        // Bu durumda NetworkInitial veya NetworkSuccess state'inde uygulamayı aç
+                        if (state is NetworkSuccess || state is NetworkInitial) {
                               return AdaptiveApp.router(
                             key: _appKey,
                                 routerConfig: widget.routerConfig,
@@ -362,7 +364,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             ),
                           );
                         } else {
-                          return const SizedBox.shrink();
+                          // NetworkInitial state'inde de uygulamayı aç (iOS gerçek cihazlar için)
+                          return AdaptiveApp.router(
+                            key: _appKey,
+                                routerConfig: widget.routerConfig,
+                                materialLightTheme: theme,
+                                materialDarkTheme: darkTheme,
+                                cupertinoLightTheme: cupertinoLightTheme,
+                                cupertinoDarkTheme: cupertinoDarkTheme,
+                                themeMode: themeMode,
+                                locale: context.locale,
+                            localizationsDelegates: context.localizationDelegates,
+                            supportedLocales: context.supportedLocales,
+                                material: (context, platform) => const MaterialAppData(
+                                  debugShowCheckedModeBanner: false,
+                                ),
+                                cupertino: (context, platform) => const CupertinoAppData(
+                            debugShowCheckedModeBanner: false,
+                                ),
+                          );
                         }
                       },
                     ),

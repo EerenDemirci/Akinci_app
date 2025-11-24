@@ -21,13 +21,24 @@ class RemoteConfigHelper {
       });
 
       // Attempt to fetch and activate with error handling
-      final fetchResult =
-          await FirebaseRemoteConfig.instance.fetchAndActivate();
+      // Internet bağlantısı yoksa hata vermeden devam et
+      try {
+        final fetchResult =
+            await FirebaseRemoteConfig.instance.fetchAndActivate().timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => false,
+        );
 
-      // Log the fetch result for debugging
-      print('Remote Config Fetch Result: $fetchResult');
+        // Log the fetch result for debugging
+        print('Remote Config Fetch Result: $fetchResult');
+      } catch (e) {
+        // Internet bağlantısı yoksa veya timeout olursa sessizce devam et
+        print('Remote Config fetch failed (likely no internet): $e');
+        // Default değerler zaten set edildi, uygulama devam edebilir
+      }
     } catch (e) {
-      rethrow;
+      // Kritik olmayan hata, uygulamanın başlamasını engelleme
+      print('Remote Config initialization error (non-critical): $e');
     }
   }
 

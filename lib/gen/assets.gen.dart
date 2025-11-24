@@ -31,8 +31,20 @@ class $AssetsFontsGen {
   /// File path: assets/fonts/DMSans-Regular.ttf
   String get dMSansRegular => 'assets/fonts/DMSans-Regular.ttf';
 
+  /// File path: assets/fonts/Inter-Bold.ttf
+  String get interBold => 'assets/fonts/Inter-Bold.ttf';
+
+  /// File path: assets/fonts/Inter-Light.ttf
+  String get interLight => 'assets/fonts/Inter-Light.ttf';
+
+  /// File path: assets/fonts/Inter-Medium.ttf
+  String get interMedium => 'assets/fonts/Inter-Medium.ttf';
+
   /// File path: assets/fonts/Inter-Regular.ttf
   String get interRegular => 'assets/fonts/Inter-Regular.ttf';
+
+  /// File path: assets/fonts/Inter-SemiBold.ttf
+  String get interSemiBold => 'assets/fonts/Inter-SemiBold.ttf';
 
   /// File path: assets/fonts/Montserrat-Bold.ttf
   String get montserratBold => 'assets/fonts/Montserrat-Bold.ttf';
@@ -53,7 +65,11 @@ class $AssetsFontsGen {
   /// List of all assets
   List<String> get values => [
     dMSansRegular,
+    interBold,
+    interLight,
+    interMedium,
     interRegular,
+    interSemiBold,
     montserratBold,
     montserratRegular,
     plusJakartaSansRegular,
@@ -68,8 +84,19 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ads.svg
   SvgGenImage get ads => const SvgGenImage('assets/icons/ads.svg');
 
+  /// File path: assets/icons/angle-left.svg
+  SvgGenImage get angleLeft => const SvgGenImage('assets/icons/angle-left.svg');
+
   /// File path: assets/icons/apple.svg
   SvgGenImage get apple => const SvgGenImage('assets/icons/apple.svg');
+
+  /// File path: assets/icons/arrow-trend-down.svg
+  SvgGenImage get arrowTrendDown =>
+      const SvgGenImage('assets/icons/arrow-trend-down.svg');
+
+  /// File path: assets/icons/arrow-trend-up.svg
+  SvgGenImage get arrowTrendUp =>
+      const SvgGenImage('assets/icons/arrow-trend-up.svg');
 
   /// File path: assets/icons/attachement.svg
   SvgGenImage get attachement =>
@@ -93,6 +120,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/bigcase.svg
   SvgGenImage get bigcase => const SvgGenImage('assets/icons/bigcase.svg');
 
+  /// File path: assets/icons/box-open.svg
+  SvgGenImage get boxOpen => const SvgGenImage('assets/icons/box-open.svg');
+
   /// File path: assets/icons/camera.svg
   SvgGenImage get camera => const SvgGenImage('assets/icons/camera.svg');
 
@@ -114,8 +144,27 @@ class $AssetsIconsGen {
   SvgGenImage get chartPieAlt =>
       const SvgGenImage('assets/icons/chart-pie-alt.svg');
 
+  /// File path: assets/icons/chart-simple.svg
+  SvgGenImage get chartSimple =>
+      const SvgGenImage('assets/icons/chart-simple.svg');
+
+  /// File path: assets/icons/city.svg
+  SvgGenImage get city => const SvgGenImage('assets/icons/city.svg');
+
   /// File path: assets/icons/copy.svg
   SvgGenImage get copy => const SvgGenImage('assets/icons/copy.svg');
+
+  /// File path: assets/icons/credit-card (1).svg
+  SvgGenImage get creditCard1 =>
+      const SvgGenImage('assets/icons/credit-card (1).svg');
+
+  /// File path: assets/icons/credit-card (2).svg
+  SvgGenImage get creditCard2 =>
+      const SvgGenImage('assets/icons/credit-card (2).svg');
+
+  /// File path: assets/icons/credit-card.svg
+  SvgGenImage get creditCard =>
+      const SvgGenImage('assets/icons/credit-card.svg');
 
   /// File path: assets/icons/customer.svg
   SvgGenImage get customer => const SvgGenImage('assets/icons/customer.svg');
@@ -133,6 +182,10 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/facebook.svg
   SvgGenImage get facebook => const SvgGenImage('assets/icons/facebook.svg');
+
+  /// File path: assets/icons/file-medical-alt.svg
+  SvgGenImage get fileMedicalAlt =>
+      const SvgGenImage('assets/icons/file-medical-alt.svg');
 
   /// File path: assets/icons/filter.svg
   SvgGenImage get filter => const SvgGenImage('assets/icons/filter.svg');
@@ -173,6 +226,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/menu.svg
   SvgGenImage get menu => const SvgGenImage('assets/icons/menu.svg');
 
+  /// File path: assets/icons/money-bills.svg
+  SvgGenImage get moneyBills =>
+      const SvgGenImage('assets/icons/money-bills.svg');
+
   /// File path: assets/icons/personadd.svg
   SvgGenImage get personadd => const SvgGenImage('assets/icons/personadd.svg');
 
@@ -181,6 +238,15 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/puanla.svg
   SvgGenImage get puanla => const SvgGenImage('assets/icons/puanla.svg');
+
+  /// File path: assets/icons/qr.svg
+  SvgGenImage get qr => const SvgGenImage('assets/icons/qr.svg');
+
+  /// File path: assets/icons/receipt (1).svg
+  SvgGenImage get receipt1 => const SvgGenImage('assets/icons/receipt (1).svg');
+
+  /// File path: assets/icons/receipt.svg
+  SvgGenImage get receipt => const SvgGenImage('assets/icons/receipt.svg');
 
   /// File path: assets/icons/retail.svg
   SvgGenImage get retail => const SvgGenImage('assets/icons/retail.svg');
@@ -208,6 +274,9 @@ class $AssetsIconsGen {
   SvgGenImage get sharedperson =>
       const SvgGenImage('assets/icons/sharedperson.svg');
 
+  /// File path: assets/icons/shop.svg
+  SvgGenImage get shop => const SvgGenImage('assets/icons/shop.svg');
+
   /// File path: assets/icons/sort.svg
   SvgGenImage get sort => const SvgGenImage('assets/icons/sort.svg');
 
@@ -220,13 +289,25 @@ class $AssetsIconsGen {
   /// File path: assets/icons/telegram.svg
   SvgGenImage get telegram => const SvgGenImage('assets/icons/telegram.svg');
 
+  /// File path: assets/icons/user.svg
+  SvgGenImage get user => const SvgGenImage('assets/icons/user.svg');
+
+  /// File path: assets/icons/users.svg
+  SvgGenImage get users => const SvgGenImage('assets/icons/users.svg');
+
+  /// File path: assets/icons/wallet.svg
+  SvgGenImage get wallet => const SvgGenImage('assets/icons/wallet.svg');
+
   /// File path: assets/icons/wp.svg
   SvgGenImage get wp => const SvgGenImage('assets/icons/wp.svg');
 
   /// List of all assets
   List<SvgGenImage> get values => [
     ads,
+    angleLeft,
     apple,
+    arrowTrendDown,
+    arrowTrendUp,
     attachement,
     back,
     barcode,
@@ -234,18 +315,25 @@ class $AssetsIconsGen {
     bell2,
     bell,
     bigcase,
+    boxOpen,
     camera,
     cartShoppingFast,
     caseIcon,
     cash,
     chartHistogram,
     chartPieAlt,
+    chartSimple,
+    city,
     copy,
+    creditCard1,
+    creditCard2,
+    creditCard,
     customer,
     deleted,
     deletedlist,
     deleteperson,
     facebook,
+    fileMedicalAlt,
     filter,
     fish,
     ggl,
@@ -258,9 +346,13 @@ class $AssetsIconsGen {
     listicon,
     memoCircleCheck,
     menu,
+    moneyBills,
     personadd,
     profile,
     puanla,
+    qr,
+    receipt1,
+    receipt,
     retail,
     role,
     safe,
@@ -269,10 +361,14 @@ class $AssetsIconsGen {
     selectedlist,
     setting,
     sharedperson,
+    shop,
     sort,
     star,
     stone,
     telegram,
+    user,
+    users,
+    wallet,
     wp,
   ];
 }
