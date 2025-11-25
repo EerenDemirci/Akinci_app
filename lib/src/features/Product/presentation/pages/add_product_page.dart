@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
 
@@ -56,6 +57,12 @@ class _AddProductPageState extends State<AddProductPage> {
   String? _selectedTaxRate;
   String? _selectedCurrency;
 
+  // Listener'ları sakla (dispose için)
+  late final VoidCallback _accountingBuyNetListener;
+  late final VoidCallback _accountingSellNetListener;
+  late final VoidCallback _retailBuyNetListener;
+  late final VoidCallback _retailSellNetListener;
+
   // Dropdown seçenekleri
   final List<String> _productTypes = ['Takipli', 'Takipsiz'];
   final List<String> _productTypeValues = ['tracked', 'untracked'];
@@ -69,6 +76,103 @@ class _AddProductPageState extends State<AddProductPage> {
   final List<String> _taxRateValues = ['0_kdv', '1_kdv', '10_kdv', '20_kdv'];
   final List<String> _currencies = ['Türk Lirası', 'USD', 'EUR'];
   final List<String> _currencyValues = ['TRY', 'USD', 'EUR'];
+
+  @override
+  void initState() {
+    super.initState();
+    // Fiyat alanlarına default 0 değeri ekle
+    _accountingBuyNetController.text = '0';
+    _accountingBuyGrossController.text = '0';
+    _accountingSellNetController.text = '0';
+    _accountingSellGrossController.text = '0';
+    _retailBuyNetController.text = '0';
+    _retailBuyGrossController.text = '0';
+    _retailSellNetController.text = '0';
+    _retailSellGrossController.text = '0';
+    
+    // KDV default olarak %0 KDV seç
+    _selectedTaxRate = '%0 KDV';
+    
+    // Net fiyat değiştiğinde brüt fiyatı otomatik hesapla
+    _accountingBuyNetListener = () {
+      if (mounted) {
+        _calculateGrossPrice('accounting', 'buy');
+      }
+    };
+    _accountingSellNetListener = () {
+      if (mounted) {
+        _calculateGrossPrice('accounting', 'sell');
+      }
+    };
+    _retailBuyNetListener = () {
+      if (mounted) {
+        _calculateGrossPrice('retail', 'buy');
+      }
+    };
+    _retailSellNetListener = () {
+      if (mounted) {
+        _calculateGrossPrice('retail', 'sell');
+      }
+    };
+    
+    _accountingBuyNetController.addListener(_accountingBuyNetListener);
+    _accountingSellNetController.addListener(_accountingSellNetListener);
+    _retailBuyNetController.addListener(_retailBuyNetListener);
+    _retailSellNetController.addListener(_retailSellNetListener);
+  }
+
+  // Brüt fiyat hesaplama
+  void _calculateGrossPrice(String type, String priceType) {
+    if (!mounted) return;
+    
+    // KDV oranını al
+    double taxRate = 0.0;
+    if (_selectedTaxRate != null) {
+      final taxRateIndex = _taxRates.indexOf(_selectedTaxRate!);
+      if (taxRateIndex >= 0) {
+        // KDV değerini parse et (%0 KDV -> 0, %1 KDV -> 1, %10 KDV -> 10, %20 KDV -> 20)
+        // Önce '% KDV' veya '%KDV' kısmını kaldır, sonra '%' işaretini kaldır
+        String taxRateStr = _taxRates[taxRateIndex];
+        taxRateStr = taxRateStr.replaceAll('% KDV', '');
+        taxRateStr = taxRateStr.replaceAll('%KDV', '');
+        taxRateStr = taxRateStr.replaceAll(' ', '');
+        taxRateStr = taxRateStr.replaceAll('%', '');
+        taxRate = double.tryParse(taxRateStr) ?? 0.0;
+      }
+    }
+    
+    // Net fiyatı al
+    double netPrice = 0.0;
+    TextEditingController? grossController;
+    
+    if (type == 'accounting' && priceType == 'buy') {
+      netPrice = double.tryParse(_accountingBuyNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      grossController = _accountingBuyGrossController;
+    } else if (type == 'accounting' && priceType == 'sell') {
+      netPrice = double.tryParse(_accountingSellNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      grossController = _accountingSellGrossController;
+    } else if (type == 'retail' && priceType == 'buy') {
+      netPrice = double.tryParse(_retailBuyNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      grossController = _retailBuyGrossController;
+    } else if (type == 'retail' && priceType == 'sell') {
+      netPrice = double.tryParse(_retailSellNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      grossController = _retailSellGrossController;
+    }
+    
+    if (grossController != null) {
+      // Brüt fiyat = Net fiyat * (1 + KDV/100)
+      // Örnek: Net 100, KDV %1 -> 100 * (1 + 1/100) = 100 * 1.01 = 101
+      final grossPrice = netPrice * (1 + taxRate / 100);
+      final newGrossText = grossPrice.toStringAsFixed(2);
+      
+      // Anlık değişiklik için direkt text'i güncelle (sadece değişmişse)
+      if (grossController.text != newGrossText) {
+        // Listener'ı geçici olarak kaldır (sonsuz döngüyü önlemek için)
+        // Ama bizim brüt controller'larında listener yok, o yüzden sorun yok
+        grossController.text = newGrossText;
+      }
+    }
+  }
 
   // Form validasyonu
   bool _validateForm() {
@@ -106,15 +210,15 @@ class _AddProductPageState extends State<AddProductPage> {
       _shelfNumberController.clear();
       _selectedCriticalStockLevel = null;
       _selectedStockQuantity = null;
-      _accountingBuyNetController.clear();
-      _accountingBuyGrossController.clear();
-      _accountingSellNetController.clear();
-      _accountingSellGrossController.clear();
-      _retailBuyNetController.clear();
-      _retailBuyGrossController.clear();
-      _retailSellNetController.clear();
-      _retailSellGrossController.clear();
-      _selectedTaxRate = null;
+      _accountingBuyNetController.text = '0';
+      _accountingBuyGrossController.text = '0';
+      _accountingSellNetController.text = '0';
+      _accountingSellGrossController.text = '0';
+      _retailBuyNetController.text = '0';
+      _retailBuyGrossController.text = '0';
+      _retailSellNetController.text = '0';
+      _retailSellGrossController.text = '0';
+      _selectedTaxRate = '%0 KDV';
       _selectedCurrency = null;
       _selectedTab = ProductAddTabType.basicInfo;
       _selectedPricingTab = PricingAddTabType.accounting;
@@ -204,7 +308,7 @@ class _AddProductPageState extends State<AddProductPage> {
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Ürün başarıyla oluşturuldu'),
+              content: Text('Ürün başarıyla eklendi'),
               backgroundColor: Colors.green,
             ),
           );
@@ -240,6 +344,12 @@ class _AddProductPageState extends State<AddProductPage> {
 
   @override
   void dispose() {
+    // Listener'ları kaldır
+    _accountingBuyNetController.removeListener(_accountingBuyNetListener);
+    _accountingSellNetController.removeListener(_accountingSellNetListener);
+    _retailBuyNetController.removeListener(_retailBuyNetListener);
+    _retailSellNetController.removeListener(_retailSellNetListener);
+    
     _productNameController.dispose();
     _skuController.dispose();
     _barcodeController.dispose();
@@ -410,11 +520,7 @@ class _AddProductPageState extends State<AddProductPage> {
         const SizedBox(height: 16),
 
         // Barkod
-        _buildTextField(
-          label: 'Barkod',
-          controller: _barcodeController,
-          hint: 'Barkod girin veya taratın...',
-        ),
+        _buildBarcodeField(),
 
         const SizedBox(height: 16),
 
@@ -765,9 +871,18 @@ class _AddProductPageState extends State<AddProductPage> {
           items: _taxRates,
           placeholder: 'Seçiniz',
           onChanged: (value) {
-            setState(() {
-              _selectedTaxRate = value;
-            });
+            if (value != null) {
+              setState(() {
+                _selectedTaxRate = value;
+              });
+              // KDV değiştiğinde tüm brüt fiyatları yeniden hesapla (setState'ten sonra)
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                _calculateGrossPrice('accounting', 'buy');
+                _calculateGrossPrice('accounting', 'sell');
+                _calculateGrossPrice('retail', 'buy');
+                _calculateGrossPrice('retail', 'sell');
+              });
+            }
           },
         ),
 
@@ -1121,6 +1236,85 @@ class _AddProductPageState extends State<AddProductPage> {
           value: value,
           onChanged: onChanged,
           activeColor: const Color(0xFF2E7D32),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBarcodeField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Barkod',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _barcodeController,
+                  decoration: const InputDecoration(
+                    hintText: 'Barkod girin veya taratın...',
+                    hintStyle: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () async {
+                  final result = await context.push<String>('/barcode-scanner');
+                  if (result != null && result.isNotEmpty && mounted) {
+                    setState(() {
+                      _barcodeController.text = result;
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2E7D32),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.camera_alt,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

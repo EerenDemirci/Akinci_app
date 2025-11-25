@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:synclist/src/widgets/app_dialog.dart';
 import 'package:intl/intl.dart';
 
 class ProductDetailPage extends StatefulWidget {
@@ -206,7 +207,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       icon: Icons.delete_outline,
                       label: 'Ürünü Sil',
                       onTap: () {
-                        // TODO: Ürün silme dialogu göster
+                        _showDeleteProductDialog();
                       },
                       isPrimary: true,
                     ),
@@ -1048,6 +1049,120 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _showDeleteProductDialog() async {
+    final confirmed = await AppDialog.showConfirm(
+      context: context,
+      title: 'Ürünü Sil',
+      message: 'Bu ürünü silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
+      confirmLabel: 'Sil',
+      cancelLabel: 'İptal',
+      icon: Icons.delete_outline,
+      iconColor: Colors.red,
+    );
+
+    if (confirmed == true && mounted) {
+      await _deleteProduct();
+    }
+  }
+
+  Future<void> _deleteProduct() async {
+    BuildContext? dialogContext;
+    
+    try {
+      final productId = int.tryParse(widget.productId);
+      if (productId == null) {
+        await AppDialog.showError(
+          context: context,
+          title: 'Hata',
+          message: 'Geçersiz ürün ID',
+          confirmLabel: 'Tamam',
+        );
+        return;
+      }
+
+      // Loading göster
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogBuildContext) {
+            dialogContext = dialogBuildContext;
+            return WillPopScope(
+              onWillPop: () async => false,
+              child: const Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          },
+        );
+      }
+
+      // API çağrısı yap
+      final result = await _repository.deleteProduct(productId);
+
+      // Loading dialog'u güvenli şekilde kapat
+      if (mounted && dialogContext != null) {
+        try {
+          if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
+            Navigator.of(dialogContext!, rootNavigator: true).pop();
+          }
+        } catch (e) {
+          print('Dialog kapatma hatası: $e');
+        }
+      }
+
+      if (mounted) {
+        if (result?.success == true) {
+          // Başarı mesajı göster
+          await AppDialog.showSuccess(
+            context: context,
+            title: 'Başarılı',
+            message: 'Ürün başarıyla silindi',
+            confirmLabel: 'Tamam',
+          );
+          
+          // Geri dön
+          if (mounted) {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/products');
+            }
+          }
+        } else {
+          // Hata mesajını göster
+          final errorMessage = result?.message ?? 'Ürün silinirken bir hata oluştu';
+          await AppDialog.showError(
+            context: context,
+            title: 'Hata',
+            message: errorMessage,
+            confirmLabel: 'Tamam',
+          );
+        }
+      }
+    } catch (e) {
+      // Loading dialog'u güvenli şekilde kapat
+      if (mounted && dialogContext != null) {
+        try {
+          if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
+            Navigator.of(dialogContext!, rootNavigator: true).pop();
+          }
+        } catch (e2) {
+          print('Dialog kapatma hatası: $e2');
+        }
+      }
+      
+      if (mounted) {
+        await AppDialog.showError(
+          context: context,
+          title: 'Hata',
+          message: 'Bir hata oluştu: ${e.toString()}',
+          confirmLabel: 'Tamam',
+        );
+      }
+    }
   }
 }
 

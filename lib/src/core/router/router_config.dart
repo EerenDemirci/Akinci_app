@@ -318,6 +318,18 @@ Future<GoRouter> createRouter() async {
             },
           ),
           GoRoute(
+            name: 'edit-customer',
+            path: '/edit-customer/:id',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+              return NoTransitionPage(
+                key: ValueKey('edit-customer-$id'),
+                child: AddCustomerPage(customerId: id),
+              );
+            },
+          ),
+          GoRoute(
             name: 'customer-detail',
             path: '/customer-detail/:id',
             parentNavigatorKey: _shellNavigatorKey,

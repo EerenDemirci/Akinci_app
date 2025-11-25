@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
+import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
+import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
 
 enum ProductEditTabType {
   basicInfo, // Temel Bilgiler
@@ -26,54 +30,186 @@ class _EditProductPageState extends State<EditProductPage> {
   ProductEditTabType _selectedTab = ProductEditTabType.basicInfo;
   PricingTabType _selectedPricingTab = PricingTabType.accounting;
 
-  // MOCK DATA - Temel Bilgiler form verileri
-  final TextEditingController _productNameController = TextEditingController(text: 'Satış Faturası');
+  // API Repository
+  final FastSaleRepository _repository = FastSaleRepository();
+  bool _isLoading = true;
+  bool _isSaving = false;
+  ListProductsModel? _product;
+
+  // Temel Bilgiler form verileri
+  final TextEditingController _productNameController = TextEditingController();
   final TextEditingController _skuController = TextEditingController();
   final TextEditingController _barcodeController = TextEditingController();
   String? _selectedProductType;
   String? _selectedUnit;
-  bool _isWeighted = true;
+  bool _isWeighted = false;
   bool _isActive = true;
 
-  // MOCK DATA - Ürün Detayları form verileri
+  // Ürün Detayları form verileri
   String? _selectedCategory;
-  final TextEditingController _gtipCodeController = TextEditingController(text: '1236589756984');
-  final TextEditingController _originController = TextEditingController(text: 'Türkiye');
-  final TextEditingController _shelfNumberController = TextEditingController(text: 'A1-B2-C3');
+  final TextEditingController _gtipCodeController = TextEditingController();
+  final TextEditingController _originController = TextEditingController();
+  final TextEditingController _shelfNumberController = TextEditingController();
   String? _selectedCriticalStockLevel;
   String? _selectedStockQuantity;
 
-  // MOCK DATA - Fiyat bilgileri
-  final TextEditingController _accountingBuyNetController = TextEditingController(text: '0,00');
-  final TextEditingController _accountingBuyGrossController = TextEditingController(text: '0,00');
-  final TextEditingController _accountingSellNetController = TextEditingController(text: '0.00');
-  final TextEditingController _accountingSellGrossController = TextEditingController(text: '0.00');
-  final TextEditingController _retailBuyNetController = TextEditingController(text: '0,00');
-  final TextEditingController _retailBuyGrossController = TextEditingController(text: '0,00');
-  final TextEditingController _retailSellNetController = TextEditingController(text: '0.00');
-  final TextEditingController _retailSellGrossController = TextEditingController(text: '0.00');
+  // Fiyat bilgileri
+  final TextEditingController _accountingBuyNetController = TextEditingController();
+  final TextEditingController _accountingBuyGrossController = TextEditingController();
+  final TextEditingController _accountingSellNetController = TextEditingController();
+  final TextEditingController _accountingSellGrossController = TextEditingController();
+  final TextEditingController _retailBuyNetController = TextEditingController();
+  final TextEditingController _retailBuyGrossController = TextEditingController();
+  final TextEditingController _retailSellNetController = TextEditingController();
+  final TextEditingController _retailSellGrossController = TextEditingController();
   String? _selectedTaxRate;
   String? _selectedCurrency;
 
-  // MOCK DATA - Dropdown seçenekleri
+  // Dropdown seçenekleri
   final List<String> _productTypes = ['Takipli', 'Takipsiz'];
-  final List<String> _units = ['#KGM Kilogram', '#ADT Adet', '#LT Litre'];
-  final List<String> _categories = ['Kategori 1', 'Kategori 2', 'Kategori 3'];
+  final List<String> _productTypeValues = ['tracked', 'untracked'];
+  final List<String> _units = ['Adet (EA)', 'Kilogram (KGM)', 'Litre (LTR)', 'Gram (GRM)', 'Metre (MTR)', 'Paket (PK)', 'Düzine (DZN)'];
+  final List<String> _unitCodes = ['EA', 'KGM', 'LTR', 'GRM', 'MTR', 'PK', 'DZN'];
+  final List<String> _categories = ['Kategori 1', 'Kategori 2', 'Kategori 3']; // TODO: API'den çek
+  final List<int> _categoryIds = [1, 2, 3]; // TODO: API'den çek
   final List<String> _criticalStockLevels = ['0', '5', '10', '20', '50'];
   final List<String> _stockQuantities = ['0', '5', '10', '20', '50', '100'];
   final List<String> _taxRates = ['%0 KDV', '%1 KDV', '%10 KDV', '%20 KDV'];
+  final List<String> _taxRateValues = ['0_kdv', '1_kdv', '10_kdv', '20_kdv'];
   final List<String> _currencies = ['Türk Lirası', 'USD', 'EUR'];
+  final List<String> _currencyValues = ['TRY', 'USD', 'EUR'];
 
   @override
   void initState() {
     super.initState();
-    // MOCK DATA - Varsayılan değerler
-    _selectedProductType = _productTypes[0];
-    _selectedUnit = _units[0];
-    _selectedCriticalStockLevel = _criticalStockLevels[0];
-    _selectedStockQuantity = _stockQuantities[1]; // 5
-    _selectedTaxRate = _taxRates[0];
-    _selectedCurrency = _currencies[0];
+    _loadProductDetail();
+  }
+
+  Future<void> _loadProductDetail() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final productId = int.tryParse(widget.productId);
+      if (productId == null) {
+        setState(() {
+          _isLoading = false;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Geçersiz ürün ID'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      final result = await _repository.getProductDetail(productId);
+
+      if (result?.success == true && result?.data != null) {
+        setState(() {
+          _product = result!.data;
+          _populateFormFields(_product!);
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result?.message ?? 'Ürün detayı yüklenemedi'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Ürün detayı yüklenirken hata oluştu: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _populateFormFields(ListProductsModel product) {
+    // Temel bilgiler
+    _productNameController.text = product.name;
+    _skuController.text = product.sku ?? '';
+    _barcodeController.text = product.barcode ?? '';
+    _isWeighted = product.isWeighted ?? false;
+    _isActive = product.isActive ?? true;
+
+    // Ürün türü
+    if (product.type?.value != null) {
+      final typeValue = product.type!.value!;
+      final typeIndex = _productTypeValues.indexOf(typeValue);
+      if (typeIndex >= 0) {
+        _selectedProductType = _productTypes[typeIndex];
+      }
+    }
+
+    // Birim
+    if (product.unitCode?.value != null) {
+      final unitValue = product.unitCode!.value!;
+      final unitIndex = _unitCodes.indexOf(unitValue);
+      if (unitIndex >= 0) {
+        _selectedUnit = _units[unitIndex];
+      }
+    }
+
+    // Fiyatlar
+    _accountingBuyNetController.text = (product.accountBuyingPrice ?? 0).toStringAsFixed(2);
+    _accountingSellNetController.text = (product.accountSellingPrice ?? 0).toStringAsFixed(2);
+    _retailBuyNetController.text = (product.retailBuyingPrice ?? 0).toStringAsFixed(2);
+    _retailSellNetController.text = (product.retailSellingPrice ?? 0).toStringAsFixed(2);
+
+    // KDV oranı
+    if (product.accountTaxRate?.percentage != null) {
+      final taxPercentage = product.accountTaxRate!.percentage!;
+      final taxIndex = _taxRates.indexWhere((rate) => rate.contains('$taxPercentage'));
+      if (taxIndex >= 0) {
+        _selectedTaxRate = _taxRates[taxIndex];
+      }
+    }
+
+    // Para birimi
+    if (product.accountCurrency?.value != null) {
+      final currencyValue = product.accountCurrency!.value!;
+      final currencyIndex = _currencyValues.indexOf(currencyValue);
+      if (currencyIndex >= 0) {
+        _selectedCurrency = _currencies[currencyIndex];
+      }
+    }
+
+    // Brüt fiyatları hesapla
+    _calculateGrossPrices();
+  }
+
+  void _calculateGrossPrices() {
+    if (_product == null) return;
+
+    final taxPercentage = _product!.accountTaxRate?.percentage ?? 0;
+    final accountingBuyNet = _product!.accountBuyingPrice ?? 0;
+    final accountingSellNet = _product!.accountSellingPrice ?? 0;
+    final retailBuyNet = _product!.retailBuyingPrice ?? 0;
+    final retailSellNet = _product!.retailSellingPrice ?? 0;
+
+    _accountingBuyGrossController.text = (accountingBuyNet * (1 + taxPercentage / 100)).toStringAsFixed(2);
+    _accountingSellGrossController.text = (accountingSellNet * (1 + taxPercentage / 100)).toStringAsFixed(2);
+    _retailBuyGrossController.text = (retailBuyNet * (1 + taxPercentage / 100)).toStringAsFixed(2);
+    _retailSellGrossController.text = (retailSellNet * (1 + taxPercentage / 100)).toStringAsFixed(2);
   }
 
   @override
@@ -97,6 +233,44 @@ class _EditProductPageState extends State<EditProductPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_product == null) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 64, color: Colors.grey),
+                const SizedBox(height: 16),
+                const Text('Ürün bulunamadı'),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/products');
+                    }
+                  },
+                  child: const Text('Geri Dön'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -144,24 +318,31 @@ class _EditProductPageState extends State<EditProductPage> {
               child: SizedBox(
                 width: double.infinity,
                 child: GestureDetector(
-                  onTap: () {
-                    // TODO: Ürünü kaydet
-                  },
+                  onTap: _isSaving ? null : _saveProduct,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E7D32),
+                      color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Center(
-                      child: Text(
-                        'Kaydet',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                    child: Center(
+                      child: _isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : const Text(
+                              'Kaydet',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -171,6 +352,125 @@ class _EditProductPageState extends State<EditProductPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _saveProduct() async {
+    if (_productNameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Lütfen ürün adını girin'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final productId = int.tryParse(widget.productId);
+      if (productId == null) {
+        setState(() {
+          _isSaving = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Geçersiz ürün ID'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Fiyatları parse et
+      final accountingBuyNet = double.tryParse(_accountingBuyNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      final accountingSellNet = double.tryParse(_accountingSellNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      final retailBuyNet = double.tryParse(_retailBuyNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+      final retailSellNet = double.tryParse(_retailSellNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
+
+      // Dropdown değerlerini al
+      final taxRateIndex = _selectedTaxRate != null ? _taxRates.indexOf(_selectedTaxRate!) : -1;
+      final taxRateValue = taxRateIndex >= 0 ? _taxRateValues[taxRateIndex] : '0_kdv';
+      final currencyIndex = _selectedCurrency != null ? _currencies.indexOf(_selectedCurrency!) : -1;
+      final currencyValue = currencyIndex >= 0 ? _currencyValues[currencyIndex] : 'TRY';
+      final productTypeIndex = _selectedProductType != null ? _productTypes.indexOf(_selectedProductType!) : -1;
+      final productTypeValue = productTypeIndex >= 0 ? _productTypeValues[productTypeIndex] : 'untracked';
+      final unitIndex = _selectedUnit != null ? _units.indexOf(_selectedUnit!) : -1;
+      final unitCodeValue = unitIndex >= 0 ? _unitCodes[unitIndex] : 'EA';
+
+      // Ürün verilerini hazırla
+      final productData = <String, dynamic>{
+        'name': _productNameController.text.trim(),
+        'sku': _skuController.text.trim().isNotEmpty ? _skuController.text.trim() : '',
+        'barcode': _barcodeController.text.trim().isNotEmpty ? _barcodeController.text.trim() : null,
+        'type': productTypeValue,
+        'is_weighted': _isWeighted,
+        'is_active': _isActive,
+        'unit_code': unitCodeValue,
+        
+        // Muhasebe Fiyatları
+        'account_buying_price': accountingBuyNet,
+        'account_selling_price': accountingSellNet,
+        'account_tax_rate': taxRateValue,
+        'account_currency': currencyValue,
+        
+        // Perakende Fiyatları
+        'retail_buying_price': retailBuyNet,
+        'retail_selling_price': retailSellNet,
+        'retail_tax_rate': taxRateValue,
+        'retail_currency': currencyValue,
+      };
+
+      // Null değerleri temizle
+      productData.removeWhere((key, value) => value == null);
+
+      final result = await _repository.updateProduct(productId, productData);
+
+      if (result?.success == true) {
+        // Cache'i temizle
+        GetListHandler.clearProductCache();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Ürün başarıyla güncellendi'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          // Geri dön
+          if (context.canPop()) {
+            context.pop();
+          }
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result?.message ?? 'Ürün güncellenirken bir hata oluştu'),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
   }
 
   Widget _buildMainTabButton({

@@ -151,6 +151,8 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         return 'Tüm Müşteriler';
       case '/add-customer':
         return 'Yeni Müşteri Ekle';
+      case '/edit-customer':
+        return 'Müşteri Düzenle';
       case '/products':
         return 'Tüm Ürünler';
       case '/settings':
@@ -174,6 +176,9 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         }
         if (widget.location.startsWith('/customer-detail/')) {
           return 'Müşteri Detayları';
+        }
+        if (widget.location.startsWith('/edit-customer/')) {
+          return 'Müşteri Düzenle';
         }
         if (widget.location == '/financial-reports') {
           return 'Finansal Raporlar';

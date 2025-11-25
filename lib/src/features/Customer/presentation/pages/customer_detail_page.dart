@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/Retail/data/repositories/retail_repository.dart';
 import 'package:synclist/src/features/Retail/data/models/list_retail_sales_model.dart';
+import 'package:synclist/src/widgets/app_dialog.dart';
 
 class CustomerDetailPage extends StatefulWidget {
   final int customerId;
@@ -337,30 +338,46 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
           const SizedBox(width: 16),
 
-          // Eylem Butonları
-          _buildActionButton(
-            label: 'Müşteri Sil',
-            color: Colors.red,
-            onTap: () {
-              // TODO: Müşteri silme işlemi
-            },
-          ),
-          const SizedBox(width: 8),
-          _buildActionButton(
-            label: 'Müşteri Düzenle',
-            color: Colors.white,
-            textColor: Colors.grey[700]!,
-            onTap: () {
-              // TODO: Müşteri düzenleme sayfasına git
-            },
-          ),
-          const SizedBox(width: 8),
-          _buildActionButton(
-            label: 'Finansal İşlem',
-            color: const Color(0xFF2E7D32),
-            onTap: () {
-              // TODO: Finansal işlem sayfasına git
-            },
+          // Eylem Butonları - Kaydırılabilir
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildActionButton(
+                    label: 'Müşteri Sil',
+                    color: Colors.red,
+                    onTap: () {
+                      _showDeleteCustomerDialog();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _buildActionButton(
+                    label: 'Müşteri Düzenle',
+                    color: Colors.white,
+                    textColor: Colors.grey[700]!,
+                    onTap: () {
+                      _navigateToEditCustomer();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _buildActionButton(
+                    label: 'Finansal İşlem',
+                    color: Colors.grey[400]!,
+                    textColor: Colors.grey[600]!,
+                    onTap: () {
+                      // Finansal işlem şimdilik inaktif
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Finansal işlem özelliği yakında eklenecek'),
+                          backgroundColor: Colors.orange,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -394,6 +411,110 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _showDeleteCustomerDialog() async {
+    final confirmed = await AppDialog.showConfirm(
+      context: context,
+      title: 'Müşteriyi Sil',
+      message: 'Bu müşteriyi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
+      confirmLabel: 'Sil',
+      cancelLabel: 'İptal',
+      icon: Icons.delete_outline,
+      iconColor: Colors.red,
+    );
+
+    if (confirmed == true && mounted) {
+      await _deleteCustomer();
+    }
+  }
+
+  Future<void> _deleteCustomer() async {
+    BuildContext? dialogContext;
+    
+    try {
+      // Loading göster
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogBuildContext) {
+            dialogContext = dialogBuildContext;
+            return WillPopScope(
+              onWillPop: () async => false,
+              child: const Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          },
+        );
+      }
+
+      // API çağrısı yap
+      final result = await _repository.deleteCustomer(widget.customerId);
+
+      // Loading dialog'u güvenli şekilde kapat
+      if (mounted && dialogContext != null) {
+        try {
+          if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
+            Navigator.of(dialogContext!, rootNavigator: true).pop();
+          }
+        } catch (e) {
+          print('Dialog kapatma hatası: $e');
+        }
+      }
+
+      if (mounted) {
+        if (result?.success == true) {
+          // Başarı mesajı göster
+          await AppDialog.showSuccess(
+            context: context,
+            title: 'Başarılı',
+            message: 'Müşteri başarıyla silindi',
+            confirmLabel: 'Tamam',
+          );
+          
+          // Geri dön
+          if (mounted && context.canPop()) {
+            context.pop();
+          }
+        } else {
+          // Hata mesajını göster
+          final errorMessage = result?.message ?? 'Müşteri silinirken bir hata oluştu';
+          await AppDialog.showError(
+            context: context,
+            title: 'Hata',
+            message: errorMessage,
+            confirmLabel: 'Tamam',
+          );
+        }
+      }
+    } catch (e) {
+      // Loading dialog'u güvenli şekilde kapat
+      if (mounted && dialogContext != null) {
+        try {
+          if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
+            Navigator.of(dialogContext!, rootNavigator: true).pop();
+          }
+        } catch (e2) {
+          print('Dialog kapatma hatası: $e2');
+        }
+      }
+      
+      if (mounted) {
+        await AppDialog.showError(
+          context: context,
+          title: 'Hata',
+          message: 'Bir hata oluştu: ${e.toString()}',
+          confirmLabel: 'Tamam',
+        );
+      }
+    }
+  }
+
+  void _navigateToEditCustomer() {
+    // Müşteri düzenleme sayfasına git
+    context.push('/edit-customer/${widget.customerId}');
   }
 
   Widget _buildBasicInfoCard() {

@@ -209,6 +209,10 @@ abstract class IFastSaleRepository {
   Future<BaseResponse<dynamic>?> getCustomerDetail(int customerId);
   Future<BaseResponse<List<dynamic>>?> getCustomerTransactions(int customerId, {int page = 1, int perPage = 20, String? search});
   Future<BaseResponse<dynamic>?> getCustomerSummary(int customerId);
+  Future<BaseResponse<dynamic>?> deleteCustomer(int customerId);
+  Future<BaseResponse<dynamic>?> updateCustomer(int customerId, Map<String, dynamic> data);
+  Future<BaseResponse<ListProductsModel>?> updateProduct(int productId, Map<String, dynamic> data);
+  Future<BaseResponse<dynamic>?> deleteProduct(int productId);
 }
 
 class FastSaleRepository extends IFastSaleRepository {
@@ -1411,6 +1415,121 @@ class FastSaleRepository extends IFastSaleRepository {
     } catch (e) {
       print('❌ ERROR in getCustomerSummary: $e');
       return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> deleteCustomer(int customerId) async {
+    try {
+      final result = await RestApiService.instance.dio.delete('/company/customers/$customerId');
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in deleteCustomer: $e');
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Müşteri silinirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> updateCustomer(int customerId, Map<String, dynamic> data) async {
+    try {
+      final result = await RestApiService.instance.dio.put(
+        '/company/customers/$customerId',
+        data: data,
+        options: Options(
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 400,
+        ),
+      );
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in updateCustomer: $e');
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Müşteri güncellenirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<ListProductsModel>?> updateProduct(int productId, Map<String, dynamic> data) async {
+    try {
+      final result = await RestApiService.instance.dio.put(
+        '/company/products/$productId',
+        data: data,
+        options: Options(
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 400,
+        ),
+      );
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<ListProductsModel>.fromJson(
+        jsonMap,
+        (json) {
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          Map<String, dynamic> itemMap = raw is Map<String, dynamic>
+              ? raw
+              : (raw is String ? jsonDecode(raw) as Map<String, dynamic> : {});
+          itemMap = _fixMetaTypeCasts(itemMap);
+          return ListProductsModel.fromJson(itemMap);
+        },
+      );
+    } catch (e) {
+      print('❌ ERROR in updateProduct: $e');
+      return BaseResponse<ListProductsModel>(
+        data: null,
+        message: 'Ürün güncellenirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> deleteProduct(int productId) async {
+    try {
+      final result = await RestApiService.instance.dio.delete('/company/products/$productId');
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in deleteProduct: $e');
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Ürün silinirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
     }
   }
 }

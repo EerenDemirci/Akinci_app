@@ -107,6 +107,7 @@ class AppDialog extends StatelessWidget {
     VoidCallback? onDismiss,
     Color? backgroundColor,
     IconData? icon,
+    Color? iconColor,
     bool barrierDismissible = true,
   }) {
     return showDialog<bool>(
@@ -121,7 +122,7 @@ class AppDialog extends StatelessWidget {
         onDismiss: onDismiss,
         backgroundColor: backgroundColor,
         icon: icon ?? Icons.help_outline_rounded,
-        iconColor: Colors.blue,
+        iconColor: iconColor ?? Colors.blue,
         onConfirm: () => Navigator.of(context).pop(true),
         onCancel: () => Navigator.of(context).pop(false),
       ),

@@ -1,16 +1,19 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:synclist/src/config/theme/colors.dart';
 import 'package:synclist/src/constant/app_dimensions.dart';
 
 class AppTheme {
   static ThemeData lightTheme(BuildContext context) {
+    // Local Inter fontunu kullanarak textTheme oluştur
+    final baseTextTheme = ThemeData.light().textTheme.apply(
+      fontFamily: 'Inter',
+      bodyColor: AppColors.grey500,
+      displayColor: AppColors.black,
+    );
+    
     return ThemeData(
-      textTheme: GoogleFonts.interTextTheme().apply(
-        bodyColor: AppColors.grey500, // Genel metin rengi
-        displayColor: AppColors.black, // Başlık metinlerinin rengi
-      ),
+      textTheme: baseTextTheme,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi
         foregroundColor: AppColors.white, // Floating Action Button'daki icon rengi
@@ -38,7 +41,8 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: true,
         surfaceTintColor: AppColors.grey200, // AppBar'ın yüzey ton rengi
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 18,
           color: AppColors.grey300, // AppBar başlık yazı rengi
         ),
@@ -64,7 +68,8 @@ class AppTheme {
         style: ButtonStyle(
           backgroundColor: WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi
           textStyle: WidgetStatePropertyAll(
-            GoogleFonts.inter(
+            TextStyle(
+              fontFamily: 'Inter',
               color: AppColors.white, // Yükseltilmiş buton yazı rengi
               fontWeight: FontWeight.w600,
             ),
@@ -170,7 +175,9 @@ class AppTheme {
   }
 
   static ThemeData darkTheme(BuildContext context) {
-    final baseTextTheme = GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
+    // Local Inter fontunu kullanarak textTheme oluştur
+    final baseTextTheme = ThemeData.dark().textTheme.apply(
+      fontFamily: 'Inter',
       bodyColor: AppColors.white,
       displayColor: AppColors.white,
     );
@@ -204,7 +211,8 @@ class AppTheme {
         centerTitle: true,
         backgroundColor: AppColors.black, // AppBar arka plan rengi (karanlık tema)
         surfaceTintColor: Colors.grey[900], // AppBar'ın yüzey ton rengi (karanlık tema)
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.white, // AppBar başlık yazı rengi (karanlık tema)
@@ -334,7 +342,7 @@ class AppTheme {
   }
 
   static CupertinoThemeData cupertinoLightTheme() {
-    final baseTextStyle = GoogleFonts.inter();
+    final baseTextStyle = TextStyle(fontFamily: 'Inter');
     return CupertinoThemeData(
       brightness: Brightness.light,
       primaryColor: AppColors.primary,
@@ -362,7 +370,7 @@ class AppTheme {
   }
 
   static CupertinoThemeData cupertinoDarkTheme() {
-    final baseTextStyle = GoogleFonts.inter();
+    final baseTextStyle = TextStyle(fontFamily: 'Inter');
     return CupertinoThemeData(
       brightness: Brightness.dark,
       primaryColor: AppColors.primary,

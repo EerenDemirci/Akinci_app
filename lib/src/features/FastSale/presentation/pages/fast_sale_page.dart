@@ -624,63 +624,55 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Ürün adı - sabit 2 satır yüksekliği
-          SizedBox(
-            height: 48, // 2 satır için sabit yükseklik (16px font * 1.5 line height * 2 satır)
-            child: Text(
-              name,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-                letterSpacing: -0.5,
-                color: Colors.black87,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          // Ürün adı - tek satır
+          Text(
+            name,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+              letterSpacing: -0.5,
+              color: Colors.black87,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 6),
-          // Fiyat ve Stok bilgisi (aynı satırda)
+          // Stok bilgisi (başlık ile fiyat arasında)
+          Text(
+            'Stok: ${stock < 0 ? stock : '$stock adet'}',
+            style: TextStyle(
+              fontSize: 12,
+              color: stock < 0 ? Colors.red : Colors.grey[600],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 6),
+          // Fiyat
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              // Fiyat (sol taraf)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    '₺${price.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF2E7D32),
-                    ),
-                  ),
-                  if (hasVAT)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 4),
-                      child: Text(
-                        '(%KDV)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              // Stok bilgisi (sağ taraf)
               Text(
-                'Stok: ${stock < 0 ? stock : '$stock adet'}',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: stock < 0 ? Colors.red : Colors.grey[600],
+                '₺${price.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2E7D32),
                 ),
               ),
+              if (hasVAT)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    '(%KDV)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 6),
@@ -817,9 +809,12 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       return;
     }
     
+    // Context'i ERKEN yakala ve sakla (widget unmount olsa bile kullanılabilir)
+    final scaffoldContext = context;
     BuildContext? dialogContext;
+    
     showDialog(
-      context: context,
+      context: scaffoldContext,
       barrierDismissible: false,
       useRootNavigator: true, // Root navigator kullan
       builder: (dialogBuildContext) {
@@ -859,13 +854,33 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       
       if (response == null) {
         print('[LOG] ❌ API Response null - Hata oluştu');
+        
+        // Loading dialog'u kapat
+        if (dialogContext != null && mounted) {
+          try {
+            final navigator = Navigator.of(dialogContext!, rootNavigator: true);
+            if (navigator.canPop()) {
+              navigator.pop();
+            }
+          } catch (e) {
+            print('[LOG] ⚠️ Loading dialog kapatılamadı: $e');
+          }
+        }
+        
+        // Hata mesajı göster
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Barkod okunurken bir hata oluştu'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          try {
+            await Future.delayed(const Duration(milliseconds: 150));
+            ScaffoldMessenger.of(scaffoldContext).showSnackBar(
+              const SnackBar(
+                content: Text('Barkod okunurken bir hata oluştu'),
+                backgroundColor: Colors.red,
+                duration: Duration(seconds: 2),
+              ),
+            );
+          } catch (e) {
+            print('[LOG] ⚠️ ScaffoldMessenger hatası (response null): $e');
+          }
         }
         return;
       }
@@ -888,14 +903,32 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
           errorMessage = response.data!.message!;
         }
         
+        // Loading dialog'u kapat
+        if (dialogContext != null && mounted) {
+          try {
+            final navigator = Navigator.of(dialogContext!, rootNavigator: true);
+            if (navigator.canPop()) {
+              navigator.pop();
+            }
+          } catch (e) {
+            print('[LOG] ⚠️ Loading dialog kapatılamadı: $e');
+          }
+        }
+        
+        // Hata mesajı göster
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMessage),
-              backgroundColor: Colors.orange,
-              duration: const Duration(seconds: 3),
-            ),
-          );
+          try {
+            await Future.delayed(const Duration(milliseconds: 150));
+            ScaffoldMessenger.of(scaffoldContext).showSnackBar(
+              SnackBar(
+                content: Text(errorMessage),
+                backgroundColor: Colors.orange,
+                duration: const Duration(seconds: 3),
+              ),
+            );
+          } catch (e) {
+            print('[LOG] ⚠️ ScaffoldMessenger hatası (API başarısız): $e');
+          }
         }
         return;
       }
@@ -909,29 +942,53 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
         print('[LOG]    BarcodeData: ${barcodeData != null ? "var" : "null"}');
         print('[LOG]    Product: ${barcodeData?.product != null ? "var" : "null"}');
         
-        // Loading dialog'u kapat
+        // Loading dialog'u kapat ve yerine hata mesajı dialog'u göster
         if (dialogContext != null && mounted) {
           try {
-            Navigator.of(dialogContext!, rootNavigator: true).pop();
-            print('[LOG] ✅ Loading dialog kapatıldı (ürün bulunamadı)');
+            // Önce loading dialog'u kapat
+            if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
+              Navigator.of(dialogContext!, rootNavigator: true).pop();
+              print('[LOG] ✅ Loading dialog kapatıldı (ürün bulunamadı)');
+            }
+            
+            // Kısa bir bekleme
+            await Future.delayed(const Duration(milliseconds: 100));
+            
+            // Hata mesajı dialog'u göster
+            if (mounted) {
+              showDialog(
+                context: scaffoldContext,
+                barrierDismissible: true,
+                useRootNavigator: true,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Ürün Bulunamadı'),
+                  content: const Text('Bu barkod için ürün bulunamadı.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx, rootNavigator: true).pop(),
+                      child: const Text('Tamam'),
+                    ),
+                  ],
+                ),
+              );
+              print('[LOG] ✅ Hata mesajı dialog\'u gösterildi');
+            }
           } catch (e) {
-            print('[LOG] ⚠️ Loading dialog kapatılamadı: $e');
-          }
-        }
-        
-        // Hata mesajını göster (güvenli şekilde)
-        if (mounted) {
-          try {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Bu barkod için ürün bulunamadı'),
-                backgroundColor: Colors.orange,
-                duration: Duration(seconds: 2),
-              ),
-            );
-            print('[LOG] ✅ Hata mesajı gösterildi');
-          } catch (e) {
-            print('[LOG] ⚠️ ScaffoldMessenger hatası: $e');
+            print('[LOG] ⚠️ Dialog işlemi hatası: $e');
+            // Son çare: ScaffoldMessenger dene
+            try {
+              if (mounted) {
+                ScaffoldMessenger.of(scaffoldContext).showSnackBar(
+                  const SnackBar(
+                    content: Text('Bu barkod için ürün bulunamadı'),
+                    backgroundColor: Colors.orange,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              }
+            } catch (e2) {
+              print('[LOG] ⚠️ ScaffoldMessenger de başarısız: $e2');
+            }
           }
         }
         return;
@@ -968,20 +1025,28 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       final newQuantity = _selectedQuantities[product.id] ?? 0;
       print('[LOG]    Yeni Toplam Miktar: $newQuantity');
 
-      // Loading dialog'u kapat
+      // Loading dialog'u güvenli şekilde kapat
       if (dialogContext != null && mounted) {
         try {
-          Navigator.of(dialogContext!, rootNavigator: true).pop();
-          print('[LOG] ✅ Loading dialog kapatıldı (başarılı)');
+          final navigator = Navigator.of(dialogContext!, rootNavigator: true);
+          if (navigator.canPop()) {
+            navigator.pop();
+            print('[LOG] ✅ Loading dialog kapatıldı (başarılı)');
+            
+            // Kısa bir bekleme
+            await Future.delayed(const Duration(milliseconds: 150));
+          } else {
+            print('[LOG] ⚠️ Navigator canPop() false - dialog zaten kapatılmış');
+          }
         } catch (e) {
           print('[LOG] ⚠️ Loading dialog kapatılamadı: $e');
         }
       }
       
-      // Başarı mesajı göster
+      // Başarı mesajı göster (güvenli şekilde)
       if (mounted) {
         try {
-          ScaffoldMessenger.of(context).showSnackBar(
+          ScaffoldMessenger.of(scaffoldContext).showSnackBar(
             SnackBar(
               content: Text(
                 '${product.name} sepete eklendi (${quantity} adet)',
@@ -993,6 +1058,7 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
           print('[LOG] ✅ Başarı mesajı gösterildi');
         } catch (e) {
           print('[LOG] ⚠️ ScaffoldMessenger hatası (başarı mesajı): $e');
+          // ScaffoldMessenger bulunamazsa sessizce devam et (ürün zaten sepete eklendi)
         }
       }
 
@@ -1030,21 +1096,29 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
         return;
       }
       
-      // Loading dialog'u kapat - context'i kontrol ederek güvenli hale getir
+      // Loading dialog'u kapat - güvenli şekilde
       if (dialogContext != null && mounted) {
         try {
-          Navigator.of(dialogContext!, rootNavigator: true).pop();
-          print('[LOG] ✅ Loading dialog kapatıldı (hata durumunda)');
-        } catch (_) {
-          print('[LOG] ⚠️ Loading dialog zaten kapatılmış');
+          final navigator = Navigator.of(dialogContext!, rootNavigator: true);
+          if (navigator.canPop()) {
+            navigator.pop();
+            print('[LOG] ✅ Loading dialog kapatıldı (hata durumunda)');
+            // Kısa bir bekleme
+            await Future.delayed(const Duration(milliseconds: 150));
+          } else {
+            print('[LOG] ⚠️ Navigator canPop() false - dialog zaten kapatılmış');
+          }
+        } catch (navError) {
+          print('[LOG] ⚠️ Loading dialog kapatılamadı: $navError');
         }
       }
       
+      // Hata mesajı göster (güvenli şekilde)
       if (mounted) {
         final errorMessage = e.toString().length > 100 ? e.toString().substring(0, 100) + "..." : e.toString();
         print('[LOG] 📱 Kullanıcıya hata mesajı gösteriliyor: $errorMessage');
         try {
-          ScaffoldMessenger.of(context).showSnackBar(
+          ScaffoldMessenger.of(scaffoldContext).showSnackBar(
             SnackBar(
               content: Text('Barkod okunurken bir hata oluştu: $errorMessage'),
               backgroundColor: Colors.red,
@@ -1054,20 +1128,7 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
           print('[LOG] ✅ Hata mesajı gösterildi');
         } catch (scaffoldError) {
           print('[LOG] ⚠️ ScaffoldMessenger hatası: $scaffoldError');
-          // Alternatif: Root navigator ile dene
-          try {
-            if (dialogContext != null) {
-              ScaffoldMessenger.of(dialogContext!).showSnackBar(
-                SnackBar(
-                  content: Text('Barkod okunurken bir hata oluştu: $errorMessage'),
-                  backgroundColor: Colors.red,
-                  duration: const Duration(seconds: 3),
-                ),
-              );
-            }
-          } catch (_) {
-            print('[LOG] ⚠️ Alternatif ScaffoldMessenger de başarısız');
-          }
+          // ScaffoldMessenger bulunamazsa sessizce devam et
         }
       }
     }

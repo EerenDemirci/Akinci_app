@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:synclist/src/core/network/base_response.dart';
 import 'package:synclist/src/features/DailyReport/data/repositories/daily_report_repository.dart';
 import 'package:synclist/src/features/DailyReport/data/models/branch_model.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
@@ -14,7 +16,12 @@ enum CustomerTabType {
 }
 
 class AddCustomerPage extends StatefulWidget {
-  const AddCustomerPage({super.key});
+  final int? customerId; // Düzenleme modu için
+
+  const AddCustomerPage({
+    super.key,
+    this.customerId,
+  });
 
   @override
   State<AddCustomerPage> createState() => _AddCustomerPageState();
@@ -31,6 +38,8 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   List<BranchModel> _branchesList = [];
   bool _isLoadingBranches = false;
   bool _isSaving = false;
+  bool _isLoadingCustomer = false;
+  Map<String, dynamic>? _customerData;
   
   // Genel Bilgiler form verileri
   int? _selectedBranch;
@@ -222,6 +231,114 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     
     // Şubeleri yükle
     _loadBranches();
+    
+    // Eğer düzenleme modundaysa müşteri bilgilerini yükle
+    if (widget.customerId != null) {
+      _loadCustomerData();
+    }
+  }
+
+  Future<void> _loadCustomerData() async {
+    if (widget.customerId == null) return;
+    
+    setState(() {
+      _isLoadingCustomer = true;
+    });
+
+    try {
+      final result = await _fastSaleRepository.getCustomerDetail(widget.customerId!);
+      
+      if (result?.success == true && result?.data != null) {
+        setState(() {
+          _customerData = result!.data as Map<String, dynamic>;
+          _populateFormFields(_customerData!);
+        });
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result?.message ?? 'Müşteri bilgileri yüklenemedi'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      setState(() {
+        _isLoadingCustomer = false;
+      });
+    }
+  }
+
+  void _populateFormFields(Map<String, dynamic> customer) {
+    // Genel Bilgiler
+    if (customer['branch_id'] != null) {
+      _selectedBranch = customer['branch_id'] as int?;
+    }
+    if (customer['type'] != null) {
+      final typeIndex = _customerTypes.indexOf(customer['type']);
+      if (typeIndex >= 0) {
+        _selectedCustomerType = _customerTypes[typeIndex];
+      }
+    }
+    if (customer['legal_type'] != null) {
+      final legalTypeIndex = _legalTypes.indexOf(customer['legal_type']);
+      if (legalTypeIndex >= 0) {
+        _selectedLegalType = _legalTypes[legalTypeIndex];
+      }
+    }
+    if (customer['currency_preference_for_calculations'] != null) {
+      final prefIndex = _currencyPreferences.indexOf(customer['currency_preference_for_calculations']);
+      if (prefIndex >= 0) {
+        _selectedCurrencyPreference = _currencyPreferences[prefIndex];
+      }
+    }
+    
+    // İsim bilgileri
+    if (customer['first_name'] != null) {
+      _firstNameController.text = customer['first_name'].toString();
+    }
+    if (customer['last_name'] != null) {
+      _lastNameController.text = customer['last_name'].toString();
+    }
+    if (customer['trade_name'] != null) {
+      _tradeNameController.text = customer['trade_name'].toString();
+    }
+    if (customer['identity_number'] != null) {
+      _tcIdController.text = customer['identity_number'].toString();
+    }
+    if (customer['tax_number'] != null) {
+      _taxNumberController.text = customer['tax_number'].toString();
+    }
+    if (customer['tax_office'] != null) {
+      _taxOfficeController.text = customer['tax_office'].toString();
+    }
+    
+    // Aktif durumu
+    if (customer['is_active'] != null) {
+      _isActive = customer['is_active'] as bool? ?? true;
+    }
+    
+    // İletişim bilgileri
+    if (customer['email'] != null) {
+      _emailController.text = customer['email'].toString();
+    }
+    if (customer['phone'] != null) {
+      _phoneController.text = customer['phone'].toString();
+    }
+    if (customer['address'] != null) {
+      _addressController.text = customer['address'].toString();
+    }
+    // Diğer alanlar da benzer şekilde doldurulabilir
   }
   
   Future<void> _loadBranches() async {
@@ -458,7 +575,15 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         return false;
       });
       
-      final result = await _fastSaleRepository.createCustomer(customerData);
+      final BaseResponse<dynamic>? result;
+      
+      if (widget.customerId != null) {
+        // Düzenleme modu
+        result = await _fastSaleRepository.updateCustomer(widget.customerId!, customerData);
+      } else {
+        // Ekleme modu
+        result = await _fastSaleRepository.createCustomer(customerData);
+      }
       
       if (result?.success == true) {
         // Cache'leri temizle
@@ -466,21 +591,35 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         CustomerSelectionSheet.clearCustomerCache();
         
         if (mounted) {
-          // Formu sıfırla
-          _resetForm();
-          
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Müşteri başarıyla oluşturuldu'),
-              backgroundColor: Colors.green,
-            ),
-          );
+          if (widget.customerId != null) {
+            // Düzenleme modu - başarı mesajı göster ve geri dön
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Müşteri başarıyla güncellendi'),
+                backgroundColor: Colors.green,
+              ),
+            );
+            // Geri dön
+            if (context.canPop()) {
+              context.pop();
+            }
+          } else {
+            // Ekleme modu - formu sıfırla
+            _resetForm();
+            
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Müşteri başarıyla oluşturuldu'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
         }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result?.message ?? 'Müşteri oluşturulurken bir hata oluştu'),
+              content: Text(result?.message ?? (widget.customerId != null ? 'Müşteri güncellenirken bir hata oluştu' : 'Müşteri oluşturulurken bir hata oluştu')),
               backgroundColor: Colors.red,
               duration: const Duration(seconds: 4),
             ),
@@ -537,6 +676,15 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoadingCustomer) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -719,13 +867,34 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Temel Bilgiler',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+        // Geri butonu ve Temel Bilgiler başlığı
+        Row(
+          children: [
+            // Geri butonu (sadece düzenleme modunda)
+            if (widget.customerId != null) ...[
+              GestureDetector(
+                onTap: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  }
+                },
+                child: const Icon(
+                  Icons.arrow_back,
+                  color: Colors.black87,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            const Text(
+              'Temel Bilgiler',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         
