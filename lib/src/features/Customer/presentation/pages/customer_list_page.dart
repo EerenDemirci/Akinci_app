@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_customers_model.dart';
 import 'package:synclist/src/features/Customer/presentation/handlers/customer_list_handler.dart';
+import 'package:synclist/src/features/Customer/presentation/widgets/financial_transaction_selection_sheet.dart';
+import 'package:synclist/src/features/Customer/presentation/widgets/customer_filter_modal.dart';
 
 class CustomerListPage extends StatefulWidget {
   const CustomerListPage({super.key});
@@ -26,6 +28,8 @@ class _CustomerListPageState extends State<CustomerListPage> {
   final int _perPage = 20; // İlk yüklemede daha az müşteri çek
   bool _hasMore = true;
   bool _isLoadingMore = false;
+  Map<String, dynamic>? _activeFilters;
+  Map<String, dynamic>? _availableFiltersMeta;
 
   @override
   void initState() {
@@ -115,7 +119,41 @@ class _CustomerListPageState extends State<CustomerListPage> {
         loadMore ? _currentPage + 1 : _currentPage,
         _perPage,
         searchQuery,
+        filters: _activeFilters,
       );
+
+      // İlk yüklemede availableFilters'ı sakla
+      if (!loadMore && response?.meta != null) {
+        // Meta'dan availableFilters'ı al ve Map olarak sakla
+        try {
+          final meta = response!.meta!;
+          _availableFiltersMeta = {
+            'availableFilters': meta.availableFilters.map((filter) {
+                  // options'ı Map'e çevir
+                  final optionsList = filter.options.map((opt) {
+                    return {
+                      'value': opt.value,
+                      'label': opt.label,
+                    };
+                  }).toList();
+                  
+                  return {
+                    'type': filter.type,
+                    'column': filter.column,
+                    'label': filter.label,
+                    'options': optionsList,
+                    'default': filter.availableFilterDefault,
+                    'multiple': filter.multiple,
+                    'placeholder': filter.placeholder,
+                    'selectedValue': filter.selectedValue,
+                  };
+                }).toList(),
+          };
+        } catch (e) {
+          // Meta parse hatası olursa null bırak
+          _availableFiltersMeta = null;
+        }
+      }
 
       if (response != null && response.success == true) {
         final newCustomers = response.data ?? [];
@@ -276,18 +314,22 @@ class _CustomerListPageState extends State<CustomerListPage> {
         // Filter Icon
         GestureDetector(
           onTap: () {
-            // TODO: Filter modalı aç
+            _showFilterModal();
           },
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: _activeFilters != null && _activeFilters!.isNotEmpty
+                  ? const Color(0xFF2E7D32)
+                  : Colors.grey[100],
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
               Icons.filter_list,
               size: 20,
-              color: Colors.grey[600],
+              color: _activeFilters != null && _activeFilters!.isNotEmpty
+                  ? Colors.white
+                  : Colors.grey[600],
             ),
           ),
         ),
@@ -427,7 +469,7 @@ class _CustomerListPageState extends State<CustomerListPage> {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {
-                  // TODO: Finansal işlem sayfasına yönlendir
+                  _showFinancialTransactionSelection(customer);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -542,6 +584,61 @@ class _CustomerListPageState extends State<CustomerListPage> {
         ],
       ),
     );
+  }
+
+  void _showFinancialTransactionSelection(ListCustomersModel customer) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => FinancialTransactionSelectionSheet(
+        customerId: customer.id,
+        customerName: customer.fullName,
+      ),
+    );
+  }
+
+  Future<void> _showFilterModal() async {
+    try {
+      print('🔍 [CustomerListPage] Filtre modalı açılıyor...');
+      print('   Active Filters: $_activeFilters');
+      print('   Available Filters Meta: $_availableFiltersMeta');
+      
+      final result = await showDialog<Map<String, dynamic>?>(
+        context: context,
+        barrierDismissible: true,
+        barrierColor: Colors.black.withOpacity(0.5),
+        builder: (context) {
+          print('🔍 [CustomerListPage] Modal builder çağrıldı');
+          return CustomerFilterModal(
+            initialFilters: _activeFilters,
+            availableFilters: _availableFiltersMeta,
+          );
+        },
+      );
+
+      print('🔍 [CustomerListPage] Modal kapatıldı, result: $result');
+
+      if (result != null) {
+        setState(() {
+          _activeFilters = result.isEmpty ? null : result;
+          _currentPage = 1;
+          _hasMore = true;
+        });
+        await _loadCustomers(forceRefresh: true);
+      }
+    } catch (e, stackTrace) {
+      print('❌ ERROR in _showFilterModal: $e');
+      print('❌ Stack trace: $stackTrace');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Filtre modalı açılırken bir hata oluştu: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }
 

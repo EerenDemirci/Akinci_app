@@ -134,8 +134,8 @@ _$MetaImpl _$$MetaImplFromJson(Map<String, dynamic> json) => _$MetaImpl(
       lastPage: (json['last_page'] as num).toInt(),
       total: (json['total'] as num).toInt(),
       perPage: (json['per_page'] as num).toInt(),
-      from: (json['from'] as num).toInt(),
-      to: (json['to'] as num).toInt(),
+      from: (json['from'] as num?)?.toInt(),
+      to: (json['to'] as num?)?.toInt(),
       totalPages: (json['total_pages'] as num).toInt(),
       perPageOptions: (json['per_page_options'] as List<dynamic>)
           .map((e) => (e as num).toInt())

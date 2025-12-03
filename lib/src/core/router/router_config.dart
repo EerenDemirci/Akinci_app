@@ -25,6 +25,8 @@ import 'package:synclist/src/features/List/presentation/Blocs/workspaceIdBloc/wo
 import 'package:synclist/src/features/List/domain/repositories/list_repository.dart';
 import 'package:synclist/src/features/Retail/presentation/pages/retail_detail_page.dart';
 import 'package:synclist/src/features/Retail/presentation/pages/retail_page.dart';
+import 'package:synclist/src/features/Retail/presentation/pages/retail_sale_detail_page.dart';
+import 'package:synclist/src/features/Retail/presentation/pages/retail_sales_list_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/change_password_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/help_support_page.dart';
 import 'package:synclist/src/features/Settings/presentation/page/settings_page.dart';
@@ -35,9 +37,11 @@ import 'package:synclist/src/features/Splash/presentation/pages/splash_page.dart
 import 'package:synclist/src/features/Home/presentation/pages/home_page.dart';
 import 'package:synclist/src/features/Invoice/presentation/pages/new_invoice_page.dart';
 import 'package:synclist/src/features/Invoice/presentation/pages/invoice_list_page.dart';
+import 'package:synclist/src/features/Invoice/presentation/pages/invoice_detail_page.dart';
 import 'package:synclist/src/features/Customer/presentation/pages/customer_list_page.dart';
 import 'package:synclist/src/features/Customer/presentation/pages/add_customer_page.dart';
 import 'package:synclist/src/features/Customer/presentation/pages/customer_detail_page.dart';
+import 'package:synclist/src/features/Customer/presentation/pages/financial_transaction_detail_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/product_list_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/product_detail_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/edit_product_page.dart';
@@ -296,6 +300,19 @@ Future<GoRouter> createRouter() async {
             },
           ),
           GoRoute(
+            name: 'invoice-detail',
+            path: '/invoice-detail/:id',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final idStr = state.pathParameters['id'] ?? '';
+              final id = int.tryParse(idStr) ?? 0;
+              return NoTransitionPage(
+                key: ValueKey('invoice-detail-$id'),
+                child: InvoiceDetailPage(invoiceId: id),
+              );
+            },
+          ),
+          GoRoute(
             name: 'customers',
             path: '/customers',
             parentNavigatorKey: _shellNavigatorKey,
@@ -338,6 +355,57 @@ Future<GoRouter> createRouter() async {
               return NoTransitionPage(
                 key: ValueKey('customer-detail-$id'),
                 child: CustomerDetailPage(customerId: id),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'retail-sale-detail',
+            path: '/retail-sale-detail/:id',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final idStr = state.pathParameters['id'];
+              final id = int.tryParse(idStr ?? '');
+              if (id == null) {
+                return const NoTransitionPage(
+                  child: Scaffold(
+                    body: Center(child: Text('Geçersiz satış ID')),
+                  ),
+                );
+              }
+              return NoTransitionPage(
+                key: ValueKey('retail-sale-detail-$id'),
+                child: RetailSaleDetailPage(saleId: id),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'financial-transaction-detail',
+            path: '/financial-transaction-detail/:id',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              final idStr = state.pathParameters['id'];
+              final id = int.tryParse(idStr ?? '');
+              if (id == null) {
+                return const NoTransitionPage(
+                  child: Scaffold(
+                    body: Center(child: Text('Geçersiz işlem ID')),
+                  ),
+                );
+              }
+              return NoTransitionPage(
+                key: ValueKey('financial-transaction-detail-$id'),
+                child: FinancialTransactionDetailPage(transactionId: id),
+              );
+            },
+          ),
+          GoRoute(
+            name: 'retail-sales-list',
+            path: '/retail-sales-list',
+            parentNavigatorKey: _shellNavigatorKey,
+            pageBuilder: (context, state) {
+              return const NoTransitionPage(
+                key: ValueKey('retail-sales-list'),
+                child: RetailSalesListPage(),
               );
             },
           ),

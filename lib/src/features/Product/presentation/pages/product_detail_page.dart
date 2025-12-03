@@ -196,9 +196,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       icon: Icons.edit,
                       label: 'Düzenle',
                       onTap: () {
-                        context.go('/edit-product/${widget.productId}');
+                        context.push('/edit-product/${widget.productId}');
                       },
-                      isPrimary: false,
+                      isPrimary: true,
+                      isDelete: false,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -210,6 +211,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         _showDeleteProductDialog();
                       },
                       isPrimary: true,
+                      isDelete: true,
                     ),
                   ),
                 ],
@@ -320,16 +322,30 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     required String label,
     required VoidCallback onTap,
     required bool isPrimary,
+    bool isDelete = false,
   }) {
+    final backgroundColor = isDelete 
+        ? Colors.red 
+        : (isPrimary ? const Color(0xFF2E7D32) : Colors.white);
+    final borderColor = isDelete 
+        ? Colors.red 
+        : (isPrimary ? const Color(0xFF2E7D32) : Colors.grey[300]!);
+    final textColor = isDelete 
+        ? Colors.white 
+        : (isPrimary ? Colors.white : const Color(0xFF2E7D32));
+    final iconColor = isDelete 
+        ? Colors.white 
+        : (isPrimary ? Colors.white : const Color(0xFF2E7D32));
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: isPrimary ? const Color(0xFF2E7D32) : Colors.white,
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isPrimary ? const Color(0xFF2E7D32) : Colors.grey[300]!,
+            color: borderColor,
             width: 1,
           ),
         ),
@@ -339,7 +355,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             Icon(
               icon,
               size: 18,
-              color: isPrimary ? Colors.white : const Color(0xFF2E7D32),
+              color: iconColor,
             ),
             const SizedBox(width: 4),
             Text(
@@ -347,7 +363,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isPrimary ? Colors.white : const Color(0xFF2E7D32),
+                color: textColor,
               ),
             ),
           ],

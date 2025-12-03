@@ -110,10 +110,10 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
     // Basit: Sadece modalı göster, filtreler yoksa boş göster
     if (!mounted) return;
     
-    await showModalBottomSheet<List<String>>(
+    await showDialog<List<String>>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) => ProductFilterSheet(
         availableFilters: _availableFilters.isEmpty ? null : _availableFilters,
         currentFilters: _currentFilters,

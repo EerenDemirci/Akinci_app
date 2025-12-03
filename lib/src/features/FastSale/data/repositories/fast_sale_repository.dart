@@ -17,6 +17,18 @@ Map<String, dynamic> _fixMetaTypeCasts(Map<String, dynamic> json) {
     print('🔧 Fixing Meta object...');
     final metaMap = Map<String, dynamic>.from(fixed['meta'] as Map);
     
+    // prefix alanı int ise String'e çevir
+    if (metaMap['prefix'] != null && metaMap['prefix'] is int) {
+      print('   🔄 Converting prefix from int to String: ${metaMap['prefix']}');
+      metaMap['prefix'] = metaMap['prefix'].toString();
+    }
+    
+    // message alanı int ise String'e çevir (BaseResponse içinde)
+    if (fixed['message'] != null && fixed['message'] is int) {
+      print('   🔄 Converting message from int to String: ${fixed['message']}');
+      fixed['message'] = fixed['message'].toString();
+    }
+    
     // availableFilters içindeki options'ları düzelt
     if (metaMap['availableFilters'] != null && metaMap['availableFilters'] is List) {
       print('   🔧 Fixing availableFilters (${(metaMap['availableFilters'] as List).length} items)...');
@@ -184,9 +196,9 @@ void _fixNestedObjects(Map<String, dynamic> json, String key) {
 
 abstract class IFastSaleRepository {
   Future<BaseResponse<List<ListProductsModel>>?> getListProducts(
-      String? direction, List<String>? listIds, int page, int perPage, String search, String sort);
+      String? direction, List<String>? listIds, int page, int perPage, String search, String sort, {Map<String, dynamic>? filterMap});
   Future<BaseResponse<List<ListCustomersModel>>?> getListCustomers(
-      int page, int perPage, String search);
+      int page, int perPage, String search, {Map<String, dynamic>? filters});
   Future<BaseResponse<ListProductsModel>?> createProduct(Map<String, dynamic> data);
   Future<dynamic> createProductWithParams({
     required String name,
@@ -208,28 +220,62 @@ abstract class IFastSaleRepository {
   Future<BaseResponse<ListProductsModel>?> getProductDetail(int productId);
   Future<BaseResponse<dynamic>?> getCustomerDetail(int customerId);
   Future<BaseResponse<List<dynamic>>?> getCustomerTransactions(int customerId, {int page = 1, int perPage = 20, String? search});
+  Future<BaseResponse<List<dynamic>>?> getListFinancialTransactions({int? customerId, String? direction, int page = 1, int perPage = 20, Map<String, dynamic>? filters});
+  Future<BaseResponse<dynamic>?> getFinancialTransactionDetail(int transactionId);
   Future<BaseResponse<dynamic>?> getCustomerSummary(int customerId);
   Future<BaseResponse<dynamic>?> deleteCustomer(int customerId);
   Future<BaseResponse<dynamic>?> updateCustomer(int customerId, Map<String, dynamic> data);
   Future<BaseResponse<ListProductsModel>?> updateProduct(int productId, Map<String, dynamic> data);
   Future<BaseResponse<dynamic>?> deleteProduct(int productId);
+  Future<BaseResponse<dynamic>?> createRetailSale(Map<String, dynamic> data);
+  Future<BaseResponse<dynamic>?> createFinancialTransaction(Map<String, dynamic> data);
 }
 
 class FastSaleRepository extends IFastSaleRepository {
   @override
   Future<BaseResponse<List<ListProductsModel>>?> getListProducts(
-      String? direction, List<String>? filters, int page, int perPage, String search, String sort) async {
+      String? direction, List<String>? filters, int page, int perPage, String search, String sort, {Map<String, dynamic>? filterMap}) async {
     try {
       // Per_page maksimum 100 ile sınırlandır (API limiti)
       final int limitedPerPage = perPage > 100 ? 100 : perPage;
       
+      final Map<String, dynamic> queryParams = {
+        'page': page,
+        'per_page': limitedPerPage,
+        if (search.isNotEmpty) 'search': search,
+      };
+
+      // Filtreleri ekle
+      if (filterMap != null) {
+        if (filterMap['is_active'] != null) {
+          queryParams['filters[is_active]'] = filterMap['is_active'];
+        }
+        if (filterMap['tracking_type'] != null) {
+          queryParams['filters[tracking_type]'] = filterMap['tracking_type'];
+        }
+        if (filterMap['is_weighted'] != null) {
+          queryParams['filters[is_weighted]'] = filterMap['is_weighted'];
+        }
+        if (filterMap['unit_id'] != null) {
+          queryParams['filters[unit_id]'] = filterMap['unit_id'];
+        }
+        if (filterMap['category_id'] != null) {
+          queryParams['filters[category_id]'] = filterMap['category_id'];
+        }
+        if (filterMap['created_at_from'] != null) {
+          queryParams['filters[created_at_from]'] = filterMap['created_at_from'];
+        }
+        if (filterMap['created_at_to'] != null) {
+          queryParams['filters[created_at_to]'] = filterMap['created_at_to'];
+        }
+      }
+      
       final result = await RestApiService.instance.dio.get(
         '/company/products',
-        queryParameters: {
-          'page': page,
-          'per_page': limitedPerPage,
-          'search': search,
-        },
+        queryParameters: queryParams,
+        options: Options(
+          listFormat: ListFormat.multiCompatible,
+        ),
       );
       // Handle non-JSON (e.g., HTML) responses gracefully
       final dynamic body = result.data;
@@ -401,18 +447,45 @@ class FastSaleRepository extends IFastSaleRepository {
 
   @override
   Future<BaseResponse<List<ListCustomersModel>>?> getListCustomers(
-      int page, int perPage, String search) async {
+      int page, int perPage, String search, {Map<String, dynamic>? filters}) async {
     try {
       // Per_page maksimum 100 ile sınırlandır (API limiti)
       final int limitedPerPage = perPage > 100 ? 100 : perPage;
       
+      final queryParams = <String, dynamic>{
+        'page': page,
+        'per_page': limitedPerPage,
+        if (search.isNotEmpty) 'search': search,
+      };
+
+      // Filtre parametrelerini ekle
+      if (filters != null && filters.isNotEmpty) {
+        if (filters['type'] != null) {
+          queryParams['filters[type]'] = filters['type'];
+        }
+        if (filters['customer_legal_type'] != null) {
+          queryParams['filters[customer_legal_type]'] = filters['customer_legal_type'];
+        }
+        if (filters['groups'] != null && filters['groups'] is List) {
+          final groups = filters['groups'] as List;
+          for (int i = 0; i < groups.length; i++) {
+            queryParams['filters[groups][$i]'] = groups[i];
+          }
+        }
+        if (filters['branch_id'] != null) {
+          queryParams['filters[branch_id]'] = filters['branch_id'];
+        }
+        if (filters['is_active'] != null) {
+          queryParams['filters[is_active]'] = filters['is_active'];
+        }
+      }
+      
       final result = await RestApiService.instance.dio.get(
         '/company/customers',
-        queryParameters: {
-          'page': page,
-          'per_page': limitedPerPage,
-          if (search.isNotEmpty) 'search': search,
-        },
+        queryParameters: queryParams,
+        options: Options(
+          listFormat: ListFormat.multiCompatible,
+        ),
       );
 
       // Handle non-JSON (e.g., HTML) responses gracefully
@@ -1402,6 +1475,101 @@ class FastSaleRepository extends IFastSaleRepository {
   }
 
   @override
+  Future<BaseResponse<List<dynamic>>?> getListFinancialTransactions({int? customerId, String? direction, int page = 1, int perPage = 20, Map<String, dynamic>? filters}) async {
+    try {
+      final int limitedPerPage = perPage > 100 ? 100 : perPage;
+      
+      final Map<String, dynamic> queryParams = {
+        'page': page,
+        'per_page': limitedPerPage,
+        if (direction != null) 'direction': direction,
+      };
+
+      // Customer ID filtresi
+      if (customerId != null) {
+        queryParams['filters[customer_id]'] = customerId;
+      }
+
+      // Diğer filtreler
+      if (filters != null && filters.isNotEmpty) {
+        filters.forEach((key, value) {
+          if (value != null && key != 'customer_id') {
+            queryParams['filters[$key]'] = value;
+          }
+        });
+      }
+      
+      final result = await RestApiService.instance.dio.get(
+        '/company/financial-transactions',
+        queryParameters: queryParams,
+        options: Options(
+          listFormat: ListFormat.multiCompatible,
+        ),
+      );
+      
+      final dynamic body = result.data;
+      Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      // Meta objesini düzelt (type cast hatalarını önlemek için)
+      jsonMap = _fixMetaTypeCasts(jsonMap);
+      
+      try {
+        return BaseResponse<List<dynamic>>.fromJson(
+          jsonMap,
+          (json) {
+            if (json == null) return <dynamic>[];
+            if (json is List) {
+              return json.map((e) => e as dynamic).toList();
+            }
+            return <dynamic>[];
+          },
+        );
+      } catch (parseError, stackTrace) {
+        print('❌ ERROR parsing BaseResponse in getListFinancialTransactions:');
+        print('   Error: $parseError');
+        print('   Stack trace: $stackTrace');
+        print('   Response data: ${jsonMap['data']}');
+        
+        // Meta parsing hatası varsa, Meta'yı null yap ve tekrar dene
+        if (jsonMap['meta'] != null) {
+          final jsonMapWithoutMeta = Map<String, dynamic>.from(jsonMap);
+          jsonMapWithoutMeta['meta'] = null;
+          try {
+            return BaseResponse<List<dynamic>>.fromJson(
+              jsonMapWithoutMeta,
+              (json) {
+                if (json == null) return <dynamic>[];
+                if (json is List) {
+                  return json.map((e) => e as dynamic).toList();
+                }
+                return <dynamic>[];
+              },
+            );
+          } catch (e2) {
+            print('❌ ERROR even without Meta: $e2');
+            // Son çare: Manuel BaseResponse oluştur
+            return BaseResponse<List<dynamic>>(
+              success: jsonMap['success'] as bool? ?? false,
+              message: jsonMap['message'] is String 
+                  ? jsonMap['message'] as String 
+                  : jsonMap['message']?.toString() ?? 'Finansal işlemler yüklenirken bir hata oluştu',
+              data: jsonMap['data'] is List 
+                  ? (jsonMap['data'] as List).map((e) => e as dynamic).toList()
+                  : <dynamic>[],
+            );
+          }
+        }
+        rethrow;
+      }
+    } catch (e, stackTrace) {
+      print('❌ ERROR in getListFinancialTransactions: $e');
+      print('❌ Stack trace: $stackTrace');
+      return null;
+    }
+  }
+
+  @override
   Future<BaseResponse<dynamic>?> getCustomerSummary(int customerId) async {
     try {
       final result = await RestApiService.instance.dio.get('/company/customers/$customerId/summary');
@@ -1415,6 +1583,29 @@ class FastSaleRepository extends IFastSaleRepository {
     } catch (e) {
       print('❌ ERROR in getCustomerSummary: $e');
       return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> getFinancialTransactionDetail(int transactionId) async {
+    try {
+      final result = await RestApiService.instance.dio.get(
+        '/company/financial-transactions/$transactionId',
+      );
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in getFinancialTransactionDetail: $e');
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Finansal işlem detayı yüklenirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
     }
   }
 
@@ -1529,6 +1720,93 @@ class FastSaleRepository extends IFastSaleRepository {
         data: null,
         message: 'Ürün silinirken bir hata oluştu: ${e.toString()}',
         success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> createRetailSale(Map<String, dynamic> data) async {
+    try {
+      print('🛒 [FastSaleRepository] createRetailSale başlatılıyor...');
+      print('📦 Request Data: $data');
+      
+      final result = await RestApiService.instance.dio.post(
+        '/company/retail-sales',
+        data: data,
+      );
+      
+      print('✅ [FastSaleRepository] createRetailSale başarılı');
+      print('📥 Response Status: ${result.statusCode}');
+      
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      print('❌ ERROR in createRetailSale: $e');
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Satış oluşturulurken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> createFinancialTransaction(Map<String, dynamic> data) async {
+    try {
+      print('💰 [FastSaleRepository] createFinancialTransaction başlatılıyor...');
+      print('📦 Request Data: $data');
+      
+      final result = await RestApiService.instance.dio.post(
+        '/company/financial-transactions',
+        data: data,
+        options: Options(
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+        ),
+      );
+      
+      print('✅ [FastSaleRepository] createFinancialTransaction başarılı');
+      print('📥 Response Status: ${result.statusCode}');
+      print('📥 Response Body: ${result.data}');
+      
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } on DioException catch (e) {
+      print('❌ ERROR in createFinancialTransaction: $e');
+      if (e.response != null) {
+        print('❌ Response Status: ${e.response!.statusCode}');
+        print('❌ Response Data: ${e.response!.data}');
+        return BaseResponse<dynamic>(
+          success: false,
+          message: e.response!.data['message'] ?? 'API hatası oluştu',
+          data: e.response!.data,
+        );
+      }
+      return BaseResponse<dynamic>(
+        success: false,
+        message: 'Finansal işlem oluşturulurken bir hata oluştu: ${e.message}',
+        data: null,
+      );
+    } catch (e) {
+      print('❌ ERROR in createFinancialTransaction: $e');
+      return BaseResponse<dynamic>(
+        success: false,
+        message: 'Finansal işlem oluşturulurken beklenmeyen bir hata oluştu: ${e.toString()}',
+        data: null,
       );
     }
   }

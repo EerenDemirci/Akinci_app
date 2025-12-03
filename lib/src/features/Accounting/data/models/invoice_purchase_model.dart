@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class InvoicePurchaseModel {
   final int id;
   final String uuid;
@@ -16,6 +18,7 @@ class InvoicePurchaseModel {
   final InvoiceCustomer customer;
   final InvoiceRoutes routes;
   final InvoiceCan can;
+  final List<InvoiceItem> items;
   final String formattedCreatedAt;
   final String formattedUpdatedAt;
 
@@ -37,6 +40,7 @@ class InvoicePurchaseModel {
     required this.customer,
     required this.routes,
     required this.can,
+    required this.items,
     required this.formattedCreatedAt,
     required this.formattedUpdatedAt,
   });
@@ -102,8 +106,105 @@ class InvoicePurchaseModel {
               download: false,
               sendMail: false,
             ),
+      items: (json['items'] as List<dynamic>?)?.map((item) {
+        try {
+          return InvoiceItem.fromJson(item as Map<String, dynamic>);
+        } catch (e) {
+          return null;
+        }
+      }).whereType<InvoiceItem>().toList() ?? [],
       formattedCreatedAt: json['formatted_created_at'] as String? ?? '',
       formattedUpdatedAt: json['formatted_updated_at'] as String? ?? '',
+    );
+  }
+}
+
+class InvoiceItem {
+  final int id;
+  final String productName;
+  final double quantity;
+  final String unitLabel;
+  final double unitPrice;
+  final double subtotal;
+  final double discountAmount;
+  final double taxAmount;
+  final double totalItemPrice;
+
+  InvoiceItem({
+    required this.id,
+    required this.productName,
+    required this.quantity,
+    required this.unitLabel,
+    required this.unitPrice,
+    required this.subtotal,
+    required this.discountAmount,
+    required this.taxAmount,
+    required this.totalItemPrice,
+  });
+
+  factory InvoiceItem.fromJson(Map<String, dynamic> json) {
+    // Debug: JSON'u yazdır
+    if (kDebugMode) {
+      print('📦 InvoiceItem JSON: $json');
+    }
+    
+    // Unit objesi: {code: PA, label: Paket}
+    String unitLabel = 'Adet';
+    if (json['unit'] != null && json['unit'] is Map) {
+      final unit = json['unit'] as Map<String, dynamic>;
+      unitLabel = unit['label'] as String? ?? 'Adet';
+    } else if (json['unit_label'] != null) {
+      unitLabel = json['unit_label'] as String;
+    }
+    
+    // Product name: önce name, sonra product.name
+    String productName = json['name'] as String? ?? '';
+    if (productName.isEmpty && json['product'] != null && json['product'] is Map) {
+      final product = json['product'] as Map<String, dynamic>;
+      productName = product['name'] as String? ?? '';
+    }
+    if (productName.isEmpty) {
+      productName = json['product_name'] as String? ?? '';
+    }
+    
+    // Tax amount: tax_breakdowns array'inden topla
+    double taxAmount = 0.0;
+    if (json['tax_breakdowns'] != null && json['tax_breakdowns'] is List) {
+      final taxBreakdowns = json['tax_breakdowns'] as List;
+      for (final breakdown in taxBreakdowns) {
+        if (breakdown is Map) {
+          final amount = (breakdown['amount'] as num?)?.toDouble() ?? 0.0;
+          taxAmount += amount;
+        }
+      }
+    }
+    // Eğer tax_breakdowns yoksa direkt tax_amount'u kullan
+    if (taxAmount == 0.0) {
+      taxAmount = (json['tax_amount'] as num?)?.toDouble() ?? 0.0;
+    }
+    
+    // Subtotal: line_extension_amount veya subtotal
+    final subtotal = (json['line_extension_amount'] as num?)?.toDouble() ?? 
+                     (json['subtotal'] as num?)?.toDouble() ?? 0.0;
+    
+    // Discount: allowance_total_amount
+    final discountAmount = (json['allowance_total_amount'] as num?)?.toDouble() ?? 
+                          (json['discount_amount_exclusive'] as num?)?.toDouble() ?? 
+                          (json['discount_amount'] as num?)?.toDouble() ?? 0.0;
+    
+    // Total: line_extension_amount + tax_amount (veya tax_inclusive_amount kullanılabilir)
+    final totalItemPrice = subtotal + taxAmount;
+    
+    return InvoiceItem(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      productName: productName,
+      quantity: (json['quantity'] as num?)?.toDouble() ?? 0.0,
+      unitLabel: unitLabel,
+      unitPrice: (json['unit_price'] as num?)?.toDouble() ?? 0.0,
+      subtotal: subtotal,
+      discountAmount: discountAmount,
+      taxAmount: taxAmount,
+      totalItemPrice: totalItemPrice,
     );
   }
 }

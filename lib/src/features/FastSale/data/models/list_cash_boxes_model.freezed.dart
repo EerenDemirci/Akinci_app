@@ -1580,9 +1580,9 @@ mixin _$Meta {
   @JsonKey(name: "per_page")
   int get perPage => throw _privateConstructorUsedError;
   @JsonKey(name: "from")
-  int get from => throw _privateConstructorUsedError;
+  int? get from => throw _privateConstructorUsedError;
   @JsonKey(name: "to")
-  int get to => throw _privateConstructorUsedError;
+  int? get to => throw _privateConstructorUsedError;
   @JsonKey(name: "total_pages")
   int get totalPages => throw _privateConstructorUsedError;
   @JsonKey(name: "per_page_options")
@@ -1618,8 +1618,8 @@ abstract class $MetaCopyWith<$Res> {
       @JsonKey(name: "last_page") int lastPage,
       @JsonKey(name: "total") int total,
       @JsonKey(name: "per_page") int perPage,
-      @JsonKey(name: "from") int from,
-      @JsonKey(name: "to") int to,
+      @JsonKey(name: "from") int? from,
+      @JsonKey(name: "to") int? to,
       @JsonKey(name: "total_pages") int totalPages,
       @JsonKey(name: "per_page_options") List<int> perPageOptions,
       @JsonKey(name: "prefix") String prefix,
@@ -1652,8 +1652,8 @@ class _$MetaCopyWithImpl<$Res, $Val extends Meta>
     Object? lastPage = null,
     Object? total = null,
     Object? perPage = null,
-    Object? from = null,
-    Object? to = null,
+    Object? from = freezed,
+    Object? to = freezed,
     Object? totalPages = null,
     Object? perPageOptions = null,
     Object? prefix = null,
@@ -1704,14 +1704,14 @@ class _$MetaCopyWithImpl<$Res, $Val extends Meta>
           ? _value.perPage
           : perPage // ignore: cast_nullable_to_non_nullable
               as int,
-      from: null == from
+      from: freezed == from
           ? _value.from
           : from // ignore: cast_nullable_to_non_nullable
-              as int,
-      to: null == to
+              as int?,
+      to: freezed == to
           ? _value.to
           : to // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       totalPages: null == totalPages
           ? _value.totalPages
           : totalPages // ignore: cast_nullable_to_non_nullable
@@ -1751,8 +1751,8 @@ abstract class _$$MetaImplCopyWith<$Res> implements $MetaCopyWith<$Res> {
       @JsonKey(name: "last_page") int lastPage,
       @JsonKey(name: "total") int total,
       @JsonKey(name: "per_page") int perPage,
-      @JsonKey(name: "from") int from,
-      @JsonKey(name: "to") int to,
+      @JsonKey(name: "from") int? from,
+      @JsonKey(name: "to") int? to,
       @JsonKey(name: "total_pages") int totalPages,
       @JsonKey(name: "per_page_options") List<int> perPageOptions,
       @JsonKey(name: "prefix") String prefix,
@@ -1782,8 +1782,8 @@ class __$$MetaImplCopyWithImpl<$Res>
     Object? lastPage = null,
     Object? total = null,
     Object? perPage = null,
-    Object? from = null,
-    Object? to = null,
+    Object? from = freezed,
+    Object? to = freezed,
     Object? totalPages = null,
     Object? perPageOptions = null,
     Object? prefix = null,
@@ -1834,14 +1834,14 @@ class __$$MetaImplCopyWithImpl<$Res>
           ? _value.perPage
           : perPage // ignore: cast_nullable_to_non_nullable
               as int,
-      from: null == from
+      from: freezed == from
           ? _value.from
           : from // ignore: cast_nullable_to_non_nullable
-              as int,
-      to: null == to
+              as int?,
+      to: freezed == to
           ? _value.to
           : to // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       totalPages: null == totalPages
           ? _value.totalPages
           : totalPages // ignore: cast_nullable_to_non_nullable
@@ -1880,8 +1880,8 @@ class _$MetaImpl implements _Meta {
       @JsonKey(name: "last_page") required this.lastPage,
       @JsonKey(name: "total") required this.total,
       @JsonKey(name: "per_page") required this.perPage,
-      @JsonKey(name: "from") required this.from,
-      @JsonKey(name: "to") required this.to,
+      @JsonKey(name: "from") this.from,
+      @JsonKey(name: "to") this.to,
       @JsonKey(name: "total_pages") required this.totalPages,
       @JsonKey(name: "per_page_options")
       required final List<int> perPageOptions,
@@ -1957,10 +1957,10 @@ class _$MetaImpl implements _Meta {
   final int perPage;
   @override
   @JsonKey(name: "from")
-  final int from;
+  final int? from;
   @override
   @JsonKey(name: "to")
-  final int to;
+  final int? to;
   @override
   @JsonKey(name: "total_pages")
   final int totalPages;
@@ -2074,8 +2074,8 @@ abstract class _Meta implements Meta {
       @JsonKey(name: "last_page") required final int lastPage,
       @JsonKey(name: "total") required final int total,
       @JsonKey(name: "per_page") required final int perPage,
-      @JsonKey(name: "from") required final int from,
-      @JsonKey(name: "to") required final int to,
+      @JsonKey(name: "from") final int? from,
+      @JsonKey(name: "to") final int? to,
       @JsonKey(name: "total_pages") required final int totalPages,
       @JsonKey(name: "per_page_options")
       required final List<int> perPageOptions,
@@ -2120,10 +2120,10 @@ abstract class _Meta implements Meta {
   int get perPage;
   @override
   @JsonKey(name: "from")
-  int get from;
+  int? get from;
   @override
   @JsonKey(name: "to")
-  int get to;
+  int? get to;
   @override
   @JsonKey(name: "total_pages")
   int get totalPages;

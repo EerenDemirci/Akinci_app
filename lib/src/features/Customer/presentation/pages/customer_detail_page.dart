@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/Retail/data/repositories/retail_repository.dart';
-import 'package:synclist/src/features/Retail/data/models/list_retail_sales_model.dart';
 import 'package:synclist/src/widgets/app_dialog.dart';
+import 'package:synclist/src/features/Customer/presentation/widgets/financial_transaction_selection_sheet.dart';
+import 'package:intl/intl.dart';
 
 class CustomerDetailPage extends StatefulWidget {
   final int customerId;
@@ -24,21 +25,26 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
   final ScrollController _scrollController = ScrollController();
 
   Map<String, dynamic>? _customerDetail;
-  List<ListRetailSalesModel> _allTransactions = []; // Tüm işlemler (filtrelenmiş)
-  List<ListRetailSalesModel> _displayedTransactions = []; // Gösterilen işlemler
+  List<Map<String, dynamic>> _allTransactions = []; // Tüm işlemler (retail sales + financial transactions)
+  List<Map<String, dynamic>> _displayedTransactions = []; // Gösterilen işlemler
   Map<String, dynamic>? _summary;
   bool _isLoading = true;
   bool _isLoadingTransactions = false;
+  bool _isLoadingMore = false;
   bool _hasError = false;
   String? _errorMessage;
-  final int _initialDisplayCount = 10; // İlk gösterilecek işlem sayısı
-  int _displayedCount = 10; // Şu an gösterilen işlem sayısı
+  final int _perPage = 20; // Sayfa başına işlem sayısı
+  int _retailSalesPage = 1; // Retail sales için mevcut sayfa
+  int _financialTransactionsPage = 1; // Financial transactions için mevcut sayfa
+  bool _hasMoreRetailSales = true;
+  bool _hasMoreFinancialTransactions = true;
 
   @override
   void initState() {
     super.initState();
     _loadCustomerData();
     _searchController.addListener(_onSearchChanged);
+    _scrollController.addListener(_onScroll);
   }
 
   @override
@@ -50,6 +56,21 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   void _onSearchChanged() {
     _filterAndDisplayTransactions();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    
+    if (_scrollController.position.pixels >= 
+        _scrollController.position.maxScrollExtent - 200) {
+      // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
+      if ((_hasMoreRetailSales || _hasMoreFinancialTransactions) && 
+          !_isLoadingMore && 
+          !_isLoadingTransactions && 
+          !_isLoading) {
+        _loadMoreTransactions();
+      }
+    }
   }
 
   Future<void> _loadCustomerData() async {
@@ -133,81 +154,331 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     }
   }
 
-  Future<void> _loadTransactions() async {
-    setState(() {
-      _isLoadingTransactions = true;
-    });
+  Future<void> _loadTransactions({bool loadMore = false}) async {
+    if (loadMore) {
+      setState(() {
+        _isLoadingMore = true;
+      });
+    } else {
+      setState(() {
+        _isLoadingTransactions = true;
+        _retailSalesPage = 1;
+        _financialTransactionsPage = 1;
+        _hasMoreRetailSales = true;
+        _hasMoreFinancialTransactions = true;
+        _allTransactions = [];
+      });
+    }
 
     try {
-      // Retail sales endpoint'ini kullanarak tüm işlemleri çek (filtre olmadan, client-side filtreleme yapacağız)
-      final result = await _retailRepository.getListRetailSales(
-        'desc', // direction
-        null, // filters - API customer_id filtresini desteklemiyor, client-side filtreleme yapacağız
-        1, // page
-        100, // perPage - daha fazla veri çekmek için (API limiti 100)
-        '', // search - arama client-side yapılacak
-        'sale_date', // sort
-      );
+      List<Map<String, dynamic>> newTransactions = [];
 
-      if (result?.success == true && result?.data != null) {
-        // Client-side filtreleme: Müşteri ID'sine göre filtrele
-        final allSales = result!.data!;
-        final filteredSales = allSales.where((sale) {
-          return sale.customerId == widget.customerId;
-        }).toList();
+      // 1. Retail Sales'leri çek
+      if (_hasMoreRetailSales) {
+        print('🔍 [CustomerDetailPage] Loading retail sales (page $_retailSalesPage)...');
+        try {
+          final retailSalesResult = await _retailRepository.getListRetailSales(
+            'desc',
+            null,
+            _retailSalesPage,
+            _perPage,
+            '',
+            'sale_date',
+          );
 
-        setState(() {
-          _allTransactions = filteredSales;
-          _displayedCount = _initialDisplayCount;
-        });
+          if (retailSalesResult?.success == true && retailSalesResult?.data != null) {
+            final allSales = retailSalesResult!.data!;
+            final filteredSales = allSales.where((sale) {
+              return sale.customerId == widget.customerId;
+            }).toList();
 
-        _filterAndDisplayTransactions();
+            print('✅ [CustomerDetailPage] Found ${filteredSales.length} retail sales for customer ${widget.customerId}');
+
+            for (var sale in filteredSales) {
+              newTransactions.add({
+                'type': 'retail_sale',
+                'id': sale.id,
+                'transaction_number': sale.saleNumber.toString(), // İşlem numarası olarak değiştirildi
+                'sale_number': sale.saleNumber.toString(), // Geriye dönük uyumluluk için
+                'amount': double.tryParse(sale.totalAmount.replaceAll(',', '.')) ?? 0.0,
+                'formatted_amount': sale.totalAmount,
+                'status': sale.status,
+                'payment_status': sale.paymentStatus,
+                'date': sale.saleDate.toIso8601String(),
+                'description': 'Perakende Satış',
+              });
+            }
+
+            // Daha fazla sayfa var mı kontrol et
+            _hasMoreRetailSales = filteredSales.length == _perPage;
+            if (_hasMoreRetailSales) {
+              _retailSalesPage++;
+            }
+          } else {
+            _hasMoreRetailSales = false;
+          }
+        } catch (e) {
+          print('❌ ERROR loading retail sales: $e');
+          _hasMoreRetailSales = false;
+        }
+      }
+
+      // 2. Financial Transactions'ları çek (doğrudan financial-transactions API'sini kullan)
+      if (_hasMoreFinancialTransactions) {
+        print('🔍 [CustomerDetailPage] Loading financial transactions (page $_financialTransactionsPage)...');
+        try {
+          final transactionsResult = await _repository.getListFinancialTransactions(
+            customerId: widget.customerId,
+            direction: 'desc',
+            page: _financialTransactionsPage,
+            perPage: _perPage,
+          );
+
+          if (transactionsResult?.success == true && transactionsResult?.data != null) {
+            final transactions = transactionsResult!.data!;
+            print('✅ [CustomerDetailPage] Found ${transactions.length} financial transactions');
+
+            for (var transaction in transactions) {
+              if (transaction is Map<String, dynamic>) {
+                final normalizedTransaction = _normalizeTransaction(transaction);
+                if (normalizedTransaction != null) {
+                  newTransactions.add(normalizedTransaction);
+                }
+              }
+            }
+
+            // Daha fazla sayfa var mı kontrol et
+            _hasMoreFinancialTransactions = transactions.length == _perPage;
+            if (_hasMoreFinancialTransactions) {
+              _financialTransactionsPage++;
+            }
+          } else {
+            _hasMoreFinancialTransactions = false;
+          }
+        } catch (e) {
+          print('❌ ERROR loading financial transactions: $e');
+          _hasMoreFinancialTransactions = false;
+        }
+      }
+
+      // Yeni işlemleri mevcut listeye ekle
+      if (loadMore) {
+        _allTransactions.addAll(newTransactions);
       } else {
+        _allTransactions = newTransactions;
+      }
+
+      print('🔍 [CustomerDetailPage] Total transactions: ${_allTransactions.length} (${_allTransactions.where((t) => t['type'] == 'retail_sale').length} retail sales + ${_allTransactions.where((t) => t['type'] == 'financial_transaction').length} financial)');
+
+      // Tarihe göre sırala (en yeni önce)
+      _allTransactions.sort((a, b) {
+        final dateA = _getTransactionDate(a);
+        final dateB = _getTransactionDate(b);
+        return dateB.compareTo(dateA); // Descending order
+      });
+
+      _filterAndDisplayTransactions();
+    } catch (e, stackTrace) {
+      print('❌ ERROR loading transactions: $e');
+      print('❌ Stack trace: $stackTrace');
+      if (!loadMore) {
         setState(() {
           _allTransactions = [];
           _displayedTransactions = [];
         });
       }
-    } catch (e) {
-      print('❌ ERROR loading transactions: $e');
-      setState(() {
-        _allTransactions = [];
-        _displayedTransactions = [];
-      });
     } finally {
       setState(() {
         _isLoadingTransactions = false;
+        _isLoadingMore = false;
       });
     }
+  }
+
+  void _loadMoreTransactions() {
+    _loadTransactions(loadMore: true);
+  }
+
+  // Transaction'ı normalize et - hem retail sales hem de financial transactions için ortak format
+  Map<String, dynamic>? _normalizeTransaction(Map<String, dynamic> transaction) {
+    try {
+      // Transaction type'ı belirle
+      final transactionType = transaction['transaction_type'] as String?;
+      final referenceableType = transaction['referenceable_type'] as String?;
+      final saleNumber = transaction['sale_number'];
+      
+      print('🔍 [Normalize] Transaction analysis:');
+      print('   transaction_type: $transactionType');
+      print('   referenceable_type: $referenceableType');
+      print('   sale_number: $saleNumber');
+      print('   id: ${transaction['id']}');
+      
+      // Financial transaction kontrolü (öncelikli - çünkü transaction_type varsa kesinlikle financial transaction)
+      if (transactionType != null) {
+        // Financial transaction formatı
+        final amount = _parseAmount(transaction['amount']);
+        final isExpense = transactionType == 'expense';
+        
+        print('✅ [Normalize] Financial transaction detected (type: $transactionType)');
+        
+        return {
+          'type': 'financial_transaction',
+          'id': transaction['id'],
+          'transaction_number': transaction['id']?.toString() ?? '',
+          'sale_number': transaction['id']?.toString() ?? '', // Geriye dönük uyumluluk için
+          'amount': isExpense ? -amount : amount, // Expense negatif, income pozitif
+          'formatted_amount': transaction['formatted_amount'] ?? _formatAmount(amount),
+          'status': transaction['status'] ?? 'completed',
+          'payment_status': transaction['status'] ?? 'completed',
+          'payment_method': transaction['payment_method_type_label'] ?? transaction['payment_method_type'] ?? '',
+          'date': _parseDate(transaction['transaction_date'] ?? transaction['created_at']),
+          'description': transaction['description'] ?? transaction['transaction_type_label'] ?? 'Finansal İşlem',
+          'transaction_type': transactionType,
+          'transaction_type_label': transaction['transaction_type_label'] ?? '',
+        };
+      }
+      
+      // Retail sale kontrolü - sale_number varsa ve transaction_type yoksa retail sale
+      if (saleNumber != null) {
+        print('✅ [Normalize] Retail sale detected (sale_number: $saleNumber)');
+        
+        // Retail sale formatı
+        return {
+          'type': 'retail_sale',
+          'id': transaction['id'] ?? transaction['sale_id'],
+          'transaction_number': saleNumber.toString(), // İşlem numarası olarak değiştirildi
+          'sale_number': saleNumber.toString(), // Geriye dönük uyumluluk için
+          'amount': _parseAmount(transaction['total_amount'] ?? transaction['amount']),
+          'formatted_amount': transaction['formatted_total_amount'] ?? transaction['formatted_amount'] ?? _formatAmount(_parseAmount(transaction['total_amount'] ?? transaction['amount'])),
+          'status': transaction['status'] ?? 'completed',
+          'payment_status': transaction['payment_status'] ?? 'paid',
+          'date': _parseDate(transaction['sale_date'] ?? transaction['created_at']),
+          'description': transaction['notes'] ?? 'Perakende Satış',
+        };
+      }
+      
+      // Eğer referenceable_type varsa ama transaction_type yoksa, bu da bir financial transaction olabilir
+      if (referenceableType != null) {
+        print('✅ [Normalize] Financial transaction detected (referenceable_type: $referenceableType)');
+        
+        final amount = _parseAmount(transaction['amount'] ?? 0);
+        
+        return {
+          'type': 'financial_transaction',
+          'id': transaction['id'],
+          'transaction_number': transaction['id']?.toString() ?? '',
+          'sale_number': transaction['id']?.toString() ?? '', // Geriye dönük uyumluluk için
+          'amount': amount, // Varsayılan olarak pozitif (income)
+          'formatted_amount': transaction['formatted_amount'] ?? _formatAmount(amount),
+          'status': transaction['status'] ?? 'completed',
+          'payment_status': transaction['status'] ?? 'completed',
+          'payment_method': transaction['payment_method_type_label'] ?? transaction['payment_method_type'] ?? '',
+          'date': _parseDate(transaction['transaction_date'] ?? transaction['created_at']),
+          'description': transaction['description'] ?? transaction['transaction_type_label'] ?? 'Finansal İşlem',
+          'transaction_type': null,
+          'transaction_type_label': transaction['transaction_type_label'] ?? '',
+        };
+      }
+      
+      // Son çare: ID varsa retail sale olarak kabul et
+      if (transaction['id'] != null) {
+        print('⚠️ [Normalize] Unknown type, defaulting to retail_sale');
+        
+        final fallbackNumber = transaction['sale_number']?.toString() ?? transaction['id']?.toString() ?? '';
+        return {
+          'type': 'retail_sale',
+          'id': transaction['id'],
+          'transaction_number': fallbackNumber, // İşlem numarası olarak değiştirildi
+          'sale_number': fallbackNumber, // Geriye dönük uyumluluk için
+          'amount': _parseAmount(transaction['total_amount'] ?? transaction['amount'] ?? 0),
+          'formatted_amount': transaction['formatted_total_amount'] ?? transaction['formatted_amount'] ?? _formatAmount(_parseAmount(transaction['total_amount'] ?? transaction['amount'] ?? 0)),
+          'status': transaction['status'] ?? 'completed',
+          'payment_status': transaction['payment_status'] ?? 'paid',
+          'date': _parseDate(transaction['sale_date'] ?? transaction['created_at']),
+          'description': transaction['notes'] ?? 'İşlem',
+        };
+      }
+      
+      print('❌ [Normalize] Transaction normalize edilemedi - gerekli alanlar eksik');
+      return null;
+    } catch (e, stackTrace) {
+      print('❌ ERROR normalizing transaction: $e');
+      print('❌ Stack trace: $stackTrace');
+      print('   Transaction data: $transaction');
+      return null;
+    }
+  }
+
+  DateTime _getTransactionDate(Map<String, dynamic> transaction) {
+    final dateStr = transaction['date'] as String?;
+    if (dateStr != null) {
+      try {
+        return DateTime.parse(dateStr);
+      } catch (e) {
+        // Try alternative formats
+        try {
+          return DateFormat('dd.MM.yyyy').parse(dateStr);
+        } catch (e2) {
+          return DateTime.now();
+        }
+      }
+    }
+    return DateTime.now();
+  }
+
+  double _parseAmount(dynamic amount) {
+    if (amount == null) return 0.0;
+    if (amount is num) return amount.toDouble();
+    if (amount is String) {
+      // Remove currency symbols and format characters
+      final cleaned = amount.replaceAll(RegExp(r'[^\d.,-]'), '').replaceAll(',', '.');
+      return double.tryParse(cleaned) ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  String _formatAmount(double amount) {
+    return '₺${amount.toStringAsFixed(2).replaceAll('.', ',')}';
+  }
+
+  String _parseDate(dynamic date) {
+    if (date == null) return DateTime.now().toIso8601String();
+    if (date is DateTime) return date.toIso8601String();
+    if (date is String) {
+      try {
+        return DateTime.parse(date).toIso8601String();
+      } catch (e) {
+        return date;
+      }
+    }
+    return DateTime.now().toIso8601String();
   }
 
   void _filterAndDisplayTransactions() {
     final searchQuery = _searchController.text.trim().toLowerCase();
     
     // Arama sorgusuna göre filtrele
-    List<ListRetailSalesModel> filtered = _allTransactions;
+    List<Map<String, dynamic>> filtered = _allTransactions;
     if (searchQuery.isNotEmpty) {
       filtered = _allTransactions.where((transaction) {
-        return transaction.saleNumber.toLowerCase().contains(searchQuery) ||
-               transaction.totalAmount.toLowerCase().contains(searchQuery) ||
-               transaction.paymentStatus.toLowerCase().contains(searchQuery) ||
-               transaction.status.toLowerCase().contains(searchQuery);
+        final transactionNumber = (transaction['transaction_number'] ?? transaction['sale_number'] ?? '').toString().toLowerCase();
+        final amount = (transaction['formatted_amount'] ?? '').toString().toLowerCase();
+        final status = (transaction['status'] ?? '').toString().toLowerCase();
+        final paymentStatus = (transaction['payment_status'] ?? '').toString().toLowerCase();
+        final description = (transaction['description'] ?? '').toString().toLowerCase();
+        
+        return transactionNumber.contains(searchQuery) ||
+               amount.contains(searchQuery) ||
+               status.contains(searchQuery) ||
+               paymentStatus.contains(searchQuery) ||
+               description.contains(searchQuery);
       }).toList();
     }
 
-    // Gösterilecek işlemleri belirle
-    final displayed = filtered.take(_displayedCount).toList();
-
+    // Tüm filtrelenmiş işlemleri göster (pagination scroll-based olacak)
     setState(() {
-      _displayedTransactions = displayed;
+      _displayedTransactions = filtered;
     });
-  }
-
-  void _loadMoreTransactions() {
-    setState(() {
-      _displayedCount += 10; // Her seferinde 10 işlem daha göster
-    });
-    _filterAndDisplayTransactions();
   }
 
   double _getBalance() {
@@ -271,30 +542,37 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
                       // İçerik
                       Expanded(
-                        child: SingleChildScrollView(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Temel Bilgiler Kartı
-                              _buildBasicInfoCard(),
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            await _loadCustomerData();
+                          },
+                          color: const Color(0xFF2E7D32),
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(), // RefreshIndicator için gerekli
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Temel Bilgiler Kartı
+                                _buildBasicInfoCard(),
 
-                              const SizedBox(height: 16),
+                                const SizedBox(height: 16),
 
-                              // Toplam Bakiye Kartı
-                              _buildBalanceCard(),
+                                // Toplam Bakiye Kartı
+                                _buildBalanceCard(),
 
-                              const SizedBox(height: 16),
+                                const SizedBox(height: 16),
 
-                              // Özet Kartları
-                              _buildSummaryCards(),
+                                // Özet Kartları
+                                _buildSummaryCards(),
 
-                              const SizedBox(height: 24),
+                                const SizedBox(height: 24),
 
-                              // Müşteri İşlem Geçmişi
-                              _buildTransactionHistory(),
-                            ],
+                                // Müşteri İşlem Geçmişi
+                                _buildTransactionHistory(),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -361,19 +639,31 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                     },
                   ),
                   const SizedBox(width: 8),
-                  _buildActionButton(
-                    label: 'Finansal İşlem',
-                    color: Colors.grey[400]!,
-                    textColor: Colors.grey[600]!,
+                  GestureDetector(
                     onTap: () {
-                      // Finansal işlem şimdilik inaktif
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Finansal işlem özelliği yakında eklenecek'),
-                          backgroundColor: Colors.orange,
-                        ),
-                      );
+                      _showFinancialTransactionSelection();
                     },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF2E7D32),
+                          width: 1,
+                        ),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'Finansal İşlem Yap',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2E7D32),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -845,39 +1135,12 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                 : Column(
                     children: [
                       ..._displayedTransactions.map((transaction) => _buildTransactionItem(transaction)),
-                      // Daha Fazla Göster Butonu
-                      if (_displayedCount < _allTransactions.length)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: GestureDetector(
-                            onTap: _loadMoreTransactions,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                              decoration: BoxDecoration(
-                                color: Colors.grey[100],
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'Daha Fazla Göster',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.grey[700],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Icon(
-                                    Icons.keyboard_arrow_down,
-                                    color: Colors.grey[700],
-                                    size: 20,
-                                  ),
-                                ],
-                              ),
-                            ),
+                      // Loading indicator for pagination
+                      if (_isLoadingMore)
+                        const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(),
                           ),
                         ),
                     ],
@@ -970,7 +1233,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           Expanded(
             flex: 2,
             child: Text(
-              'Satış Numarası',
+              'İşlem Numarası',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -1014,81 +1277,134 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     );
   }
 
-  Widget _buildTransactionItem(ListRetailSalesModel transaction) {
-    final saleNumber = transaction.saleNumber;
-    final status = transaction.status;
-    final statusLabel = status == 'completed' ? 'Tamamlandı' : status == 'pending' ? 'Beklemede' : status;
-    final paymentMethod = transaction.paymentStatus == 'paid' ? 'Ödendi' : transaction.paymentStatus == 'unpaid' ? 'Ödenmedi' : 'Nakit';
-    final amountValue = double.tryParse(transaction.totalAmount.replaceAll(',', '.')) ?? 0.0;
+  Widget _buildTransactionItem(Map<String, dynamic> transaction) {
+    final transactionType = transaction['type'] as String?;
+    final transactionNumber = transaction['transaction_number'] ?? transaction['sale_number'] ?? '';
+    final status = transaction['status'] ?? 'completed';
+    final statusLabel = status == 'completed' ? 'Tamamlandı' : status == 'pending' ? 'Beklemede' : status.toString();
+    final paymentMethod = transaction['payment_method'] ?? 
+                         (transaction['payment_status'] == 'paid' ? 'Ödendi' : 
+                          transaction['payment_status'] == 'unpaid' ? 'Ödenmedi' : 'Nakit');
+    final amountValue = transaction['amount'] is num 
+        ? (transaction['amount'] as num).toDouble() 
+        : double.tryParse(transaction['amount']?.toString() ?? '0') ?? 0.0;
     final isPositive = amountValue >= 0;
+    final transactionId = transaction['id'];
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              saleNumber.toString(),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+    return GestureDetector(
+      onTap: () {
+        if (transactionId != null) {
+          if (transactionType == 'retail_sale') {
+            context.push('/retail-sale-detail/$transactionId');
+          } else if (transactionType == 'financial_transaction') {
+            context.push('/financial-transaction-detail/$transactionId');
+          }
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    transactionNumber.toString(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  if (transactionType == 'financial_transaction' && transaction['transaction_type_label'] != null)
+                    Text(
+                      transaction['transaction_type_label'].toString(),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                ],
               ),
             ),
-          ),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: status == 'completed' ? Colors.green[100] : Colors.orange[100],
-                borderRadius: BorderRadius.circular(8),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: status == 'completed' ? Colors.green[100] : Colors.orange[100],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  statusLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: status == 'completed' ? Colors.green[700] : Colors.orange[700],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
+            ),
+            Expanded(
               child: Text(
-                statusLabel,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: status == 'completed' ? Colors.green[700] : Colors.orange[700],
+                paymentMethod.toString(),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.black87,
                 ),
                 textAlign: TextAlign.center,
               ),
             ),
-          ),
-          Expanded(
-            child: Text(
-              paymentMethod.toString(),
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.black87,
+            Expanded(
+              child: Text(
+                _formatCurrency(amountValue.abs()),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isPositive ? const Color(0xFF2E7D32) : Colors.red,
+                ),
+                textAlign: TextAlign.right,
               ),
-              textAlign: TextAlign.center,
             ),
-          ),
-          Expanded(
-            child: Text(
-              _formatCurrency(amountValue.abs()),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: isPositive ? const Color(0xFF2E7D32) : Colors.blue,
-              ),
-              textAlign: TextAlign.right,
+            const SizedBox(width: 8),
+            Icon(
+              Icons.chevron_right,
+              color: Colors.grey[400],
+              size: 20,
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showFinancialTransactionSelection() {
+    final customerName = _customerDetail?['full_name'] as String? ?? 'Müşteri';
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => FinancialTransactionSelectionSheet(
+        customerId: widget.customerId,
+        customerName: customerName,
+        onTransactionSaved: () {
+          // İşlem kaydedildikten sonra sayfayı yenile
+          _loadCustomerData();
+        },
       ),
     );
   }

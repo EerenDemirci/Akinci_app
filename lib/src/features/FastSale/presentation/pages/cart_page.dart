@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +26,7 @@ class _CartPageState extends State<CartPage> {
   // Müşteri seçimi
   String _selectedCustomerName = 'Perakende Müşteri';
   String _selectedCustomerSubtitle = '(Depo)';
+  String? _selectedCustomerId; // Müşteri ID'si (API için gerekli)
 
   // Kasa durumu
   bool _isCashierOpen = false;
@@ -41,6 +43,18 @@ class _CartPageState extends State<CartPage> {
   late Map<int, int> _cartItems;
   
   final FastSaleRepository _repository = FastSaleRepository();
+  
+  // Ödeme modalı için state değişkenleri
+  bool _isPartialPaymentEnabled = false;
+  String _selectedPaymentMethod = '';
+  Map<String, double> _paymentAmounts = {
+    'Nakit': 0.0,
+    'Kredi Kartı': 0.0,
+    'Havale/EFT': 0.0,
+    'Veresiye': 0.0,
+  };
+  // TextField controller'ları (parçalı ödeme için)
+  final Map<String, TextEditingController> _paymentControllers = {};
   
   @override
   void initState() {
@@ -132,6 +146,7 @@ class _CartPageState extends State<CartPage> {
               setState(() {
                 _selectedCustomerName = customer.name;
                 _selectedCustomerSubtitle = customer.code ?? '(Depo)';
+                _selectedCustomerId = customer.id;
               });
             }
           },
@@ -198,6 +213,98 @@ class _CartPageState extends State<CartPage> {
       ),
     );
   }
+
+  // Toplam tutarı hesaplayan getter
+  double get _totalAmount {
+    final cartItemList = _cartItems.entries
+        .where((entry) => entry.value > 0)
+        .map((entry) {
+      try {
+        final product = widget.products.firstWhere((p) => p.id == entry.key);
+        final productPrice = (product.retailSellingPrice ?? 0).toDouble();
+        final quantity = entry.value;
+        final productDiscount = _productDiscounts[entry.key.toString()] ?? 0.0;
+        return (productPrice * quantity) - productDiscount;
+      } catch (e) {
+        return 0.0;
+      }
+    }).toList();
+    
+    final subtotal = cartItemList.fold(0.0, (sum, item) => sum + item);
+    return (subtotal - _cartDiscount).clamp(0, double.infinity);
+  }
+
+  // Ödeme modalını göster
+  void _showPaymentModal(BuildContext context) {
+    // Sepet boşsa uyarı göster
+    final itemCount = _cartItems.entries.where((entry) => entry.value > 0).length;
+    if (itemCount == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'En az bir ürün eklemelisiniz',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: Colors.orange[600],
+          duration: const Duration(seconds: 3),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          margin: const EdgeInsets.all(16),
+        ),
+      );
+      return;
+    }
+
+    // Controller'ları başlat
+    _initializePaymentControllers();
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (BuildContext dialogContext) {
+        return _buildPaymentModalDialog(dialogContext);
+      },
+    );
+    // Modal kapandığında controller'ları dispose etme, sadece widget dispose edildiğinde dispose edilecek
+  }
+
+  // Payment controller'ları başlat
+  void _initializePaymentControllers() {
+    final paymentMethods = ['Nakit', 'Kredi Kartı', 'Havale/EFT', 'Veresiye'];
+    for (final method in paymentMethods) {
+      if (!_paymentControllers.containsKey(method)) {
+        _paymentControllers[method] = TextEditingController(
+          text: _paymentAmounts[method]! > 0 
+              ? _paymentAmounts[method]!.toStringAsFixed(2) 
+              : '',
+        );
+      } else {
+        // Mevcut controller'ı güncelle
+        final amount = _paymentAmounts[method] ?? 0.0;
+        _paymentControllers[method]!.text = amount > 0 ? amount.toStringAsFixed(2) : '';
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -617,7 +724,7 @@ class _CartPageState extends State<CartPage> {
               child: GestureDetector(
                 onTap: () {
                   if (itemCount > 0) {
-                    // TODO: Ödeme sayfasına git
+                    _showPaymentModal(context);
                   } else {
                     // Sepette ürün yoksa uyarı göster
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -851,6 +958,975 @@ class _CartPageState extends State<CartPage> {
         ],
       ),
     );
+  }
+
+  // Ödeme modalı dialog widget'ı
+  Widget _buildPaymentModalDialog(BuildContext dialogContext) {
+    return StatefulBuilder(
+      builder: (context, setModalState) {
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.all(20),
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Header
+                    _buildPaymentHeader(dialogContext, setModalState),
+                    // Payment Summary
+                    _buildPaymentSummary(),
+                    // Partial Payment Toggle
+                    _buildPartialPaymentToggle(setModalState),
+                    // Payment Methods
+                    _buildPaymentMethods(setModalState),
+                    // Action Buttons
+                    _buildPaymentActionButtons(dialogContext, setModalState),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // Ödeme modalı header
+  Widget _buildPaymentHeader(
+      BuildContext dialogContext, StateSetter setModalState) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Ödeme',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+          ),
+          Row(
+            children: [
+              Text(
+                '${_totalAmount.toInt()}',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF2E7D32),
+                ),
+              ),
+              Text(
+                ' TRY',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(width: 16),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: Icon(
+                  Icons.close,
+                  size: 24,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Ödeme özeti
+  Widget _buildPaymentSummary() {
+    // KDV ve ara toplam hesaplama
+    final cartItemList = _cartItems.entries
+        .where((entry) => entry.value > 0)
+        .map((entry) {
+      try {
+        final product = widget.products.firstWhere((p) => p.id == entry.key);
+        final productPrice = (product.retailSellingPrice ?? 0).toDouble();
+        final quantity = entry.value;
+        final productDiscount = _productDiscounts[entry.key.toString()] ?? 0.0;
+        final vatRate = product.retailTaxRate?.percentage ?? 0;
+        final itemSubtotal = (productPrice * quantity) - productDiscount;
+        final itemVat = itemSubtotal * (vatRate / 100);
+        final itemTotal = itemSubtotal + itemVat;
+        return {
+          'subtotal': itemSubtotal,
+          'vat': itemVat,
+          'total': itemTotal,
+        };
+      } catch (e) {
+        return {'subtotal': 0.0, 'vat': 0.0, 'total': 0.0};
+      }
+    }).toList();
+    
+    final subtotal = cartItemList.fold(0.0, (sum, item) => sum + (item['subtotal'] as double));
+    final vatTotal = cartItemList.fold(0.0, (sum, item) => sum + (item['vat'] as double));
+    final totalAfterDiscount = (subtotal + vatTotal - _cartDiscount).clamp(0, double.infinity);
+    final remaining = totalAfterDiscount - _paymentAmounts.values.fold(0.0, (sum, amount) => sum + amount);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Ara toplam',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                ),
+              ),
+              Text(
+                '${subtotal.toStringAsFixed(2)} TRY',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'KDV',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                ),
+              ),
+              Text(
+                '${vatTotal.toStringAsFixed(2)} TRY',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+          if (_cartDiscount > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Sepet İndirimi',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                Text(
+                  '-${_cartDiscount.toStringAsFixed(2)} TRY',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.red[600],
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Kalan Tutar',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red[600],
+                ),
+              ),
+              Text(
+                '${remaining.toStringAsFixed(2)} TRY',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red[600],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Container(
+            height: 1,
+            color: Colors.grey[300],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Parçalı ödeme toggle
+  Widget _buildPartialPaymentToggle(StateSetter setModalState) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        children: [
+          Switch(
+            value: _isPartialPaymentEnabled,
+            onChanged: (value) {
+              setModalState(() {
+                _isPartialPaymentEnabled = value;
+                if (!value) {
+                  _selectedPaymentMethod = '';
+                  _paymentAmounts = {
+                    'Nakit': 0.0,
+                    'Kredi Kartı': 0.0,
+                    'Havale/EFT': 0.0,
+                    'Veresiye': 0.0,
+                  };
+                  // Controller'ları temizle
+                  for (final controller in _paymentControllers.values) {
+                    controller.clear();
+                  }
+                } else {
+                  // Parçalı ödeme açıldığında controller'ları başlat
+                  _initializePaymentControllers();
+                }
+              });
+            },
+            activeColor: const Color(0xFF2E7D32),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'Parçalı Ödeme',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Ödeme yöntemleri
+  Widget _buildPaymentMethods(StateSetter setModalState) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          // İlk satır
+          Row(
+            children: [
+              Expanded(
+                  child: _buildPaymentMethodCard(
+                      'Nakit', Icons.account_balance_wallet, setModalState)),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: _buildPaymentMethodCard(
+                      'Kredi Kartı', Icons.credit_card, setModalState)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // İkinci satır
+          Row(
+            children: [
+              Expanded(
+                  child: _buildPaymentMethodCard(
+                      'Havale/EFT', Icons.account_balance, setModalState)),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: _buildPaymentMethodCard(
+                      'Veresiye', Icons.receipt, setModalState)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Ödeme yöntemi kartı
+  Widget _buildPaymentMethodCard(
+      String title, IconData icon, StateSetter setModalState) {
+    final isSelected = _selectedPaymentMethod == title;
+
+    return GestureDetector(
+      onTap: () {
+        setModalState(() {
+          _selectedPaymentMethod = title;
+
+          // Parçalı ödeme kapalıysa, seçilen yönteme otomatik toplam tutarı ata
+          if (!_isPartialPaymentEnabled) {
+            // Önce tüm tutarları sıfırla
+            _paymentAmounts = {
+              'Nakit': 0.0,
+              'Kredi Kartı': 0.0,
+              'Havale/EFT': 0.0,
+              'Veresiye': 0.0,
+            };
+            // Seçilen yönteme toplam tutarı ata
+            _paymentAmounts[title] = _totalAmount;
+          }
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFE8F5E8) : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF2E7D32).withOpacity(0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 2),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xFF2E7D32).withOpacity(0.15),
+                    blurRadius: 20,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: isSelected ? const Color(0xFF2E7D32) : Colors.grey[600],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (_isPartialPaymentEnabled) ...[
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                height: 32,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.15),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: TextField(
+                    key: ValueKey('payment_$title'),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    controller: _paymentControllers[title] ?? TextEditingController(),
+                    decoration: InputDecoration(
+                      hintText: '0.00',
+                      hintStyle:
+                          TextStyle(fontSize: 12, color: Colors.grey[500]),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(6),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(6),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(6),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    style: TextStyle(fontSize: 12),
+                    onChanged: (value) {
+                      // Sadece sayısal karakterleri al (nokta ve rakamlar)
+                      final numericValue = value.replaceAll(RegExp(r'[^0-9.]'), '');
+                      
+                      setModalState(() {
+                        // Tutarı güncelle
+                        _paymentAmounts[title] = double.tryParse(numericValue) ?? 0.0;
+                        
+                        // Controller'ı güncelle (eğer farklıysa)
+                        final controller = _paymentControllers[title];
+                        if (controller != null && controller.text != numericValue) {
+                          final cursorPosition = controller.selection.baseOffset;
+                          controller.value = TextEditingValue(
+                            text: numericValue,
+                            selection: TextSelection.collapsed(
+                              offset: cursorPosition > numericValue.length 
+                                  ? numericValue.length 
+                                  : cursorPosition,
+                            ),
+                          );
+                        }
+                      });
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Ödeme action butonları
+  Widget _buildPaymentActionButtons(
+      BuildContext dialogContext, StateSetter setModalState) {
+    final totalPaid = _paymentAmounts.values
+        .fold(0.0, (sum, amount) => sum + amount);
+    final remaining = _totalAmount - totalPaid;
+    final canComplete = _isPartialPaymentEnabled
+        ? (totalPaid - _totalAmount).abs() < 0.01
+        : totalPaid >= _totalAmount && totalPaid > 0;
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        children: [
+          if (_isPartialPaymentEnabled) ...[
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () {
+                  if (remaining > 0 && _selectedPaymentMethod.isNotEmpty) {
+                    setModalState(() {
+                      _paymentAmounts[_selectedPaymentMethod] = remaining;
+                      // Controller'ı da güncelle
+                      final controller = _paymentControllers[_selectedPaymentMethod];
+                      if (controller != null) {
+                        controller.text = remaining.toStringAsFixed(2);
+                      }
+                    });
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF2E7D32),
+                  side: BorderSide(color: const Color(0xFF2E7D32)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Kalan Tutarı Doldur',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: ElevatedButton(
+              onPressed: canComplete
+                  ? () async {
+                      // Önce modal'ı kapat
+                      Navigator.pop(dialogContext);
+                      
+                      // Kısa bir delay ekle (modal'ın tamamen kapanması için)
+                      await Future.delayed(const Duration(milliseconds: 100));
+                      
+                      // API çağrısını yap
+                      await _completeSale();
+                    }
+                  : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: canComplete
+                    ? const Color(0xFF2E7D32)
+                    : Colors.grey[300],
+                foregroundColor: canComplete
+                    ? Colors.white
+                    : Colors.grey[600],
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+                disabledBackgroundColor: Colors.grey[300],
+                disabledForegroundColor: Colors.grey[600],
+              ),
+              child: Text(
+                'Satışı Tamamla',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Satışı tamamla
+  Future<void> _completeSale() async {
+    if (!mounted) return;
+    
+    // Loading göster - context'i kaydet ve dialog'u aç
+    BuildContext? loadingDialogContext;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        loadingDialogContext = dialogContext;
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
+    );
+
+    try {
+      // Sepet verilerini hazırla
+      final cartItemList = _cartItems.entries
+          .where((entry) => entry.value > 0)
+          .map((entry) {
+        try {
+          final product = widget.products.firstWhere((p) => p.id == entry.key);
+          final productPrice = (product.retailSellingPrice ?? 0).toDouble();
+          final quantity = entry.value;
+          final productDiscount = _productDiscounts[entry.key.toString()] ?? 0.0;
+          final vatRate = product.retailTaxRate?.percentage ?? 0;
+          final unitPrice = productPrice;
+          final lineTotal = (productPrice * quantity) - productDiscount;
+          
+          return {
+            'product_id': product.id,
+            'product_variation_id': null,
+            'variation_name': null,
+            'quantity': quantity.toDouble(),
+            'unit_price': unitPrice,
+            'discount_per_unit': productDiscount / quantity,
+            'discount_type': 'amount', // API "percentage" veya "amount" bekliyor
+            'tax_rate': vatRate,
+            'line_total': lineTotal,
+          };
+        } catch (e) {
+          return null;
+        }
+      }).whereType<Map<String, dynamic>>().toList();
+
+      // Ödeme detaylarını hazırla
+      final paymentDetails = <Map<String, dynamic>>[];
+      final now = DateTime.now().toIso8601String();
+      
+      for (final entry in _paymentAmounts.entries) {
+        if (entry.value > 0) {
+          String paymentMethodType;
+          switch (entry.key) {
+            case 'Nakit':
+              paymentMethodType = 'cash';
+              break;
+            case 'Kredi Kartı':
+              paymentMethodType = 'credit_card'; // API "credit_card" bekliyor
+              break;
+            case 'Havale/EFT':
+              paymentMethodType = 'bank_transfer'; // API "bank_transfer" bekliyor
+              break;
+            case 'Veresiye':
+              paymentMethodType = 'deferred';
+              break;
+            default:
+              paymentMethodType = 'cash';
+          }
+          
+          paymentDetails.add({
+            'payment_method_type': paymentMethodType,
+            'amount': entry.value,
+            'transaction_date': now,
+            'description': '${entry.key} ödeme',
+          });
+        }
+      }
+
+      // API request body
+      final requestData = {
+        'customer_id': _selectedCustomerId != null ? int.tryParse(_selectedCustomerId!) ?? 0 : 0,
+        'sale_date': now,
+        'currency': 'TRY',
+        'discount_amount': _cartDiscount,
+        'cart_discount_type': 'amount', // API "percentage" veya "amount" bekliyor
+        'notes': null,
+        'status': 'completed',
+        'eod_cash_box_id': _selectedCashBoxId ?? 0,
+        'items': cartItemList,
+        'payment_details': paymentDetails,
+      };
+
+      print('🛒 [CartPage] Satış API çağrısı yapılıyor...');
+      print('📦 Request Data: $requestData');
+
+      // API çağrısı
+      final response = await _repository.createRetailSale(requestData);
+
+      // Loading'i kapat - dialog context'ini kullan
+      if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
+        Navigator.pop(loadingDialogContext!);
+      }
+
+      if (response != null && response.success == true) {
+        // Başarılı - Güzel bir başarı dialog'u göster
+        if (mounted) {
+          // Sepeti temizle
+          setState(() {
+            _cartItems.clear();
+            _productDiscounts.clear();
+            _cartDiscount = 0.0;
+            _paymentAmounts = {
+              'Nakit': 0.0,
+              'Kredi Kartı': 0.0,
+              'Havale/EFT': 0.0,
+              'Veresiye': 0.0,
+            };
+            _selectedPaymentMethod = '';
+          });
+
+          // Başarı dialog'u göster
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (successContext) => Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Başarı ikonu
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 50,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Başlık
+                    const Text(
+                      'Satış Tamamlandı!',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Mesaj
+                    Text(
+                      response.message ?? 'Satış başarıyla tamamlandı.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    // Tamam butonu
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(successContext);
+                          // Geri dön (sepet sayfasından çık)
+                          if (mounted && Navigator.canPop(context)) {
+                            Navigator.pop(context, _cartItems);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E7D32),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Tamam',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+      } else {
+        // Hata - Güzel bir hata dialog'u göster
+        if (mounted) {
+          String errorMessage = response?.message ?? 'Satış tamamlanırken bir hata oluştu';
+          String errorDetails = '';
+          
+          // Validation hatalarını ekle
+          if (response?.data != null && response!.data is Map) {
+            final errors = response.data['errors'];
+            if (errors != null && errors is Map) {
+              final errorList = <String>[];
+              errors.forEach((key, value) {
+                if (value is List) {
+                  errorList.addAll(value.map((e) => e.toString()));
+                } else {
+                  errorList.add(value.toString());
+                }
+              });
+              if (errorList.isNotEmpty) {
+                errorDetails = errorList.join('\n');
+              }
+            }
+          }
+          
+          // Hata dialog'u göster
+          showDialog(
+            context: context,
+            barrierDismissible: true,
+            builder: (errorContext) => Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Hata ikonu
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 50,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Başlık
+                    const Text(
+                      'Satış Tamamlanamadı',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Mesaj
+                    Text(
+                      errorMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),
+                    ),
+                    if (errorDetails.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          errorDetails,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    // Tamam butonu
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(errorContext);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Tamam',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      // Loading'i kapat - dialog context'ini kullan
+      if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
+        Navigator.pop(loadingDialogContext!);
+      }
+
+      // Hata dialog'u göster
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: true,
+          builder: (errorContext) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Hata ikonu
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.error_outline,
+                      color: Colors.red,
+                      size: 50,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Başlık
+                  const Text(
+                    'Bir Hata Oluştu',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Mesaj
+                  Text(
+                    'Satış tamamlanırken bir hata oluştu:\n${e.toString()}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  // Tamam butonu
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(errorContext);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Tamam',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+      
+      print('❌ [CartPage] Satış tamamlama hatası: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    // Payment controller'ları temizle
+    for (final controller in _paymentControllers.values) {
+      controller.dispose();
+    }
+    _paymentControllers.clear();
+    super.dispose();
   }
 
 }

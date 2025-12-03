@@ -32,6 +32,18 @@ abstract class IInvoiceRepository {
     String? direction,
     List<String>? filters,
   });
+
+  Future<BaseResponse<InvoicePurchaseModel>?> getInvoiceDetail(int id);
+  
+  Future<BaseResponse<dynamic>?> downloadInvoicePDF(int id);
+  
+  Future<BaseResponse<dynamic>?> downloadInvoiceReceipt(int id);
+  
+  Future<BaseResponse<dynamic>?> downloadInvoiceXML(int id);
+  
+  Future<BaseResponse<dynamic>?> cancelInvoice(int id, {String? reason});
+  
+  Future<BaseResponse<dynamic>?> sendInvoice(int id);
 }
 
 class InvoiceRepository extends IInvoiceRepository {
@@ -375,6 +387,326 @@ class InvoiceRepository extends IInvoiceRepository {
       return BaseResponse<List<InvoicePurchaseModel>>(
         data: [],
         message: 'Gelen kutusu faturaları getirilirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<InvoicePurchaseModel>?> getInvoiceDetail(int id) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Invoice Detail API Request:');
+        print('   URL: /company/invoices/$id');
+      }
+
+      final result = await RestApiService.instance.dio.get(
+        '/company/invoices/$id',
+      );
+
+      if (kDebugMode) {
+        print('📥 Invoice Detail API Response:');
+        print('   Status Code: ${result.statusCode}');
+      }
+
+      final dynamic body = result.data;
+      if (body is String) {
+        final String trimmed = body.trimLeft();
+        final bool looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+        if (!looksJson) {
+          return BaseResponse<InvoicePurchaseModel>(
+            data: null,
+            message: 'Beklenmeyen yanıt formatı (HTML).',
+            success: false,
+          );
+        }
+      }
+
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      // Debug: API response'unu yazdır
+      if (kDebugMode) {
+        print('📦 Invoice Detail API Response Data:');
+        if (jsonMap['data'] != null && jsonMap['data'] is Map) {
+          final data = jsonMap['data'] as Map<String, dynamic>;
+          if (data['items'] != null) {
+            print('   Items count: ${(data['items'] as List).length}');
+            if ((data['items'] as List).isNotEmpty) {
+              print('   First item structure: ${(data['items'] as List).first}');
+            }
+          } else {
+            print('   ⚠️ Items field not found in response');
+          }
+        }
+      }
+
+      return BaseResponse<InvoicePurchaseModel>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) {
+            throw Exception('Fatura detay verisi bulunamadı');
+          }
+          try {
+            return InvoicePurchaseModel.fromJson(json as Map<String, dynamic>);
+          } catch (e) {
+            if (kDebugMode) {
+              print('❌ Fatura detay parse edilirken hata: $e');
+              print('   Item: $json');
+            }
+            rethrow;
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Fatura detay alınırken hata: $e');
+      }
+      return BaseResponse<InvoicePurchaseModel>(
+        data: null,
+        message: 'Fatura detayı getirilirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> downloadInvoicePDF(int id) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Download Invoice PDF API Request:');
+        print('   URL: /company/invoices/$id/download-pdf');
+      }
+
+      final result = await RestApiService.instance.dio.get(
+        '/company/invoices/$id/download-pdf',
+      );
+
+      if (kDebugMode) {
+        print('📥 Download Invoice PDF API Response:');
+        print('   Status Code: ${result.statusCode}');
+        print('   Response Data: ${result.data}');
+      }
+
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) return null;
+          return json as Map<String, dynamic>;
+        },
+      );
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print('❌ PDF indirme hatası: $e');
+        if (e.response != null) {
+          print('   Response Status: ${e.response!.statusCode}');
+          print('   Response Data: ${e.response!.data}');
+        }
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: e.response?.data['message'] ?? 'PDF indirilirken bir hata oluştu: ${e.message}',
+        success: false,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ PDF indirme hatası: $e');
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'PDF indirilirken beklenmeyen bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> downloadInvoiceReceipt(int id) async {
+    try {
+      // Receipt için de PDF endpoint'ini kullanıyoruz (muhtemelen aynı)
+      // Eğer farklı bir endpoint varsa burayı güncelleyebiliriz
+      if (kDebugMode) {
+        print('📤 Download Invoice Receipt API Request:');
+        print('   URL: /company/invoices/$id/download-pdf');
+      }
+
+      final result = await RestApiService.instance.dio.get(
+        '/company/invoices/$id/download-pdf',
+      );
+
+      if (kDebugMode) {
+        print('📥 Download Invoice Receipt API Response:');
+        print('   Status Code: ${result.statusCode}');
+        print('   Response Data: ${result.data}');
+      }
+
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) return null;
+          return json as Map<String, dynamic>;
+        },
+      );
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print('❌ Fiş indirme hatası: $e');
+        if (e.response != null) {
+          print('   Response Status: ${e.response!.statusCode}');
+          print('   Response Data: ${e.response!.data}');
+        }
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: e.response?.data['message'] ?? 'Fiş indirilirken bir hata oluştu: ${e.message}',
+        success: false,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Fiş indirme hatası: $e');
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Fiş indirilirken beklenmeyen bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> downloadInvoiceXML(int id) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Download Invoice XML API Request:');
+        print('   URL: /company/invoices/$id/download-ubl');
+      }
+
+      final result = await RestApiService.instance.dio.get(
+        '/company/invoices/$id/download-ubl',
+      );
+
+      if (kDebugMode) {
+        print('📥 Download Invoice XML API Response:');
+        print('   Status Code: ${result.statusCode}');
+        print('   Response Data: ${result.data}');
+      }
+
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) return null;
+          return json as Map<String, dynamic>;
+        },
+      );
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print('❌ XML indirme hatası: $e');
+        if (e.response != null) {
+          print('   Response Status: ${e.response!.statusCode}');
+          print('   Response Data: ${e.response!.data}');
+        }
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: e.response?.data['message'] ?? 'XML indirilirken bir hata oluştu: ${e.message}',
+        success: false,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ XML indirme hatası: $e');
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'XML indirilirken beklenmeyen bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> cancelInvoice(int id, {String? reason}) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Cancel Invoice API Request:');
+        print('   URL: /company/invoices/$id/cancel');
+        print('   Reason: $reason');
+      }
+
+      final result = await RestApiService.instance.dio.post(
+        '/company/invoices/$id/cancel',
+        data: {
+          if (reason != null && reason.isNotEmpty) 'reason': reason,
+        },
+      );
+
+      if (kDebugMode) {
+        print('📥 Cancel Invoice API Response:');
+        print('   Status Code: ${result.statusCode}');
+      }
+
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Fatura iptal hatası: $e');
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Fatura iptal edilirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> sendInvoice(int id) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Send Invoice API Request:');
+        print('   URL: /company/invoices/$id/send');
+      }
+
+      final result = await RestApiService.instance.dio.post(
+        '/company/invoices/$id/send',
+      );
+
+      if (kDebugMode) {
+        print('📥 Send Invoice API Response:');
+        print('   Status Code: ${result.statusCode}');
+      }
+
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Fatura gönderme hatası: $e');
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Fatura gönderilirken bir hata oluştu: ${e.toString()}',
         success: false,
       );
     }

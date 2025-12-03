@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
@@ -633,8 +634,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Tüm satışlar sayfasına yönlendirme eklenecek
-                  // Navigator.push(context, MaterialPageRoute(builder: (context) => AllSalesPage()));
+                  context.push('/retail-sales-list');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2E7D32),

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
+import 'package:synclist/src/widgets/app_dialog.dart';
 
 enum ProductEditTabType {
   basicInfo, // Temel Bilgiler
@@ -50,8 +51,8 @@ class _EditProductPageState extends State<EditProductPage> {
   final TextEditingController _gtipCodeController = TextEditingController();
   final TextEditingController _originController = TextEditingController();
   final TextEditingController _shelfNumberController = TextEditingController();
-  String? _selectedCriticalStockLevel;
-  String? _selectedStockQuantity;
+  final TextEditingController _criticalStockLevelController = TextEditingController();
+  final TextEditingController _stockQuantityController = TextEditingController();
 
   // Fiyat bilgileri
   final TextEditingController _accountingBuyNetController = TextEditingController();
@@ -71,9 +72,6 @@ class _EditProductPageState extends State<EditProductPage> {
   final List<String> _units = ['Adet (EA)', 'Kilogram (KGM)', 'Litre (LTR)', 'Gram (GRM)', 'Metre (MTR)', 'Paket (PK)', 'Düzine (DZN)'];
   final List<String> _unitCodes = ['EA', 'KGM', 'LTR', 'GRM', 'MTR', 'PK', 'DZN'];
   final List<String> _categories = ['Kategori 1', 'Kategori 2', 'Kategori 3']; // TODO: API'den çek
-  final List<int> _categoryIds = [1, 2, 3]; // TODO: API'den çek
-  final List<String> _criticalStockLevels = ['0', '5', '10', '20', '50'];
-  final List<String> _stockQuantities = ['0', '5', '10', '20', '50', '100'];
   final List<String> _taxRates = ['%0 KDV', '%1 KDV', '%10 KDV', '%20 KDV'];
   final List<String> _taxRateValues = ['0_kdv', '1_kdv', '10_kdv', '20_kdv'];
   final List<String> _currencies = ['Türk Lirası', 'USD', 'EUR'];
@@ -97,11 +95,10 @@ class _EditProductPageState extends State<EditProductPage> {
           _isLoading = false;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Geçersiz ürün ID'),
-              backgroundColor: Colors.red,
-            ),
+          AppDialog.showError(
+            context: context,
+            title: 'Hata',
+            message: 'Geçersiz ürün ID',
           );
         }
         return;
@@ -120,11 +117,10 @@ class _EditProductPageState extends State<EditProductPage> {
           _isLoading = false;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result?.message ?? 'Ürün detayı yüklenemedi'),
-              backgroundColor: Colors.red,
-            ),
+          AppDialog.showError(
+            context: context,
+            title: 'Hata',
+            message: result?.message ?? 'Ürün detayı yüklenemedi',
           );
         }
       }
@@ -133,11 +129,10 @@ class _EditProductPageState extends State<EditProductPage> {
         _isLoading = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Ürün detayı yüklenirken hata oluştu: $e'),
-            backgroundColor: Colors.red,
-          ),
+        AppDialog.showError(
+          context: context,
+          title: 'Hata',
+          message: 'Ürün detayı yüklenirken hata oluştu: $e',
         );
       }
     }
@@ -193,6 +188,10 @@ class _EditProductPageState extends State<EditProductPage> {
       }
     }
 
+    // Stok bilgileri
+    _stockQuantityController.text = (product.stockQuantity ?? 0).toString();
+    _criticalStockLevelController.text = (product.criticalStockLevel ?? 0).toString();
+
     // Brüt fiyatları hesapla
     _calculateGrossPrices();
   }
@@ -220,6 +219,8 @@ class _EditProductPageState extends State<EditProductPage> {
     _gtipCodeController.dispose();
     _originController.dispose();
     _shelfNumberController.dispose();
+    _criticalStockLevelController.dispose();
+    _stockQuantityController.dispose();
     _accountingBuyNetController.dispose();
     _accountingBuyGrossController.dispose();
     _accountingSellNetController.dispose();
@@ -283,6 +284,29 @@ class _EditProductPageState extends State<EditProductPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
+                  // Geri Butonu
+                  GestureDetector(
+                    onTap: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/products');
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.arrow_back,
+                        size: 20,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: _buildMainTabButton(
                       label: 'Temel Bilgiler',
@@ -356,11 +380,10 @@ class _EditProductPageState extends State<EditProductPage> {
 
   Future<void> _saveProduct() async {
     if (_productNameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lütfen ürün adını girin'),
-          backgroundColor: Colors.red,
-        ),
+      AppDialog.showError(
+        context: context,
+        title: 'Hata',
+        message: 'Lütfen ürün adını girin',
       );
       return;
     }
@@ -375,11 +398,10 @@ class _EditProductPageState extends State<EditProductPage> {
         setState(() {
           _isSaving = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Geçersiz ürün ID'),
-            backgroundColor: Colors.red,
-          ),
+        AppDialog.showError(
+          context: context,
+          title: 'Hata',
+          message: 'Geçersiz ürün ID',
         );
         return;
       }
@@ -400,6 +422,10 @@ class _EditProductPageState extends State<EditProductPage> {
       final unitIndex = _selectedUnit != null ? _units.indexOf(_selectedUnit!) : -1;
       final unitCodeValue = unitIndex >= 0 ? _unitCodes[unitIndex] : 'EA';
 
+      // Stok bilgilerini al (string olarak gönderilmeli)
+      final stockQuantity = _stockQuantityController.text.trim();
+      final criticalStockLevel = _criticalStockLevelController.text.trim();
+
       // Ürün verilerini hazırla
       final productData = <String, dynamic>{
         'name': _productNameController.text.trim(),
@@ -409,6 +435,10 @@ class _EditProductPageState extends State<EditProductPage> {
         'is_weighted': _isWeighted,
         'is_active': _isActive,
         'unit_code': unitCodeValue,
+        
+        // Stok bilgileri (string olarak gönderilmeli)
+        'quantity': stockQuantity.isNotEmpty ? stockQuantity : '0',
+        'critical_stock_level': criticalStockLevel.isNotEmpty ? criticalStockLevel : '0',
         
         // Muhasebe Fiyatları
         'account_buying_price': accountingBuyNet,
@@ -433,35 +463,38 @@ class _EditProductPageState extends State<EditProductPage> {
         GetListHandler.clearProductCache();
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Ürün başarıyla güncellendi'),
-              backgroundColor: Colors.green,
-            ),
+          AppDialog.showSuccess(
+            context: context,
+            title: 'Başarılı',
+            message: 'Ürün başarıyla güncellendi',
           );
-          // Geri dön
-          if (context.canPop()) {
-            context.pop();
-          }
+          // Ürün detay sayfasına geri dön
+          Future.delayed(const Duration(milliseconds: 500), () {
+            if (mounted) {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                // Eğer pop yapılamıyorsa, ürün detay sayfasına git
+                context.go('/product-detail/${widget.productId}');
+              }
+            }
+          });
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result?.message ?? 'Ürün güncellenirken bir hata oluştu'),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 4),
-            ),
+          AppDialog.showError(
+            context: context,
+            title: 'Hata',
+            message: result?.message ?? 'Ürün güncellenirken bir hata oluştu',
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Hata: $e'),
-            backgroundColor: Colors.red,
-          ),
+        AppDialog.showError(
+          context: context,
+          title: 'Hata',
+          message: 'Hata: $e',
         );
       }
     } finally {
@@ -729,33 +762,21 @@ class _EditProductPageState extends State<EditProductPage> {
               const SizedBox(height: 16),
 
               // Kritik Stok Seviyesi
-              _buildDropdownField(
+              _buildTextField(
                 label: 'Kritik Stok Seviyesi',
-                value: _selectedCriticalStockLevel,
-                items: _criticalStockLevels,
-                placeholder: 'Seçiniz',
-                onChanged: (value) {
-                  setState(() {
-                    _selectedCriticalStockLevel = value;
-                  });
-                },
+                controller: _criticalStockLevelController,
+                keyboardType: TextInputType.number,
                 hint: 'Minimum stok seviyesi (uyarı için)',
               ),
 
               const SizedBox(height: 16),
 
               // Stok Miktarı
-              _buildDropdownField(
+              _buildTextField(
                 label: 'Stok Miktarı',
-                value: _selectedStockQuantity,
-                items: _stockQuantities,
-                placeholder: 'Seçiniz',
-                onChanged: (value) {
-                  setState(() {
-                    _selectedStockQuantity = value;
-                  });
-                },
-                hint: 'Stok miktarı sadece stok hareketleri ile değiştirilebilir',
+                controller: _stockQuantityController,
+                keyboardType: TextInputType.number,
+                hint: 'Mevcut stok miktarı',
               ),
 
               const SizedBox(height: 16),

@@ -180,6 +180,18 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         if (widget.location.startsWith('/edit-customer/')) {
           return 'Müşteri Düzenle';
         }
+        if (widget.location.startsWith('/retail-sale-detail/')) {
+          return 'Satış Detayları';
+        }
+        if (widget.location.startsWith('/financial-transaction-detail/')) {
+          return 'Hareket Bilgileri';
+        }
+        if (widget.location == '/retail-sales-list') {
+          return 'Satışlar';
+        }
+        if (widget.location.startsWith('/invoice-detail/')) {
+          return 'Fatura Detayı';
+        }
         if (widget.location == '/financial-reports') {
           return 'Finansal Raporlar';
         }

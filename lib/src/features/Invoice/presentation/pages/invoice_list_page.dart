@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../bloc/invoice_bloc.dart';
 import 'package:synclist/src/features/Accounting/data/models/invoice_purchase_model.dart';
 
@@ -487,7 +488,8 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                   // İncele Butonu
                   GestureDetector(
                     onTap: () {
-                      // TODO: Fatura detay sayfasına yönlendir
+                      // Fatura detay sayfasına yönlendir
+                      context.push('/invoice-detail/${invoice.id}');
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),

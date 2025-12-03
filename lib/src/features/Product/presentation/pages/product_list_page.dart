@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repository.dart';
 import 'package:synclist/src/features/FastSale/data/models/list_products_model.dart';
 import 'package:synclist/src/features/FastSale/presentation/Blocs/fastSaleBloc/handler/get_list_handler.dart';
+import 'package:synclist/src/features/Product/presentation/widgets/product_filter_modal.dart';
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -26,6 +27,8 @@ class _ProductListPageState extends State<ProductListPage> {
   final int _perPage = 20; // İlk yüklemede daha az ürün çek
   bool _hasMore = true;
   bool _isLoadingMore = false;
+  Map<String, dynamic>? _activeFilters;
+  Map<String, dynamic>? _availableFiltersMeta;
 
   @override
   void initState() {
@@ -113,12 +116,43 @@ class _ProductListPageState extends State<ProductListPage> {
     try {
       final response = await _repository.getListProducts(
         null, // direction
-        null, // filters
+        null, // filters (eski parametre)
         loadMore ? _currentPage + 1 : _currentPage,
         _perPage,
         searchQuery,
         'name', // sort
+        filterMap: _activeFilters, // Yeni filtre parametresi
       );
+
+      // İlk yüklemede availableFilters'ı sakla
+      if (!loadMore && response?.meta != null) {
+        try {
+          final meta = response!.meta!;
+          _availableFiltersMeta = {
+            'availableFilters': meta.availableFilters.map((filter) {
+                  final optionsList = filter.options.map((opt) {
+                    return {
+                      'value': opt.value,
+                      'label': opt.label,
+                    };
+                  }).toList();
+                  
+                  return {
+                    'type': filter.type,
+                    'column': filter.column,
+                    'label': filter.label,
+                    'options': optionsList,
+                    'default': filter.availableFilterDefault,
+                    'multiple': filter.multiple,
+                    'placeholder': filter.placeholder,
+                    'selectedValue': filter.selectedValue,
+                  };
+                }).toList(),
+          };
+        } catch (e) {
+          _availableFiltersMeta = null;
+        }
+      }
 
       if (response != null && response.success == true) {
         final newProducts = response.data ?? [];
@@ -274,18 +308,18 @@ class _ProductListPageState extends State<ProductListPage> {
         // Filter Icon
         GestureDetector(
           onTap: () {
-            // TODO: Filter modalı aç
+            _showFilterModal();
           },
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: _activeFilters != null && _activeFilters!.isNotEmpty ? Colors.green[100] : Colors.grey[100],
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
               Icons.filter_list,
               size: 20,
-              color: Colors.grey[600],
+              color: _activeFilters != null && _activeFilters!.isNotEmpty ? Colors.green[700] : Colors.grey[600],
             ),
           ),
         ),
@@ -543,6 +577,49 @@ class _ProductListPageState extends State<ProductListPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _showFilterModal() async {
+    try {
+      print('🔍 [ProductListPage] Filtre modalı açılıyor...');
+      print('   Active Filters: $_activeFilters');
+      print('   Available Filters Meta: $_availableFiltersMeta');
+      
+      final result = await showDialog<Map<String, dynamic>?>(
+        context: context,
+        barrierDismissible: true,
+        barrierColor: Colors.black.withOpacity(0.5),
+        builder: (context) {
+          print('🔍 [ProductListPage] Modal builder çağrıldı');
+          return ProductFilterModal(
+            initialFilters: _activeFilters,
+            availableFilters: _availableFiltersMeta,
+          );
+        },
+      );
+
+      print('🔍 [ProductListPage] Modal kapatıldı, result: $result');
+
+      if (result != null) {
+        setState(() {
+          _activeFilters = result.isEmpty ? null : result;
+          _currentPage = 1;
+          _hasMore = true;
+        });
+        await _loadProducts(forceRefresh: true);
+      }
+    } catch (e, stackTrace) {
+      print('❌ ERROR in _showFilterModal: $e');
+      print('❌ Stack trace: $stackTrace');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Filtre modalı açılırken bir hata oluştu: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }
 
