@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/colors.dart';
 
 /// Typography system for the application
@@ -15,7 +14,8 @@ class CustomText {
     TextDecoration? decoration,
     double? letterSpacing,
   }) {
-    return GoogleFonts.inter(
+    return TextStyle(
+      fontFamily: 'Inter',
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? AppColors.textPrimary,
@@ -187,4 +187,26 @@ class CustomText {
         fontWeight: FontWeight.w500,
         color: color,
       );
+
+  /// Custom text style - her duruma uygun esnek kullanım
+  /// TextStyle(...) yerine CustomText.custom(...) kullanın
+  /// Örnek: CustomText.custom(fontSize: 14, color: Colors.red)
+  static TextStyle custom({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? height,
+    double? letterSpacing,
+    TextDecoration? decoration,
+  }) {
+    return TextStyle(
+      fontFamily: 'Inter',
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+      decoration: decoration,
+    );
+  }
 }

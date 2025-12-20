@@ -29,20 +29,22 @@ class AccountingReportPageWrapper extends StatelessWidget {
 
   LoadAccountingDataEvent _getInitialEvent() {
     final now = DateTime.now();
-    final startDate = DateTime(now.year, now.month, now.day);
-    final endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    // Bu yıl için başlangıç ve bitiş tarihleri
+    final startDate = DateTime(now.year, 1, 1);
+    final endDate = DateTime(now.year, 12, 31, 23, 59, 59);
     return LoadAccountingDataEvent(startDate: startDate, endDate: endDate);
   }
 }
 
 class _AccountingReportPageState extends State<AccountingReportPage> {
-  FilterPeriod _selectedPeriod = FilterPeriod.today;
+  FilterPeriod _selectedPeriod = FilterPeriod.year;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
+        bottom: false, // Navbar arkasından içerik aksın
         child: BlocBuilder<AccountingBloc, AccountingState>(
           builder: (context, state) {
             if (state is AccountingLoading) {
@@ -58,7 +60,11 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                   children: [
                     Text(
                       state.message,
-                      style: TextStyle(color: Colors.red[600]),
+                      style: TextStyle(
+                        color: Colors.red[600],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
@@ -68,7 +74,13 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                         AccountingBloc.clearCache();
                         _loadData();
                       },
-                      child: const Text('Yeniden Dene'),
+                      child: const Text(
+                        'Yeniden Dene',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -121,28 +133,31 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               color: const Color(0xFF2E7D32),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(), // Pull-to-refresh için gerekli
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Filtreleme Butonları
-                  _buildFilterButtons(),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Toplam Satış
-                  _buildTotalSales(currentData),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Satış Detayları
-                  _buildSalesDetails(currentData),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Günlük Satış Trendi
-                  if (currentData != null) _buildDailyTrendChart(currentData),
-                ],
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Filtreleme Butonları
+                    _buildFilterButtons(),
+
+                    const SizedBox(height: 24),
+
+                    // Toplam Satış
+                    _buildTotalSales(currentData),
+
+                    const SizedBox(height: 24),
+
+                    // Satış Detayları
+                    _buildSalesDetails(currentData),
+
+                    const SizedBox(height: 24),
+
+                    // Günlük Satış Trendi
+                    if (currentData != null) _buildDailyTrendChart(currentData),
+                    
+                    // NavBar için alt boşluk
+                    const SizedBox(height: 80),
+                  ],
                 ),
               ),
             );
@@ -251,6 +266,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: isSelected ? Colors.white : Colors.grey[700],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -274,6 +291,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 12),
@@ -283,6 +302,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               fontSize: 32,
               fontWeight: FontWeight.bold,
               color: Color(0xFF2E7D32),
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 4),
@@ -291,6 +312,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey[600],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -312,6 +335,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -393,6 +418,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               SvgPicture.asset(
@@ -410,6 +437,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: color,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -429,6 +458,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 16),
@@ -460,6 +491,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -469,7 +502,7 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
         ],
       );
     }
-    
+
     // maxValue hesaplamasını güvenli hale getir
     int maxValue = 0;
     try {
@@ -481,12 +514,12 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
       // Hata durumunda maxValue 0 kalır
       maxValue = 0;
     }
-    
+
     // maxValue 0 ise veya çok küçükse minimum değer ayarla
     if (maxValue <= 0) {
       maxValue = 100; // Minimum grafik yüksekliği için
     }
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -496,6 +529,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -531,6 +566,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
@@ -538,6 +575,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
@@ -545,6 +584,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
@@ -552,6 +593,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
@@ -559,6 +602,8 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ],
@@ -571,13 +616,13 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
                           return SizedBox(
                             height: 200,
                             width: constraints.maxWidth,
-                      child: CustomPaint(
+                            child: CustomPaint(
                               size: Size(constraints.maxWidth, 200),
-                        painter: TrendChartPainter(
-                          data: trendData,
-                          maxValue: maxValue.toDouble(),
-                          color: const Color(0xFF2E7D32),
-                        ),
+                              painter: TrendChartPainter(
+                                data: trendData,
+                                maxValue: maxValue.toDouble(),
+                                color: const Color(0xFF2E7D32),
+                              ),
                             ),
                           );
                         },
@@ -591,22 +636,24 @@ class _AccountingReportPageState extends State<AccountingReportPage> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: trendData.map((item) {
-                  return SizedBox(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: trendData.map((item) {
+                    return SizedBox(
                       width: 40,
-                    child: Text(
+                      child: Text(
                         (item['day'] as String?) ?? '',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[600],
-                      ),
-                      textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey[600],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
+                        ),
+                        textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                }).toList(),
+                      ),
+                    );
+                  }).toList(),
                 ),
               ),
             ],
@@ -631,37 +678,37 @@ class TrendChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (data.isEmpty) return;
-    
+
     // Tek nokta durumu - düz çizgi çiz
     if (data.length == 1) {
       final value = (data[0]['value'] as int?)?.toDouble() ?? 0.0;
       final normalizedValue = maxValue > 0 ? (value / maxValue).clamp(0.0, 1.0) : 0.0;
       final y = size.height - (normalizedValue * size.height);
-      
+
       final paint = Paint()
         ..color = color
         ..strokeWidth = 2.5
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
-      
+
       final fillPaint = Paint()
         ..color = color.withOpacity(0.15)
         ..style = PaintingStyle.fill;
-      
+
       final pointPaint = Paint()
         ..color = color
         ..style = PaintingStyle.fill;
-      
+
       // Dikey çizgi çiz
       canvas.drawLine(
         Offset(0, y),
         Offset(size.width, y),
         paint,
       );
-      
+
       // Nokta çiz
       canvas.drawCircle(Offset(size.width / 2, y), 4, pointPaint);
-      
+
       // Fill area
       final fillPath = Path()
         ..moveTo(0, size.height)
@@ -670,10 +717,10 @@ class TrendChartPainter extends CustomPainter {
         ..lineTo(size.width, size.height)
         ..close();
       canvas.drawPath(fillPath, fillPaint);
-      
+
       return;
     }
-    
+
     // maxValue 0 ise veya çok küçükse minimum değer ayarla
     final safeMaxValue = maxValue > 0 ? maxValue : 100.0;
 
@@ -694,7 +741,7 @@ class TrendChartPainter extends CustomPainter {
     // Spacing hesaplamasını güvenli hale getir
     final spacing = data.length > 1 ? (size.width / (data.length - 1)) : size.width;
     if (spacing.isNaN || spacing.isInfinite || spacing <= 0) return;
-    
+
     final points = <Offset>[];
 
     for (int i = 0; i < data.length; i++) {
@@ -702,18 +749,18 @@ class TrendChartPainter extends CustomPainter {
       final normalizedValue = (value / safeMaxValue).clamp(0.0, 1.0);
       final x = i * spacing;
       final y = size.height - (normalizedValue * size.height);
-      
+
       // NaN ve Infinite kontrolü
       if (x.isNaN || x.isInfinite || y.isNaN || y.isInfinite) {
         continue;
       }
-      
+
       // Y değerini size.height içinde tut
       final safeY = y.clamp(0.0, size.height);
-      
+
       points.add(Offset(x, safeY));
     }
-    
+
     // En az 2 nokta olmalı
     if (points.length < 2) return;
 

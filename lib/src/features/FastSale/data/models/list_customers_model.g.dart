@@ -13,6 +13,8 @@ _$ListCustomersModelImpl _$$ListCustomersModelImplFromJson(
       fullName: json['full_name'] as String,
       balance:
           CustomerBalance.fromJson(json['balance'] as Map<String, dynamic>),
+      type: json['type'] as String?,
+      typeLabel: json['type_label'] as String?,
     );
 
 Map<String, dynamic> _$$ListCustomersModelImplToJson(
@@ -21,6 +23,8 @@ Map<String, dynamic> _$$ListCustomersModelImplToJson(
       'id': instance.id,
       'full_name': instance.fullName,
       'balance': instance.balance,
+      'type': instance.type,
+      'type_label': instance.typeLabel,
     };
 
 _$CustomerBalanceImpl _$$CustomerBalanceImplFromJson(

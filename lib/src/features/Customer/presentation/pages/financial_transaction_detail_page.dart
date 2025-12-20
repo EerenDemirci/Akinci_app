@@ -114,13 +114,25 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
                         const SizedBox(height: 16),
                         Text(
                           _errorMessage ?? 'İşlem detayları yüklenemedi',
-                          style: const TextStyle(fontSize: 16, color: Colors.grey),
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 16,
+                            color: Colors.grey,
+                            letterSpacing: -0.2,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton(
                           onPressed: _loadTransactionDetail,
-                          child: const Text('Tekrar Dene'),
+                          child: const Text(
+                            'Tekrar Dene',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 14,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -182,9 +194,11 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
           const Text(
             'İşlem Detayı',
             style: TextStyle(
+              fontFamily: 'Inter',
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -250,17 +264,21 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
                 _buildInfoRow('Tutar', Text(
                   amount,
                   style: const TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
+                    letterSpacing: -0.2,
                   ),
                 )),
                 const SizedBox(height: 16),
                 _buildInfoRow('İşlem Tarihi', Text(
                   _formatDate(transactionDate),
                   style: const TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     color: Colors.black87,
+                    letterSpacing: -0.2,
                   ),
                 )),
                 const SizedBox(height: 16),
@@ -278,8 +296,10 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
                       ? '$createdByName (${_formatDate(createdAt)})'
                       : createdByName,
                   style: const TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     color: Colors.black87,
+                    letterSpacing: -0.2,
                   ),
                 )),
               ],
@@ -300,24 +320,30 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
                 _buildInfoRow('Para Birimi', Text(
                   currencyLabel,
                   style: const TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     color: Colors.black87,
+                    letterSpacing: -0.2,
                   ),
                 )),
                 const SizedBox(height: 16),
                 _buildInfoRow('Kur', Text(
                   exchangeRateStr,
                   style: const TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     color: Colors.black87,
+                    letterSpacing: -0.2,
                   ),
                 )),
                 const SizedBox(height: 16),
                 _buildInfoRow('Vade Tarihi', Text(
                   dueDate != null && dueDate.isNotEmpty ? _formatDate(dueDate) : '-',
                   style: const TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     color: Colors.black87,
+                    letterSpacing: -0.2,
                   ),
                 )),
               ],
@@ -335,9 +361,11 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
         Text(
           label,
           style: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 12,
             color: Colors.grey[400],
             fontWeight: FontWeight.w500,
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 8),
@@ -356,12 +384,13 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
       child: Text(
         text,
         style: const TextStyle(
+          fontFamily: 'Inter',
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: Colors.white,
+          letterSpacing: -0.2,
         ),
       ),
     );
   }
 }
-

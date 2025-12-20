@@ -1026,7 +1026,7 @@ class _$LoadedImpl with DiagnosticableTreeMixin implements _Loaded {
       required this.reportData,
       this.selectedBranchId,
       this.selectedCashBoxId,
-      this.selectedTimeRange = TimeRange.week})
+      this.selectedTimeRange = TimeRange.year})
       : _branches = branches,
         _cashBoxes = cashBoxes,
         _eodSessions = eodSessions;

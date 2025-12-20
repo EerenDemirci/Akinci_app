@@ -252,10 +252,12 @@ class _CartPageState extends State<CartPage> {
               Expanded(
                 child: Text(
                   'En az bir ürün eklemelisiniz',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: Colors.white,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ),
@@ -386,6 +388,8 @@ class _CartPageState extends State<CartPage> {
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 1,
@@ -398,6 +402,8 @@ class _CartPageState extends State<CartPage> {
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey[700],
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 1,
@@ -410,6 +416,8 @@ class _CartPageState extends State<CartPage> {
                               style: TextStyle(
                                 fontSize: 10,
                                 color: Colors.grey[600],
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 2,
@@ -474,6 +482,8 @@ class _CartPageState extends State<CartPage> {
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black87,
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 1,
@@ -491,6 +501,8 @@ class _CartPageState extends State<CartPage> {
                                     ? Colors.green[700]
                                     : Colors.red[700],
                                 fontWeight: FontWeight.w500,
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 2,
@@ -559,6 +571,8 @@ class _CartPageState extends State<CartPage> {
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -576,6 +590,8 @@ class _CartPageState extends State<CartPage> {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.black87,
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),
@@ -609,6 +625,8 @@ class _CartPageState extends State<CartPage> {
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: Colors.red[600],
+                                      fontFamily: 'Inter',
+                                      letterSpacing: -0.2,
                                     ),
                                   ),
                                 ],
@@ -629,6 +647,8 @@ class _CartPageState extends State<CartPage> {
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                               color: Colors.black87,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -644,6 +664,8 @@ class _CartPageState extends State<CartPage> {
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF2E7D32),
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ],
@@ -668,6 +690,8 @@ class _CartPageState extends State<CartPage> {
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.grey[600],
+                                      fontFamily: 'Inter',
+                                      letterSpacing: -0.2,
                                     ),
                                   ),
                                 ],
@@ -706,36 +730,41 @@ class _CartPageState extends State<CartPage> {
               ),
             ),
             // Ödemeye Geç butonu
-            Container(
-              margin: const EdgeInsets.all(16),
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2E7D32),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF2E7D32).withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: GestureDetector(
-                onTap: () {
-                  if (itemCount > 0) {
-                    _showPaymentModal(context);
-                  } else {
-                    // Sepette ürün yoksa uyarı göster
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Sepetiniz boş. Lütfen önce ürün ekleyin.'),
-                        backgroundColor: Colors.red,
-                        duration: Duration(seconds: 2),
+            GestureDetector(
+              onTap: () {
+                if (itemCount > 0) {
+                  _showPaymentModal(context);
+                } else {
+                  // Sepette ürün yoksa uyarı göster
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Sepetiniz boş. Lütfen önce ürün ekleyin.',
+                        style: TextStyle(
+                          fontFamily: 'Inter', letterSpacing: -0.2,
+                        ),
                       ),
-                    );
-                  }
-                },
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                margin: const EdgeInsets.all(16),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2E7D32),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF2E7D32).withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
                 child: Center(
                   child: Text(
                     'Ödemeye Geç',
@@ -743,11 +772,15 @@ class _CartPageState extends State<CartPage> {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: itemCount > 0 ? Colors.white : Colors.white70,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
               ),
             ),
+            // NavBar için alt boşluk
+            const SizedBox(height: 60),
           ],
         ),
       ),
@@ -808,6 +841,8 @@ class _CartPageState extends State<CartPage> {
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                     height: 1.3, // Satır yüksekliği - iki satır için optimize
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -820,6 +855,8 @@ class _CartPageState extends State<CartPage> {
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: Colors.grey[700],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -839,6 +876,8 @@ class _CartPageState extends State<CartPage> {
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: Colors.grey[700],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ],
@@ -876,6 +915,8 @@ class _CartPageState extends State<CartPage> {
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF2E7D32),
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -926,6 +967,8 @@ class _CartPageState extends State<CartPage> {
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF2E7D32),
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -982,21 +1025,27 @@ class _CartPageState extends State<CartPage> {
                   ),
                 ],
               ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Header
-                    _buildPaymentHeader(dialogContext, setModalState),
-                    // Payment Summary
-                    _buildPaymentSummary(),
-                    // Partial Payment Toggle
-                    _buildPartialPaymentToggle(setModalState),
-                    // Payment Methods
-                    _buildPaymentMethods(setModalState),
-                    // Action Buttons
-                    _buildPaymentActionButtons(dialogContext, setModalState),
-                  ],
+              child: GestureDetector(
+                onTap: () {
+                  // Klavyeyi kapat
+                  FocusScope.of(context).unfocus();
+                },
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Header
+                      _buildPaymentHeader(dialogContext, setModalState),
+                      // Payment Summary
+                      _buildPaymentSummary(),
+                      // Partial Payment Toggle
+                      _buildPartialPaymentToggle(setModalState),
+                      // Payment Methods
+                      _buildPaymentMethods(setModalState),
+                      // Action Buttons
+                      _buildPaymentActionButtons(dialogContext, setModalState),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1020,6 +1069,8 @@ class _CartPageState extends State<CartPage> {
               fontSize: 20,
               fontWeight: FontWeight.w600,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           Row(
@@ -1030,6 +1081,8 @@ class _CartPageState extends State<CartPage> {
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF2E7D32),
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               Text(
@@ -1037,6 +1090,8 @@ class _CartPageState extends State<CartPage> {
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(width: 16),
@@ -1099,6 +1154,8 @@ class _CartPageState extends State<CartPage> {
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               Text(
@@ -1106,6 +1163,8 @@ class _CartPageState extends State<CartPage> {
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
@@ -1119,6 +1178,8 @@ class _CartPageState extends State<CartPage> {
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               Text(
@@ -1126,6 +1187,8 @@ class _CartPageState extends State<CartPage> {
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
@@ -1140,6 +1203,8 @@ class _CartPageState extends State<CartPage> {
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[600],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
                 Text(
@@ -1147,6 +1212,8 @@ class _CartPageState extends State<CartPage> {
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.red[600],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -1162,6 +1229,8 @@ class _CartPageState extends State<CartPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.red[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               Text(
@@ -1170,6 +1239,8 @@ class _CartPageState extends State<CartPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.red[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
@@ -1222,6 +1293,8 @@ class _CartPageState extends State<CartPage> {
               fontSize: 16,
               fontWeight: FontWeight.w500,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -1334,6 +1407,8 @@ class _CartPageState extends State<CartPage> {
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1357,11 +1432,18 @@ class _CartPageState extends State<CartPage> {
                   child: TextField(
                     key: ValueKey('payment_$title'),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    textInputAction: TextInputAction.done,
+                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                    onSubmitted: (_) => FocusScope.of(context).unfocus(),
                     controller: _paymentControllers[title] ?? TextEditingController(),
                     decoration: InputDecoration(
                       hintText: '0.00',
-                      hintStyle:
-                          TextStyle(fontSize: 12, color: Colors.grey[500]),
+                      hintStyle: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[500],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
+                      ),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       border: OutlineInputBorder(
@@ -1377,7 +1459,7 @@ class _CartPageState extends State<CartPage> {
                         borderSide: BorderSide.none,
                       ),
                     ),
-                    style: TextStyle(fontSize: 12),
+                    style: TextStyle(fontSize: 12, fontFamily: 'Inter', letterSpacing: -0.2),
                     onChanged: (value) {
                       // Sadece sayısal karakterleri al (nokta ve rakamlar)
                       final numericValue = value.replaceAll(RegExp(r'[^0-9.]'), '');
@@ -1455,6 +1537,8 @@ class _CartPageState extends State<CartPage> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ),
@@ -1495,6 +1579,8 @@ class _CartPageState extends State<CartPage> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ),
@@ -1661,6 +1747,8 @@ class _CartPageState extends State<CartPage> {
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1671,6 +1759,8 @@ class _CartPageState extends State<CartPage> {
                       style: const TextStyle(
                         fontSize: 16,
                         color: Colors.black54,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -1698,6 +1788,8 @@ class _CartPageState extends State<CartPage> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ),
@@ -1767,6 +1859,8 @@ class _CartPageState extends State<CartPage> {
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1777,6 +1871,8 @@ class _CartPageState extends State<CartPage> {
                       style: const TextStyle(
                         fontSize: 16,
                         color: Colors.black54,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     if (errorDetails.isNotEmpty) ...[
@@ -1793,6 +1889,8 @@ class _CartPageState extends State<CartPage> {
                           style: const TextStyle(
                             fontSize: 14,
                             color: Colors.red,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ),
@@ -1818,6 +1916,8 @@ class _CartPageState extends State<CartPage> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ),
@@ -1871,6 +1971,8 @@ class _CartPageState extends State<CartPage> {
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1881,6 +1983,8 @@ class _CartPageState extends State<CartPage> {
                     style: const TextStyle(
                       fontSize: 16,
                       color: Colors.black54,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -1904,6 +2008,8 @@ class _CartPageState extends State<CartPage> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),

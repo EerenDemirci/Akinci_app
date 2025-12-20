@@ -273,6 +273,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF2E7D32),
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -332,9 +334,17 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                     ),
                     child: TextField(
                       controller: _searchController,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Ürün ara...',
-                        hintStyle: TextStyle(color: Colors.grey[500]),
+                        hintStyle: TextStyle(
+                          color: Colors.grey[500],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
+                        ),
                         prefixIcon: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Icon(
@@ -371,7 +381,7 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                   child: _buildProductList(),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 100),
               ],
             ),
           ),
@@ -410,6 +420,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               if (isSearching) ...[
@@ -419,6 +431,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[500],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -490,6 +504,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -500,6 +516,8 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey[600],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ],
@@ -517,16 +535,12 @@ class _ProductSelectionSheetState extends State<ProductSelectionSheet> {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF2E7D32),
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(width: 12),
                 ],
-                // Üç nokta menü ikonu
-                Icon(
-                  Icons.more_vert,
-                  size: 20,
-                  color: Colors.grey[600],
-                ),
               ],
             ),
           ],

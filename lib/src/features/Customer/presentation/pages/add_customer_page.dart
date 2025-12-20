@@ -8,6 +8,7 @@ import 'package:synclist/src/features/FastSale/data/repositories/fast_sale_repos
 import 'package:synclist/src/features/FastSale/presentation/widgets/customer_selection_sheet.dart';
 import 'package:synclist/src/features/Customer/presentation/handlers/customer_list_handler.dart';
 
+
 enum CustomerTabType {
   general, // Genel Bilgiler
   contact, // İletişim Bilgileri
@@ -81,6 +82,555 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   // MOCK DATA - Para Birimleri
   final List<String> _currencies = ['Türk Lirası', 'USD', 'EUR', 'GBP'];
 
+  // Değişiklik takibi için initial değerler
+  Map<String, dynamic> _initialFormValues = {};
+  bool _isFormDirty = false;
+
+  // Form değerlerini karşılaştır ve dirty durumunu güncelle
+  void _checkFormDirty() {
+    final currentValues = _getCurrentFormValues();
+    bool isDirty = false;
+    
+    for (final key in currentValues.keys) {
+      if (_initialFormValues[key] != currentValues[key]) {
+        isDirty = true;
+        break;
+      }
+    }
+    
+    if (_isFormDirty != isDirty) {
+      setState(() {
+        _isFormDirty = isDirty;
+      });
+    }
+  }
+
+  // Mevcut form değerlerini al
+  Map<String, dynamic> _getCurrentFormValues() {
+    return {
+      'branch': _selectedBranch,
+      'customerType': _selectedCustomerType,
+      'legalType': _selectedLegalType,
+      'currencyPreference': _selectedCurrencyPreference,
+      'firstName': _firstNameController.text,
+      'lastName': _lastNameController.text,
+      'tradeName': _tradeNameController.text,
+      'tcId': _tcIdController.text,
+      'taxNumber': _taxNumberController.text,
+      'taxOffice': _taxOfficeController.text,
+      'hasOpeningBalance': _hasOpeningBalance,
+      'openingBalanceAmount': _openingBalanceAmountController.text,
+      'openingBalanceCurrency': _selectedOpeningBalanceCurrency,
+      'isActive': _isActive,
+      'isDefaultRetailCustomer': _isDefaultRetailCustomer,
+      'email': _emailController.text,
+      'phone': _phoneController.text,
+      'fax': _faxController.text,
+      'address': _addressController.text,
+      'city': _cityController.text,
+      'district': _districtController.text,
+      'postalCode': _postalCodeController.text,
+      'defaultDueDate': _defaultDueDateController.text,
+      'criticalBalanceThreshold': _criticalBalanceThresholdController.text,
+      'sendNotificationOnCriticalBalance': _sendNotificationOnCriticalBalance,
+    };
+  }
+
+  // Initial değerleri kaydet
+  void _saveInitialFormValues() {
+    _initialFormValues = _getCurrentFormValues();
+  }
+
+  // Geri butonu widget'ı
+  Widget _buildBackButton() {
+    if (widget.customerId == null) return const SizedBox.shrink();
+    
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () => _handleBackButton(),
+          child: const Icon(
+            Icons.arrow_back,
+            color: Colors.black87,
+            size: 24,
+          ),
+        ),
+        const SizedBox(width: 12),
+      ],
+    );
+  }
+
+  // Geri butonuna basıldığında
+  Future<void> _handleBackButton() async {
+    _checkFormDirty();
+    
+    if (_isFormDirty) {
+      final shouldSave = await _showUnsavedChangesDialog();
+      if (shouldSave == true) {
+        // Kaydet
+        await _saveCustomer();
+      } else if (shouldSave == false) {
+        // Kaydetmeden çık
+        if (mounted && context.canPop()) {
+          context.pop();
+        }
+      }
+      // null ise iptal edildi, hiçbir şey yapma
+    } else {
+      if (context.canPop()) {
+        context.pop();
+      }
+    }
+  }
+
+  // 2x2 Grid için seçim kutusu widget'ı
+  Widget _buildSelectionBox({
+    required IconData icon,
+    required String placeholder,
+    required String? value,
+    required VoidCallback onTap,
+  }) {
+    final bool hasValue = value != null && value.isNotEmpty;
+    
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: hasValue ? const Color(0xFF2E7D32) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: hasValue ? Colors.white : Colors.grey[600],
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                hasValue ? value : placeholder,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
+                  color: hasValue ? Colors.white : Colors.grey[600],
+                  letterSpacing: -0.2,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Icon(
+              Icons.keyboard_arrow_down,
+              size: 20,
+              color: hasValue ? Colors.white70 : Colors.grey[400],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Şube seçim sheet'i
+  void _showBranchSelectionSheet() {
+    if (_branchesList.isEmpty) return;
+    
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Şube Seçimi',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: _branchesList.length,
+                itemBuilder: (context, index) {
+                  final branch = _branchesList[index];
+                  final isSelected = _selectedBranch == branch.id;
+                  return ListTile(
+                    leading: Icon(
+                      isSelected ? Icons.check_circle : Icons.circle_outlined,
+                      color: isSelected ? const Color(0xFF2E7D32) : Colors.grey,
+                    ),
+                    title: Text(
+                      branch.name,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+                      ),
+                    ),
+                    onTap: () {
+                      setState(() {
+                        _selectedBranch = branch.id;
+                      });
+                      Navigator.pop(context);
+                    },
+                  );
+                },
+              ),
+            ),
+            SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
+            SizedBox(height: 50),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Müşteri tipi seçim sheet'i
+  void _showCustomerTypeSelectionSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Müşteri Tipi',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...List.generate(_customerTypes.length, (index) {
+              final isSelected = _selectedCustomerType == _customerTypes[index];
+              return ListTile(
+                leading: Icon(
+                  isSelected ? Icons.check_circle : Icons.circle_outlined,
+                  color: isSelected ? const Color(0xFF2E7D32) : Colors.grey,
+                ),
+                title: Text(
+                  _customerTypesLabels[index],
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+                  ),
+                ),
+                onTap: () {
+                  setState(() {
+                    _selectedCustomerType = _customerTypes[index];
+                  });
+                  Navigator.pop(context);
+                },
+              );
+            }),
+            SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
+            SizedBox(height: 50),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Yasal tür seçim sheet'i
+  void _showLegalTypeSelectionSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Yasal Tür',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...List.generate(_legalTypes.length, (index) {
+              final isSelected = _selectedLegalType == _legalTypes[index];
+              return ListTile(
+                leading: Icon(
+                  isSelected ? Icons.check_circle : Icons.circle_outlined,
+                  color: isSelected ? const Color(0xFF2E7D32) : Colors.grey,
+                ),
+                title: Text(
+                  _legalTypesLabels[index],
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+                  ),
+                ),
+                onTap: () {
+                  setState(() {
+                    _selectedLegalType = _legalTypes[index];
+                  });
+                  Navigator.pop(context);
+                },
+              );
+            }),
+            SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
+            SizedBox(height: 50),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Para birimi tercihi seçim sheet'i
+  void _showCurrencyPreferenceSelectionSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Kur Hesaplama Tercihi',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...List.generate(_currencyPreferences.length, (index) {
+              final isSelected = _selectedCurrencyPreference == _currencyPreferences[index];
+              return ListTile(
+                leading: Icon(
+                  isSelected ? Icons.check_circle : Icons.circle_outlined,
+                  color: isSelected ? const Color(0xFF2E7D32) : Colors.grey,
+                ),
+                title: Text(
+                  _currencyPreferencesLabels[index],
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+                  ),
+                ),
+                onTap: () {
+                  setState(() {
+                    _selectedCurrencyPreference = _currencyPreferences[index];
+                  });
+                  Navigator.pop(context);
+                },
+              );
+            }),
+            SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
+            SizedBox(height: 50),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Hata dialog'u
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.red, size: 28),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Hata',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14,
+            height: 1.5,
+            letterSpacing: -0.2,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(
+              'Tamam',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: Color(0xFF2E7D32),
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Kaydedilmemiş değişiklikler dialog'u
+  Future<bool?> _showUnsavedChangesDialog() async {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 28),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Kaydedilmemiş Değişiklikler',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Değiştirdiğiniz veriler kaydedilmedi. Kaydetmek ister misiniz?',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14,
+            letterSpacing: -0.2,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(null), // İptal
+            child: Text(
+              'İptal',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: Colors.grey,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false), // Kaydetme
+            child: const Text(
+              'Kaydetme',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: Colors.red,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true), // Kaydet
+            child: const Text(
+              'Kaydet',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: Color(0xFF2E7D32),
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // Genel Bilgiler zorunlu alan kontrolü
   bool _validateGeneralInfo() {
     if (_selectedBranch == null ||
@@ -119,14 +669,18 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         title: const Text(
           'Açılış Bakiyesi Tutarı Gerekli',
           style: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 18,
             fontWeight: FontWeight.bold,
+            letterSpacing: -0.2,
           ),
         ),
         content: const Text(
           'Açılış bakiyesi açıksa lütfen bir tutar girin veya açılış bakiyesini kapatın.',
           style: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
+            letterSpacing: -0.2,
           ),
         ),
         actions: [
@@ -137,8 +691,10 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             child: const Text(
               'Tamam',
               style: TextStyle(
+                fontFamily: 'Inter',
                 color: Color(0xFF2E7D32),
                 fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -158,15 +714,19 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         title: const Text(
           'Zorunlu Bilgiler Eksik',
           style: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 18,
             fontWeight: FontWeight.bold,
+            letterSpacing: -0.2,
           ),
         ),
         content: const Text(
           'Lütfen Genel Bilgiler sekmesindeki zorunlu alanları doldurun. '
           'Diğer bilgiler opsiyoneldir.',
           style: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
+            letterSpacing: -0.2,
           ),
         ),
         actions: [
@@ -181,8 +741,10 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             child: const Text(
               'Genel Bilgiler\'e Git',
               style: TextStyle(
+                fontFamily: 'Inter',
                 color: Color(0xFF2E7D32),
                 fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -193,7 +755,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             child: const Text(
               'Tamam',
               style: TextStyle(
+                fontFamily: 'Inter',
                 color: Colors.grey,
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -235,6 +799,11 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     // Eğer düzenleme modundaysa müşteri bilgilerini yükle
     if (widget.customerId != null) {
       _loadCustomerData();
+    } else {
+      // Yeni müşteri ekleme modunda initial değerleri kaydet
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _saveInitialFormValues();
+      });
     }
   }
 
@@ -339,6 +908,11 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
       _addressController.text = customer['address'].toString();
     }
     // Diğer alanlar da benzer şekilde doldurulabilir
+    
+    // Form doldurulduktan sonra initial değerleri kaydet
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _saveInitialFormValues();
+    });
   }
   
   Future<void> _loadBranches() async {
@@ -594,8 +1168,16 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
           if (widget.customerId != null) {
             // Düzenleme modu - başarı mesajı göster ve geri dön
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Müşteri başarıyla güncellendi'),
+              SnackBar(
+                content: const Text(
+                  'Müşteri başarıyla güncellendi',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.2,
+                  ),
+                ),
                 backgroundColor: Colors.green,
               ),
             );
@@ -608,8 +1190,16 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             _resetForm();
             
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Müşteri başarıyla oluşturuldu'),
+              SnackBar(
+                content: const Text(
+                  'Müşteri başarıyla oluşturuldu',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.2,
+                  ),
+                ),
                 backgroundColor: Colors.green,
               ),
             );
@@ -617,23 +1207,15 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result?.message ?? (widget.customerId != null ? 'Müşteri güncellenirken bir hata oluştu' : 'Müşteri oluşturulurken bir hata oluştu')),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 4),
-            ),
-          );
+          final errorMessage = result?.message ?? (widget.customerId != null 
+              ? 'Müşteri güncellenirken bir hata oluştu' 
+              : 'Müşteri oluşturulurken bir hata oluştu');
+          _showErrorDialog(errorMessage);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Hata: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showErrorDialog('Hata: $e');
       }
     } finally {
       if (mounted) {
@@ -743,7 +1325,11 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             value: code,
             child: Text(
               '$sym $code',
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                letterSpacing: -0.2,
+              ),
             ),
           );
         }),
@@ -754,8 +1340,10 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         },
         isDense: true,
         style: const TextStyle(
+          fontFamily: 'Inter',
           fontSize: 12,
           color: Colors.black87,
+          letterSpacing: -0.2,
         ),
       ),
     );
@@ -837,9 +1425,11 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
           child: Text(
             label,
             style: TextStyle(
+              fontFamily: 'Inter',
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: isSelected ? Colors.white : Colors.grey[700],
+              letterSpacing: -0.2,
             ),
             textAlign: TextAlign.center,
             maxLines: 2,
@@ -870,125 +1460,84 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         // Geri butonu ve Temel Bilgiler başlığı
         Row(
           children: [
-            // Geri butonu (sadece düzenleme modunda)
-            if (widget.customerId != null) ...[
-              GestureDetector(
-                onTap: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  }
-                },
-                child: const Icon(
-                  Icons.arrow_back,
-                  color: Colors.black87,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
+            _buildBackButton(),
             const Text(
               'Temel Bilgiler',
               style: TextStyle(
+                fontFamily: 'Inter',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
+                letterSpacing: -0.2,
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
         
-        // Şube
+        // 2x2 Grid - Şube, Müşteri Tipi, Yasal Tür, Para Birimi
         _isLoadingBranches
-            ? const Center(child: CircularProgressIndicator())
-            : _branchesList.isEmpty
-                ? const Text(
-                    'Şube bulunamadı',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
-                  )
-                : _buildDropdownField(
-          label: 'Şube',
-                    value: _selectedBranch != null && _branchesList.isNotEmpty
-                        ? _branchesList.firstWhere((b) => b.id == _selectedBranch, orElse: () => _branchesList.first).name
-                        : null,
-                    items: _branchesList.map((b) => b.name).toList(),
-          placeholder: 'Seçiniz',
-          onChanged: (value) {
-            setState(() {
-                        if (value != null && _branchesList.isNotEmpty) {
-                          _selectedBranch = _branchesList.firstWhere((b) => b.name == value).id;
-                        } else {
-                          _selectedBranch = null;
-                        }
-            });
-          },
-        ),
-        
-        const SizedBox(height: 16),
-        
-        // Müşteri Tipi
-        _buildDropdownField(
-          label: 'Müşteri Tipi',
-          value: _selectedCustomerType != null
-              ? _customerTypesLabels[_customerTypes.indexOf(_selectedCustomerType!)]
-              : null,
-          items: _customerTypesLabels,
-          placeholder: 'Seçiniz',
-          onChanged: (value) {
-            setState(() {
-              if (value != null) {
-                _selectedCustomerType = _customerTypes[_customerTypesLabels.indexOf(value)];
-              } else {
-                _selectedCustomerType = null;
-              }
-            });
-          },
-        ),
-        
-        const SizedBox(height: 16),
-        
-        // Yasal Tür
-        _buildDropdownField(
-          label: 'Yasal Tür',
-          value: _selectedLegalType != null
-              ? _legalTypesLabels[_legalTypes.indexOf(_selectedLegalType!)]
-              : null,
-          items: _legalTypesLabels,
-          placeholder: 'Seçiniz',
-          onChanged: (value) {
-            setState(() {
-              if (value != null) {
-                _selectedLegalType = _legalTypes[_legalTypesLabels.indexOf(value)];
-              } else {
-                _selectedLegalType = null;
-              }
-            });
-          },
-        ),
-        
-        const SizedBox(height: 16),
-        
-        // Para Birimi Hesaplama Tercihi (Zorunlu)
-        _buildDropdownField(
-          label: 'Para Birimi Hesaplama Tercihi *',
-          value: _selectedCurrencyPreference != null
-              ? _currencyPreferencesLabels[_currencyPreferences.indexOf(_selectedCurrencyPreference!)]
-              : null,
-          items: _currencyPreferencesLabels,
-          placeholder: 'Seçiniz',
-          onChanged: (value) {
-            setState(() {
-              if (value != null) {
-                _selectedCurrencyPreference = _currencyPreferences[_currencyPreferencesLabels.indexOf(value)];
-              } else {
-                _selectedCurrencyPreference = null;
-              }
-            });
-          },
-        ),
+            ? const Center(child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ))
+            : Column(
+                children: [
+                  // İlk satır: Şube ve Müşteri Tipi
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildSelectionBox(
+                          icon: Icons.store_outlined,
+                          placeholder: 'Şube Seçimi',
+                          value: _selectedBranch != null && _branchesList.isNotEmpty
+                              ? _branchesList.firstWhere((b) => b.id == _selectedBranch, orElse: () => _branchesList.first).name
+                              : null,
+                          onTap: () => _showBranchSelectionSheet(),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildSelectionBox(
+                          icon: Icons.person_outline,
+                          placeholder: 'Müşteri Tipi',
+                          value: _selectedCustomerType != null
+                              ? _customerTypesLabels[_customerTypes.indexOf(_selectedCustomerType!)]
+                              : null,
+                          onTap: () => _showCustomerTypeSelectionSheet(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // İkinci satır: Yasal Tür ve Para Birimi
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildSelectionBox(
+                          icon: Icons.business_outlined,
+                          placeholder: 'Yasal Tür',
+                          value: _selectedLegalType != null
+                              ? _legalTypesLabels[_legalTypes.indexOf(_selectedLegalType!)]
+                              : null,
+                          onTap: () => _showLegalTypeSelectionSheet(),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildSelectionBox(
+                          icon: Icons.currency_exchange_outlined,
+                          placeholder: 'Kur Tercihi',
+                          value: _selectedCurrencyPreference != null
+                              ? _currencyPreferencesLabels[_currencyPreferences.indexOf(_selectedCurrencyPreference!)]
+                              : null,
+                          onTap: () => _showCurrencyPreferenceSelectionSheet(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
         
         const SizedBox(height: 16),
         
@@ -1203,6 +1752,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             ),
           ),
         ),
+        
+        // NavBar için alt boşluk
+        const SizedBox(height: 50),
       ],
     );
   }
@@ -1211,13 +1763,20 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'İletişim Bilgileri',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+        // Geri butonu ve başlık
+        Row(
+          children: [
+            _buildBackButton(),
+            const Text(
+              'İletişim Bilgileri',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         
@@ -1326,6 +1885,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             ),
           ),
         ),
+        
+        // NavBar için alt boşluk
+        const SizedBox(height: 50),
       ],
     );
   }
@@ -1334,6 +1896,23 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Geri butonu ve başlık
+        Row(
+          children: [
+            _buildBackButton(),
+            const Text(
+              'Hesaplar ve Yetkiler',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        
         // Banka Hesapları Bölümü
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1343,8 +1922,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               const Text(
                 'Banka Hesapları',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                   color: Colors.black87,
                 ),
               ),
@@ -1369,6 +1949,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                     const Text(
                       'Hesap Ekle',
                       style: TextStyle(
+                        fontFamily: 'Inter',
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF2E7D32),
@@ -1391,8 +1972,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               child: Text(
                 'Henüz banka hesabı eklenmedi',
                 style: TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 14,
-                  color: Colors.grey[600],
+                  color: Colors.grey,
                 ),
               ),
             ),
@@ -1418,6 +2000,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               const Text(
                 'Yetkili Kişiler',
                 style: TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
@@ -1444,6 +2027,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                     const Text(
                       'Yetkili Ekle',
                       style: TextStyle(
+                        fontFamily: 'Inter',
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF2E7D32),
@@ -1466,8 +2050,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               child: Text(
                 'Henüz yetkili kişi eklenmedi',
                 style: TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 14,
-                  color: Colors.grey[600],
+                  color: Colors.grey,
                 ),
               ),
             ),
@@ -1523,6 +2108,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             ),
           ),
         ),
+        
+        // NavBar için alt boşluk
+        const SizedBox(height: 50),
       ],
     );
   }
@@ -1551,6 +2139,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               Text(
                 'Banka Hesabı #$accountNumber',
                 style: const TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
@@ -1565,6 +2154,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 child: const Text(
                   'Kaldır',
                   style: TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
@@ -1678,6 +2268,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               Text(
                 'Yetkili Kişi #$personNumber',
                 style: const TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
@@ -1692,6 +2283,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 child: const Text(
                   'Kaldır',
                   style: TextStyle(
+                    fontFamily: 'Inter',
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
@@ -1778,6 +2370,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
@@ -1811,6 +2404,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               isDense: true,
             ),
             style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 14,
               color: Colors.black87,
             ),
@@ -1833,6 +2427,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
@@ -1859,9 +2454,10 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             icon: Icon(Icons.keyboard_arrow_down, size: 20, color: Colors.grey[600]),
             hint: Text(
               placeholder,
-              style: TextStyle(
+              style: const TextStyle(
+                fontFamily: 'Inter',
                 fontSize: 14,
-                color: Colors.grey[600],
+                color: Colors.grey,
               ),
             ),
             items: items.map((item) {
@@ -1869,13 +2465,17 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 value: item,
                 child: Text(
                   item,
-                  style: const TextStyle(fontSize: 14),
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                  ),
                 ),
               );
             }).toList(),
             onChanged: onChanged,
             isDense: true,
             style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 14,
               color: Colors.black87,
             ),
@@ -1889,13 +2489,20 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Fatura Ayarları',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+        // Geri butonu ve başlık
+        Row(
+          children: [
+            _buildBackButton(),
+            const Text(
+              'Fatura Ayarları',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         
@@ -1969,6 +2576,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             ),
           ),
         ),
+        
+        // NavBar için alt boşluk
+        const SizedBox(height: 50),
       ],
     );
   }
@@ -1986,6 +2596,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
@@ -2012,9 +2623,10 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             icon: Icon(Icons.keyboard_arrow_down, size: 20, color: Colors.grey[600]),
             hint: Text(
               placeholder,
-              style: TextStyle(
+              style: const TextStyle(
+                fontFamily: 'Inter',
                 fontSize: 14,
-                color: Colors.grey[600],
+                color: Colors.grey,
               ),
             ),
             items: items.map((item) {
@@ -2022,13 +2634,17 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                 value: item,
                 child: Text(
                   item,
-                  style: const TextStyle(fontSize: 14),
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                  ),
                 ),
               );
             }).toList(),
             onChanged: onChanged,
             isDense: true,
             style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 14,
               color: Colors.black87,
             ),
@@ -2051,6 +2667,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
@@ -2086,6 +2703,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
               isDense: true,
             ),
             style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 14,
               color: Colors.black87,
             ),
@@ -2106,6 +2724,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
@@ -2145,6 +2764,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             child: Text(
               label,
               style: const TextStyle(
+                fontFamily: 'Inter',
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,

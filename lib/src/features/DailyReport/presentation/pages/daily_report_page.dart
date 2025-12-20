@@ -43,6 +43,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
               ),
               loaded: (branches, cashBoxes, eodSessions, reportData, selectedBranchId, selectedCashBoxId, selectedTimeRange) {
                 return SafeArea(
+                  bottom: false, // Navbar arkasından içerik aksın
                   child: RefreshIndicator(
                     onRefresh: () async {
                       // Cache'i temizle ve verileri yeniden yükle
@@ -77,6 +78,9 @@ class _DailyReportPageState extends State<DailyReportPage> {
                         
                         // Satışlar Grafiği
                         _buildSalesChart(reportData),
+                        
+                        // NavBar için alt boşluk
+                        const SizedBox(height: 80),
                       ],
                       ),
                     ),
@@ -91,7 +95,12 @@ class _DailyReportPageState extends State<DailyReportPage> {
                     const SizedBox(height: 16),
                     Text(
                       message,
-                      style: const TextStyle(fontSize: 16, color: Colors.red),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.red,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
@@ -99,7 +108,13 @@ class _DailyReportPageState extends State<DailyReportPage> {
                       onPressed: () {
                         _bloc.add(const DailyReportEvent.loadData());
                       },
-                      child: const Text('Yeniden Dene'),
+                      child: const Text(
+                        'Yeniden Dene',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -230,6 +245,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 6),
@@ -256,7 +273,11 @@ class _DailyReportPageState extends State<DailyReportPage> {
                 value: item,
                 child: Text(
                   item,
-                  style: const TextStyle(fontSize: 13),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                  ),
                 ),
               );
             }).toList(),
@@ -265,6 +286,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
             style: const TextStyle(
               fontSize: 13,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -288,6 +311,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -379,6 +404,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               SvgPicture.asset(
@@ -396,6 +423,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: color,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 4),
@@ -404,6 +433,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
             style: TextStyle(
               fontSize: 11,
               color: Colors.grey[600],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -427,6 +458,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 16),
@@ -458,6 +491,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -519,6 +554,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -562,31 +599,47 @@ class _DailyReportPageState extends State<DailyReportPage> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            safeMaxValue > 0 ? '${reportData.currencySymbol}${safeMaxValue.toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
+                            safeMaxValue > 0
+                                ? '${reportData.currencySymbol}${safeMaxValue.toStringAsFixed(0)}'
+                                : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
-                            safeMaxValue > 0 ? '${reportData.currencySymbol}${(safeMaxValue * 0.75).toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
+                            safeMaxValue > 0
+                                ? '${reportData.currencySymbol}${(safeMaxValue * 0.75).toStringAsFixed(0)}'
+                                : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
-                            safeMaxValue > 0 ? '${reportData.currencySymbol}${(safeMaxValue * 0.5).toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
+                            safeMaxValue > 0
+                                ? '${reportData.currencySymbol}${(safeMaxValue * 0.5).toStringAsFixed(0)}'
+                                : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
-                            safeMaxValue > 0 ? '${reportData.currencySymbol}${(safeMaxValue * 0.25).toStringAsFixed(0)}' : '${reportData.currencySymbol}0',
+                            safeMaxValue > 0
+                                ? '${reportData.currencySymbol}${(safeMaxValue * 0.25).toStringAsFixed(0)}'
+                                : '${reportData.currencySymbol}0',
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           Text(
@@ -594,6 +647,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
                             style: TextStyle(
                               fontSize: 10,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ],
@@ -642,6 +697,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.grey[600],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                       textAlign: TextAlign.center,
                         maxLines: 1,
@@ -676,6 +733,8 @@ class _DailyReportPageState extends State<DailyReportPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[700],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -942,4 +1001,3 @@ class MultiLineChartPainter extends CustomPainter {
     return true;
   }
 }
-

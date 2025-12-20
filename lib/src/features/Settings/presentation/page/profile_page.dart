@@ -15,6 +15,9 @@ import 'package:synclist/src/features/DailyReport/presentation/blocs/daily_repor
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
+import 'package:toastification/toastification.dart';
+import 'package:synclist/src/constant/custom_toast_notification.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/repository/settings_repository.dart';
 
@@ -158,6 +161,8 @@ class _ProfileCard extends StatelessWidget {
               fontSize: 24,
               fontWeight: FontWeight.w700,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
             textAlign: TextAlign.center,
           ),
@@ -177,6 +182,8 @@ class _ProfileCard extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: Color(0xFF2E7D32),
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -202,6 +209,8 @@ class _DefaultAvatar extends StatelessWidget {
           fontSize: 36,
           fontWeight: FontWeight.w700,
           color: Colors.white,
+          fontFamily: 'Inter',
+          letterSpacing: -0.2,
         ),
       ),
     );
@@ -319,14 +328,18 @@ class _ProfileErrorCard extends StatelessWidget {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             message,
-            style: TextStyle(
+            style:  TextStyle(
               fontSize: 14,
               color: Colors.grey[600],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2
             ),
             textAlign: TextAlign.center,
           ),
@@ -380,6 +393,8 @@ class _EditProfileButton extends StatelessWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -411,6 +426,8 @@ class _MenuSection extends StatelessWidget {
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -422,7 +439,7 @@ class _MenuSection extends StatelessWidget {
             height: 24,
             width: 24,
             colorFilter: ColorFilter.mode(
-              AppColors.primary,
+              AppColors.info,
               BlendMode.srcIn,
             ),
           ),
@@ -463,7 +480,62 @@ class _MenuSection extends StatelessWidget {
             ),
           ),
           onTap: () {
-            // TODO: Navigate to help center
+            _showHelpCenterSheet(context);
+          },
+        ),
+        const SizedBox(height: 24),
+        
+        // Güvenlik Bölümü
+        const Text(
+          'Güvenlik',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _MenuOption(
+          theme: theme,
+          title: 'Şifreyi Değiştir',
+          subtitle: 'Hesap şifrenizi güncelleyin',
+          icon: Icon(
+            Icons.lock_rounded,
+            size: 24,
+            color: AppColors.primary,
+          ),
+          onTap: () {
+            context.push('/change-password');
+          },
+        ),
+        const SizedBox(height: 12),
+        _MenuOption(
+          theme: theme,
+          title: 'Biyometrik Kimlik',
+          subtitle: 'Parmak izi veya yüz tanıma ile giriş',
+          icon: Icon(
+            Icons.fingerprint_rounded,
+            size: 24,
+            color: AppColors.primary,
+          ),
+          onTap: () {
+            _showComingSoonToast(context, 'Biyometrik Kimlik');
+          },
+        ),
+        const SizedBox(height: 12),
+        _MenuOption(
+          theme: theme,
+          title: 'İki Faktörlü Doğrulama',
+          subtitle: 'Hesabınızı daha güvenli hale getirin',
+          icon: Icon(
+            Icons.verified_user_rounded,
+            size: 24,
+            color: AppColors.primary,
+          ),
+          onTap: () {
+            _showComingSoonToast(context, 'İki Faktörlü Doğrulama');
           },
         ),
         const SizedBox(height: 24),
@@ -473,6 +545,8 @@ class _MenuSection extends StatelessWidget {
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -496,7 +570,289 @@ class _MenuSection extends StatelessWidget {
 
   Future<String> _getCurrentLanguageSubtitle(BuildContext context) async {
     final currentLocale = await Config.storage.read(key: 'accept-language');
-    return currentLocale == 'tr' ? 'Türkçe' : 'English';
+    // Varsayılan dil Türkçe
+    return (currentLocale == null || currentLocale == 'tr') ? 'Türkçe' : 'English';
+  }
+
+  void _showComingSoonToast(BuildContext context, String feature) {
+    customToastNotification(
+      context,
+      '$feature özelliği yakında eklenecek!',
+      ToastificationType.info,
+    );
+  }
+
+  Future<void> _launchUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  void _showHelpCenterSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Handle bar
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                
+                // Title
+                const Text(
+                  'Yardım Merkezi',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black87,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Size nasıl yardımcı olabiliriz?',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[600],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                
+                // İletişim Seçenekleri
+                Row(
+                  children: [
+                    // WhatsApp
+                    Expanded(
+                      child: _buildContactButton(
+                        icon: Icons.chat_rounded,
+                        title: 'WhatsApp',
+                        subtitle: 'Hızlı destek',
+                        color: const Color(0xFF25D366),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _launchUrl('https://wa.me/905446752297');
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Telefon
+                    Expanded(
+                      child: _buildContactButton(
+                        icon: Icons.phone_rounded,
+                        title: 'Ara',
+                        subtitle: '0216 606 6282',
+                        color: const Color(0xFF2196F3),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _launchUrl('tel:+902166066282');
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                
+                // Ofisler Başlığı
+                const Text(
+                  'Ofislerimiz',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                
+                // Ataşehir Ofis
+                _buildOfficeCard(
+                  title: 'Ataşehir Ofis',
+                  subtitle: 'Ana Merkez',
+                  address: 'Barbaros mahallesi\nBegonya sok. A+live TOWER\nno:7 iç kapı no:1\nAtaşehir/İSTANBUL',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _launchUrl('https://maps.google.com/?q=Barbaros+mahallesi+Begonya+sok+A+live+TOWER+Ataşehir+İstanbul');
+                  },
+                ),
+                const SizedBox(height: 12),
+                
+                // Pendik Ofis
+                _buildOfficeCard(
+                  title: 'Pendik Ofis',
+                  subtitle: 'Şube Ofis',
+                  address: 'Velibaba mahallesi Narin sokak\nno:1 daire:1\nPendik/İSTANBUL',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _launchUrl('https://maps.google.com/?q=Velibaba+mahallesi+Narin+sokak+Pendik+İstanbul');
+                  },
+                ),
+                const SizedBox(height: 50),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContactButton({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.2)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: Colors.white, size: 24),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: color,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOfficeCard({
+    required String title,
+    required String subtitle,
+    required String address,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.business_rounded,
+                color: AppColors.primary,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    address,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.location_on_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showLanguageDialog(BuildContext context, VoidCallback? onLanguageChanged) {
@@ -538,6 +894,8 @@ class _MenuSection extends StatelessWidget {
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                           GestureDetector(
@@ -567,7 +925,7 @@ class _MenuSection extends StatelessWidget {
                         children: [
                           _LanguageOption(
                             title: 'Türkçe',
-                            isSelected: currentLocale == 'tr',
+                            isSelected: currentLocale == null || currentLocale == 'tr',
                             onTap: () async {
                               await Config.storage.write(key: 'accept-language', value: 'tr');
                               EasyLocalization.of(context)?.setLocale(const Locale('tr'));
@@ -615,9 +973,11 @@ class _MenuSection extends StatelessWidget {
               ),
           title: Text(
             LocaleKeys.logout2.tr(),
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           content: Text(
@@ -625,6 +985,8 @@ class _MenuSection extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           actions: [
@@ -632,10 +994,12 @@ class _MenuSection extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 LocaleKeys.cancel.tr(),
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ),
@@ -698,10 +1062,12 @@ class _MenuSection extends StatelessWidget {
               ),
               child: Text(
                 LocaleKeys.logout2.tr(),
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ),
@@ -776,22 +1142,26 @@ class _MenuOption extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: AppColors.textSecondary,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (showArrow)
-                  Icon(
+                  const Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
                     color: AppColors.textTertiary,
@@ -857,6 +1227,8 @@ class _LanguageOption extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ),

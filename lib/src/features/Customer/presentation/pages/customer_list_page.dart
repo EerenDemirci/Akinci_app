@@ -284,8 +284,10 @@ class _CustomerListPageState extends State<CustomerListPage> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: 'Ara',
+                      hintText: 'Müşteri Ara',
                       hintStyle: const TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 14,
                         color: Colors.grey,
                       ),
@@ -403,6 +405,8 @@ class _CustomerListPageState extends State<CustomerListPage> {
                 child: Text(
                   customer.fullName,
                   style: const TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
@@ -415,9 +419,11 @@ class _CustomerListPageState extends State<CustomerListPage> {
                   color: Colors.grey[200],
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  'Müşteri',
-                  style: TextStyle(
+                child: Text(
+                  customer.typeLabel ?? 'Müşteri',
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: Colors.black87,
@@ -433,17 +439,23 @@ class _CustomerListPageState extends State<CustomerListPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Bakiye (Sol)
-              Text(
-                '${balance.toStringAsFixed(2)} ${customer.balance.currency}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2E7D32),
+              // Bakiye (Sol) - Expanded ile overflow önleniyor, daha fazla alan kaplıyor
+              Expanded(
+                child: Text(
+                  '${balance.toStringAsFixed(2)} ${customer.balance.currency}',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                    fontSize: balance.toStringAsFixed(2).length > 10 ? 16 : 20,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF2E7D32),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
                 ),
               ),
-              const Spacer(),
-              // Butonlar (Sağ, Yan Yana)
+              const SizedBox(width: 8),
+              // Butonlar (Sağ, Yan Yana) - Sabit boyut, sağa dayalı
               GestureDetector(
                 onTap: () {
                   context.push('/customer-detail/${customer.id}');
@@ -458,6 +470,8 @@ class _CustomerListPageState extends State<CustomerListPage> {
                     child: Text(
                       'İncele',
                       style: TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -485,6 +499,8 @@ class _CustomerListPageState extends State<CustomerListPage> {
                     child: Text(
                       'Finansal İşlem Yap',
                       style: TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF2E7D32),

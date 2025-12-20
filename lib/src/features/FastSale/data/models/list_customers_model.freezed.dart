@@ -26,6 +26,10 @@ mixin _$ListCustomersModel {
   String get fullName => throw _privateConstructorUsedError;
   @JsonKey(name: "balance")
   CustomerBalance get balance => throw _privateConstructorUsedError;
+  @JsonKey(name: "type")
+  String? get type => throw _privateConstructorUsedError;
+  @JsonKey(name: "type_label")
+  String? get typeLabel => throw _privateConstructorUsedError;
 
   /// Serializes this ListCustomersModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -46,7 +50,9 @@ abstract class $ListCustomersModelCopyWith<$Res> {
   $Res call(
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "full_name") String fullName,
-      @JsonKey(name: "balance") CustomerBalance balance});
+      @JsonKey(name: "balance") CustomerBalance balance,
+      @JsonKey(name: "type") String? type,
+      @JsonKey(name: "type_label") String? typeLabel});
 
   $CustomerBalanceCopyWith<$Res> get balance;
 }
@@ -69,6 +75,8 @@ class _$ListCustomersModelCopyWithImpl<$Res, $Val extends ListCustomersModel>
     Object? id = null,
     Object? fullName = null,
     Object? balance = null,
+    Object? type = freezed,
+    Object? typeLabel = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -83,6 +91,14 @@ class _$ListCustomersModelCopyWithImpl<$Res, $Val extends ListCustomersModel>
           ? _value.balance
           : balance // ignore: cast_nullable_to_non_nullable
               as CustomerBalance,
+      type: freezed == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as String?,
+      typeLabel: freezed == typeLabel
+          ? _value.typeLabel
+          : typeLabel // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -108,7 +124,9 @@ abstract class _$$ListCustomersModelImplCopyWith<$Res>
   $Res call(
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "full_name") String fullName,
-      @JsonKey(name: "balance") CustomerBalance balance});
+      @JsonKey(name: "balance") CustomerBalance balance,
+      @JsonKey(name: "type") String? type,
+      @JsonKey(name: "type_label") String? typeLabel});
 
   @override
   $CustomerBalanceCopyWith<$Res> get balance;
@@ -130,6 +148,8 @@ class __$$ListCustomersModelImplCopyWithImpl<$Res>
     Object? id = null,
     Object? fullName = null,
     Object? balance = null,
+    Object? type = freezed,
+    Object? typeLabel = freezed,
   }) {
     return _then(_$ListCustomersModelImpl(
       id: null == id
@@ -144,6 +164,14 @@ class __$$ListCustomersModelImplCopyWithImpl<$Res>
           ? _value.balance
           : balance // ignore: cast_nullable_to_non_nullable
               as CustomerBalance,
+      type: freezed == type
+          ? _value.type
+          : type // ignore: cast_nullable_to_non_nullable
+              as String?,
+      typeLabel: freezed == typeLabel
+          ? _value.typeLabel
+          : typeLabel // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -154,7 +182,9 @@ class _$ListCustomersModelImpl implements _ListCustomersModel {
   const _$ListCustomersModelImpl(
       {@JsonKey(name: "id") required this.id,
       @JsonKey(name: "full_name") required this.fullName,
-      @JsonKey(name: "balance") required this.balance});
+      @JsonKey(name: "balance") required this.balance,
+      @JsonKey(name: "type") this.type,
+      @JsonKey(name: "type_label") this.typeLabel});
 
   factory _$ListCustomersModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ListCustomersModelImplFromJson(json);
@@ -168,10 +198,16 @@ class _$ListCustomersModelImpl implements _ListCustomersModel {
   @override
   @JsonKey(name: "balance")
   final CustomerBalance balance;
+  @override
+  @JsonKey(name: "type")
+  final String? type;
+  @override
+  @JsonKey(name: "type_label")
+  final String? typeLabel;
 
   @override
   String toString() {
-    return 'ListCustomersModel(id: $id, fullName: $fullName, balance: $balance)';
+    return 'ListCustomersModel(id: $id, fullName: $fullName, balance: $balance, type: $type, typeLabel: $typeLabel)';
   }
 
   @override
@@ -182,12 +218,16 @@ class _$ListCustomersModelImpl implements _ListCustomersModel {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
-            (identical(other.balance, balance) || other.balance == balance));
+            (identical(other.balance, balance) || other.balance == balance) &&
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.typeLabel, typeLabel) ||
+                other.typeLabel == typeLabel));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, fullName, balance);
+  int get hashCode =>
+      Object.hash(runtimeType, id, fullName, balance, type, typeLabel);
 
   /// Create a copy of ListCustomersModel
   /// with the given fields replaced by the non-null parameter values.
@@ -210,7 +250,9 @@ abstract class _ListCustomersModel implements ListCustomersModel {
   const factory _ListCustomersModel(
           {@JsonKey(name: "id") required final int id,
           @JsonKey(name: "full_name") required final String fullName,
-          @JsonKey(name: "balance") required final CustomerBalance balance}) =
+          @JsonKey(name: "balance") required final CustomerBalance balance,
+          @JsonKey(name: "type") final String? type,
+          @JsonKey(name: "type_label") final String? typeLabel}) =
       _$ListCustomersModelImpl;
 
   factory _ListCustomersModel.fromJson(Map<String, dynamic> json) =
@@ -225,6 +267,12 @@ abstract class _ListCustomersModel implements ListCustomersModel {
   @override
   @JsonKey(name: "balance")
   CustomerBalance get balance;
+  @override
+  @JsonKey(name: "type")
+  String? get type;
+  @override
+  @JsonKey(name: "type_label")
+  String? get typeLabel;
 
   /// Create a copy of ListCustomersModel
   /// with the given fields replaced by the non-null parameter values.

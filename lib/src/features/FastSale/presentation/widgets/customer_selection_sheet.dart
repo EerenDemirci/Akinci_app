@@ -27,9 +27,7 @@ class _CustomerCache {
   static List<Customer>? get cachedCustomers => _cachedCustomers;
   
   static Future<bool> hasCache() async {
-    // Token kontrolü yap - token değiştiyse cache geçersiz
     final currentToken = await Config.storage.read(key: 'access_token');
-    // Token değiştiyse veya token yoksa cache'i temizle
     if (currentToken != _cachedToken || currentToken == null) {
       _cachedCustomers = null;
       _cachedToken = null;
@@ -41,7 +39,7 @@ class _CustomerCache {
   static Future<void> setCache(List<Customer> customers) async {
     final currentToken = await Config.storage.read(key: 'access_token');
     _cachedCustomers = customers;
-    _cachedToken = currentToken; // Token'ı kaydet
+    _cachedToken = currentToken;
   }
   
   static void clearCache() {
@@ -58,7 +56,7 @@ class _CustomerCache {
 
 class CustomerSelectionSheet extends StatefulWidget {
   final void Function(Customer? customer)? onCustomerSelected;
-  final bool forceRefresh; // Cache'i atla ve yeniden yükle
+  final bool forceRefresh;
 
   const CustomerSelectionSheet({
     super.key,
@@ -66,7 +64,6 @@ class CustomerSelectionSheet extends StatefulWidget {
     this.forceRefresh = false,
   });
 
-  // Cache'i temizle (yeni müşteri eklendiğinde çağrılabilir)
   static void clearCustomerCache() {
     _CustomerCache.clearCache();
   }
@@ -81,17 +78,16 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   final ScrollController _scrollController = ScrollController();
   Timer? _debounceTimer;
   
-  List<Customer> _displayedCustomers = []; // Gösterilen müşteriler (pagination ile)
-  bool _isInitialLoading = true; // İlk yükleme durumu
-  bool _isLoadingMore = false; // Daha fazla yükleme durumu
+  List<Customer> _displayedCustomers = [];
+  bool _isInitialLoading = true;
+  bool _isLoadingMore = false;
   int _currentPage = 1;
-  final int _perPage = 20; // İlk yüklemede 20 çek
+  final int _perPage = 20;
   bool _hasMore = true;
 
   @override
   void initState() {
     super.initState();
-    // Cache kontrolü async yapılacak
     _checkCacheAndLoad();
     _searchController.addListener(_onSearchChanged);
     _scrollController.addListener(_onScroll);
@@ -99,8 +95,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    
-    // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
     if (_scrollController.position.pixels >= 
         _scrollController.position.maxScrollExtent - 200) {
       if (_hasMore && !_isLoadingMore && !_isInitialLoading) {
@@ -110,7 +104,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   }
   
   Future<void> _checkCacheAndLoad() async {
-    // Cache varsa ve forceRefresh false ise cache'den yükle, yoksa API'den çek
     if (!widget.forceRefresh) {
       final hasCache = await _CustomerCache.hasCache();
       if (hasCache) {
@@ -118,11 +111,10 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
         return;
       }
     }
-    _loadCustomers(); // API'den çek (ilk 20)
+    _loadCustomers();
   }
   
   void _loadFromCache() {
-    // Cache'den ilk 20'yi göster
     final cachedCustomers = _CustomerCache.cachedCustomers ?? [];
     setState(() {
       _displayedCustomers = cachedCustomers.take(_perPage).toList();
@@ -134,7 +126,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   void _onSearchChanged() {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      // Arama yapıldığında ilk sayfadan başla ve API'den ara
       _currentPage = 1;
       _hasMore = true;
       _loadCustomers();
@@ -142,7 +133,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   }
 
   Future<void> _loadCustomers({bool loadMore = false}) async {
-    // Eğer başka bir widget yükleme yapıyorsa bekle
     if (_CustomerCache.isLoading && !loadMore) {
       await Future.delayed(const Duration(milliseconds: 100));
       final hasCache = await _CustomerCache.hasCache();
@@ -153,9 +143,9 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
     }
 
     if (!loadMore) {
-    _CustomerCache.setLoading(true);
-    setState(() {
-      _isInitialLoading = true;
+      _CustomerCache.setLoading(true);
+      setState(() {
+        _isInitialLoading = true;
         _currentPage = 1;
       });
     } else {
@@ -166,9 +156,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
 
     try {
       final searchQuery = _searchController.text.trim();
-      
-      // Arama yapılıyorsa veya loadMore ise API'den çek
-      // Arama yoksa ve ilk yükleme ise cache kontrolü yap
       if (searchQuery.isEmpty && !loadMore) {
         final hasCache = await _CustomerCache.hasCache();
         if (hasCache) {
@@ -177,52 +164,47 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
           return;
         }
       }
-
-      // API'den müşterileri çek
-        final response = await _repository.getListCustomers(
+      final response = await _repository.getListCustomers(
         loadMore ? _currentPage + 1 : _currentPage,
-          _perPage,
-        searchQuery, // Arama varsa API'ye gönder
-        );
+        _perPage,
+        searchQuery,
+      );
 
-        if (response != null && response.success == true) {
-          final customers = response.data ?? [];
-          
-          // API'den gelen müşterileri Customer objesine çevir
-          final newCustomers = customers.map((customerModel) {
-            final balanceValue = customerModel.balance.balance;
-            double balance = 0.0;
-            if (balanceValue is int) {
-              balance = balanceValue.toDouble();
-            } else if (balanceValue is String) {
-              balance = double.tryParse(balanceValue) ?? 0.0;
-            } else if (balanceValue is double) {
-              balance = balanceValue;
-            }
-            return Customer(
-              id: customerModel.id.toString(),
-              name: customerModel.fullName,
-              code: '#${customerModel.id}',
-              balance: balance,
-            );
-          }).toList();
+      if (response != null && response.success == true) {
+        final customers = response.data ?? [];
+        final newCustomers = customers.map((customerModel) {
+          final balanceValue = customerModel.balance.balance;
+          double balance = 0.0;
+          if (balanceValue is int) {
+            balance = balanceValue.toDouble();
+          } else if (balanceValue is String) {
+            balance = double.tryParse(balanceValue) ?? 0.0;
+          } else if (balanceValue is double) {
+            balance = balanceValue;
+          }
+          return Customer(
+            id: customerModel.id.toString(),
+            name: customerModel.fullName,
+            code: '#${customerModel.id}',
+            balance: balance,
+          );
+        }).toList();
 
         setState(() {
           if (loadMore) {
             _displayedCustomers.addAll(newCustomers);
             _currentPage++;
-        } else {
+          } else {
             _displayedCustomers = newCustomers;
             _currentPage = 1;
-            // Arama yoksa cache'e kaydet (sadece ilk 100'ü)
             if (searchQuery.isEmpty && newCustomers.length <= 100) {
               _CustomerCache.setCache(newCustomers);
             }
           }
           _hasMore = newCustomers.length == _perPage;
-        _isInitialLoading = false;
+          _isInitialLoading = false;
           _isLoadingMore = false;
-      });
+        });
       } else {
         setState(() {
           if (!loadMore) {
@@ -234,7 +216,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
         });
       }
     } catch (e) {
-      // Hata durumunda cache varsa onu kullan (sadece arama yoksa)
       if (_searchController.text.trim().isEmpty) {
         final hasCache = await _CustomerCache.hasCache();
         if (hasCache && !loadMore) {
@@ -243,7 +224,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
           return;
         }
       }
-      
       setState(() {
         if (!loadMore) {
           _displayedCustomers = [];
@@ -253,7 +233,7 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
       });
     } finally {
       if (!loadMore) {
-      _CustomerCache.setLoading(false);
+        _CustomerCache.setLoading(false);
       }
     }
   }
@@ -272,7 +252,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
       );
     }
 
-    // Arama yapıldıysa ve sonuç boşsa "Müşteri bulunamadı" mesajı göster
     final isSearching = _searchController.text.trim().isNotEmpty;
     if (_displayedCustomers.isEmpty && !_isLoadingMore) {
       return Center(
@@ -292,6 +271,8 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               if (isSearching) ...[
@@ -301,6 +282,8 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.grey[500],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -318,12 +301,11 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
       itemCount: _displayedCustomers.length + (_hasMore && _isLoadingMore ? 1 : 0),
       separatorBuilder: (context, index) {
         if (index < _displayedCustomers.length - 1) {
-        return const SizedBox(height: 12);
+          return const SizedBox(height: 12);
         }
         return const SizedBox.shrink();
       },
       itemBuilder: (context, index) {
-        // Loading indicator for pagination
         if (index == _displayedCustomers.length) {
           return const Padding(
             padding: EdgeInsets.all(16.0),
@@ -332,7 +314,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
             ),
           );
         }
-        
         final customer = _displayedCustomers[index];
         return _CustomerTile(
           customer: customer,
@@ -346,10 +327,7 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   }
 
   void _showNewCustomerDialog() async {
-    // Yeni müşteri ekleme sayfasına git
     final result = await Navigator.of(context).pushNamed('/add-customer');
-    
-    // Eğer yeni müşteri eklendiyse (result true dönerse), cache'i temizle ve yeniden yükle
     if (result == true) {
       _CustomerCache.clearCache();
       setState(() {
@@ -362,7 +340,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   }
   
   void _refreshCustomers() {
-    // Cache'i temizle ve yeniden yükle
     _CustomerCache.clearCache();
     setState(() {
       _isInitialLoading = true;
@@ -386,7 +363,6 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Ekran yüksekliğinin maksimum %75'ini kullan (daha güvenli)
         final screenHeight = MediaQuery.of(context).size.height;
         final maxHeight = screenHeight * 0.75;
         return ConstrainedBox(
@@ -422,12 +398,14 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Müşteri Seçimi',
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF2E7D32),
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -489,7 +467,11 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
                       controller: _searchController,
                       decoration: InputDecoration(
                         hintText: 'Müşteri ara...',
-                        hintStyle: TextStyle(color: Colors.grey[500]),
+                        hintStyle: TextStyle(
+                          color: Colors.grey[500],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
+                        ),
                         prefixIcon: Padding(
                           padding: const EdgeInsets.all(12),
                           child: SvgPicture.asset(
@@ -518,6 +500,10 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
                           horizontal: 16,
                           vertical: 12,
                         ),
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ),
@@ -552,10 +538,12 @@ class _CustomerSelectionSheetState extends State<CustomerSelectionSheet> {
                           const SizedBox(width: 8),
                           Text(
                             'Yeni Müşteri Ekle',
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF2E7D32),
+                              color: Color(0xFF2E7D32),
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ],
@@ -621,6 +609,8 @@ class _CustomerTile extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -630,6 +620,8 @@ class _CustomerTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -645,14 +637,9 @@ class _CustomerTile extends StatelessWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF2E7D32),
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
-                ),
-                const SizedBox(width: 12),
-                // Üç nokta menü ikonu
-                Icon(
-                  Icons.more_vert,
-                  size: 20,
-                  color: Colors.grey[600],
                 ),
               ],
             ),

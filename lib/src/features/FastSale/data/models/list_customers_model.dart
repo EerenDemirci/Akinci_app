@@ -9,6 +9,8 @@ class ListCustomersModel with _$ListCustomersModel {
     @JsonKey(name: "id") required int id,
     @JsonKey(name: "full_name") required String fullName,
     @JsonKey(name: "balance") required CustomerBalance balance,
+    @JsonKey(name: "type") String? type,
+    @JsonKey(name: "type_label") String? typeLabel,
   }) = _ListCustomersModel;
 
   factory ListCustomersModel.fromJson(Map<String, dynamic> json) =>

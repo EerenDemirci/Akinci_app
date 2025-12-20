@@ -69,7 +69,15 @@ class _EditProductPageState extends State<EditProductPage> {
   // Dropdown seçenekleri
   final List<String> _productTypes = ['Takipli', 'Takipsiz'];
   final List<String> _productTypeValues = ['tracked', 'untracked'];
-  final List<String> _units = ['Adet (EA)', 'Kilogram (KGM)', 'Litre (LTR)', 'Gram (GRM)', 'Metre (MTR)', 'Paket (PK)', 'Düzine (DZN)'];
+  final List<String> _units = [
+    'Adet (EA)',
+    'Kilogram (KGM)',
+    'Litre (LTR)',
+    'Gram (GRM)',
+    'Metre (MTR)',
+    'Paket (PK)',
+    'Düzine (DZN)'
+  ];
   final List<String> _unitCodes = ['EA', 'KGM', 'LTR', 'GRM', 'MTR', 'PK', 'DZN'];
   final List<String> _categories = ['Kategori 1', 'Kategori 2', 'Kategori 3']; // TODO: API'den çek
   final List<String> _taxRates = ['%0 KDV', '%1 KDV', '%10 KDV', '%20 KDV'];
@@ -253,7 +261,13 @@ class _EditProductPageState extends State<EditProductPage> {
               children: [
                 const Icon(Icons.error_outline, size: 64, color: Colors.grey),
                 const SizedBox(height: 16),
-                const Text('Ürün bulunamadı'),
+                const Text(
+                  'Ürün bulunamadı',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                  ),
+                ),
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () {
@@ -263,7 +277,13 @@ class _EditProductPageState extends State<EditProductPage> {
                       context.go('/products');
                     }
                   },
-                  child: const Text('Geri Dön'),
+                  child: const Text(
+                    'Geri Dön',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -332,43 +352,50 @@ class _EditProductPageState extends State<EditProductPage> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
-                child: _buildTabContent(),
-              ),
-            ),
-
-            // Kaydet Butonu
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: GestureDetector(
-                  onTap: _isSaving ? null : _saveProduct,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
-                      borderRadius: BorderRadius.circular(20),
+                child: Column(
+                  children: [
+                    _buildTabContent(),
+                    
+                    const SizedBox(height: 24),
+                    
+                    // Kaydet Butonu
+                    SizedBox(
+                      width: double.infinity,
+                      child: GestureDetector(
+                        onTap: _isSaving ? null : _saveProduct,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          decoration: BoxDecoration(
+                            color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Center(
+                            child: _isSaving
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : const Text(
+                                    'Kaydet',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      fontFamily: 'Inter',
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Center(
-                      child: _isSaving
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : const Text(
-                              'Kaydet',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                    ),
-                  ),
+                    
+                    const SizedBox(height: 50),
+                  ],
                 ),
               ),
             ),
@@ -435,17 +462,17 @@ class _EditProductPageState extends State<EditProductPage> {
         'is_weighted': _isWeighted,
         'is_active': _isActive,
         'unit_code': unitCodeValue,
-        
+
         // Stok bilgileri (string olarak gönderilmeli)
         'quantity': stockQuantity.isNotEmpty ? stockQuantity : '0',
         'critical_stock_level': criticalStockLevel.isNotEmpty ? criticalStockLevel : '0',
-        
+
         // Muhasebe Fiyatları
         'account_buying_price': accountingBuyNet,
         'account_selling_price': accountingSellNet,
         'account_tax_rate': taxRateValue,
         'account_currency': currencyValue,
-        
+
         // Perakende Fiyatları
         'retail_buying_price': retailBuyNet,
         'retail_selling_price': retailSellNet,
@@ -537,6 +564,8 @@ class _EditProductPageState extends State<EditProductPage> {
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: isSelected ? Colors.white : Colors.grey[700],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -671,6 +700,8 @@ class _EditProductPageState extends State<EditProductPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 16),
@@ -749,6 +780,8 @@ class _EditProductPageState extends State<EditProductPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -757,6 +790,8 @@ class _EditProductPageState extends State<EditProductPage> {
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 16),
@@ -807,6 +842,8 @@ class _EditProductPageState extends State<EditProductPage> {
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF2E7D32),
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ],
@@ -861,6 +898,8 @@ class _EditProductPageState extends State<EditProductPage> {
                           color: _selectedPricingTab == PricingTabType.accounting
                               ? Colors.white
                               : Colors.grey[700],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -890,6 +929,8 @@ class _EditProductPageState extends State<EditProductPage> {
                           color: _selectedPricingTab == PricingTabType.retail
                               ? Colors.white
                               : Colors.grey[700],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -955,6 +996,8 @@ class _EditProductPageState extends State<EditProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -982,6 +1025,8 @@ class _EditProductPageState extends State<EditProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1015,6 +1060,8 @@ class _EditProductPageState extends State<EditProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1042,6 +1089,8 @@ class _EditProductPageState extends State<EditProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1076,6 +1125,8 @@ class _EditProductPageState extends State<EditProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         if (hint != null && (hint.contains('Gümrük') || hint.contains('Menşe') || hint.contains('raf')))
@@ -1086,6 +1137,8 @@ class _EditProductPageState extends State<EditProductPage> {
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -1107,10 +1160,14 @@ class _EditProductPageState extends State<EditProductPage> {
             controller: controller,
             keyboardType: keyboardType,
             decoration: InputDecoration(
-              hintText: hint != null && (hint.contains('Gümrük') || hint.contains('Menşe') || hint.contains('raf')) ? null : hint,
+              hintText: hint != null && (hint.contains('Gümrük') || hint.contains('Menşe') || hint.contains('raf'))
+                  ? null
+                  : hint,
               hintStyle: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -1121,6 +1178,8 @@ class _EditProductPageState extends State<EditProductPage> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -1140,6 +1199,8 @@ class _EditProductPageState extends State<EditProductPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 4),
@@ -1169,6 +1230,8 @@ class _EditProductPageState extends State<EditProductPage> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -1193,6 +1256,8 @@ class _EditProductPageState extends State<EditProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         if (hint != null)
@@ -1203,6 +1268,8 @@ class _EditProductPageState extends State<EditProductPage> {
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -1230,6 +1297,8 @@ class _EditProductPageState extends State<EditProductPage> {
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
             items: items.map((item) {
@@ -1237,7 +1306,11 @@ class _EditProductPageState extends State<EditProductPage> {
                 value: item,
                 child: Text(
                   item,
-                  style: const TextStyle(fontSize: 14),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                  ),
                 ),
               );
             }).toList(),
@@ -1246,6 +1319,8 @@ class _EditProductPageState extends State<EditProductPage> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -1267,6 +1342,8 @@ class _EditProductPageState extends State<EditProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Switch(
@@ -1278,4 +1355,3 @@ class _EditProductPageState extends State<EditProductPage> {
     );
   }
 }
-

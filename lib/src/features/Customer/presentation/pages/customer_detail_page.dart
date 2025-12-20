@@ -25,17 +25,17 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
   final ScrollController _scrollController = ScrollController();
 
   Map<String, dynamic>? _customerDetail;
-  List<Map<String, dynamic>> _allTransactions = []; // Tüm işlemler (retail sales + financial transactions)
-  List<Map<String, dynamic>> _displayedTransactions = []; // Gösterilen işlemler
+  List<Map<String, dynamic>> _allTransactions = [];
+  List<Map<String, dynamic>> _displayedTransactions = [];
   Map<String, dynamic>? _summary;
   bool _isLoading = true;
   bool _isLoadingTransactions = false;
   bool _isLoadingMore = false;
   bool _hasError = false;
   String? _errorMessage;
-  final int _perPage = 20; // Sayfa başına işlem sayısı
-  int _retailSalesPage = 1; // Retail sales için mevcut sayfa
-  int _financialTransactionsPage = 1; // Financial transactions için mevcut sayfa
+  final int _perPage = 20;
+  int _retailSalesPage = 1;
+  int _financialTransactionsPage = 1;
   bool _hasMoreRetailSales = true;
   bool _hasMoreFinancialTransactions = true;
 
@@ -60,14 +60,11 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    
-    if (_scrollController.position.pixels >= 
-        _scrollController.position.maxScrollExtent - 200) {
-      // Kullanıcı listenin sonuna yaklaştığında daha fazla yükle
-      if ((_hasMoreRetailSales || _hasMoreFinancialTransactions) && 
-          !_isLoadingMore && 
-          !_isLoadingTransactions && 
-          !_isLoading) {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      if ((_hasMoreRetailSales || _hasMoreFinancialTransactions) &&
+        !_isLoadingMore &&
+        !_isLoadingTransactions &&
+        !_isLoading) {
         _loadMoreTransactions();
       }
     }
@@ -86,8 +83,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         setState(() {
           _customerDetail = detailResult?.data as Map<String, dynamic>?;
         });
-        
-        // Summary bilgilerini retail sales'den hesapla
         await _calculateSummary();
       }
 
@@ -106,27 +101,24 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   Future<void> _calculateSummary() async {
     try {
-      // Son 30 günün retail sales'lerini çek (filtre olmadan, client-side filtreleme yapacağız)
       final now = DateTime.now();
       final thirtyDaysAgo = now.subtract(const Duration(days: 30));
-      
+
       final result = await _retailRepository.getListRetailSales(
-        'desc', // direction
-        null, // filters - API customer_id filtresini desteklemiyor, client-side filtreleme yapacağız
-        1, // page
-        100, // perPage
-        '', // search
-        'sale_date', // sort
+        'desc',
+        null,
+        1,
+        100,
+        '',
+        'sale_date',
       );
 
       if (result?.success == true && result?.data != null) {
         final sales = result!.data!;
-        
-        // Müşteri ID'sine göre ve son 30 gün içindeki satışları filtrele
         final recentSales = sales.where((sale) {
           return sale.customerId == widget.customerId &&
-                 sale.saleDate.isAfter(thirtyDaysAgo) && 
-                 sale.saleDate.isBefore(now.add(const Duration(days: 1)));
+            sale.saleDate.isAfter(thirtyDaysAgo) &&
+            sale.saleDate.isBefore(now.add(const Duration(days: 1)));
         }).toList();
 
         double totalCollection = 0.0;
@@ -137,8 +129,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           if (sale.paymentStatus == 'paid' || sale.status == 'completed') {
             totalCollection += amount;
           }
-          // Ödeme bilgisi için payment_status'a bakılabilir
-          // Şimdilik sadece collection hesaplıyoruz
         }
 
         setState(() {
@@ -150,7 +140,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
       }
     } catch (e) {
       print('❌ ERROR calculating summary: $e');
-      // Hata durumunda summary'yi null bırak
     }
   }
 
@@ -173,7 +162,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     try {
       List<Map<String, dynamic>> newTransactions = [];
 
-      // 1. Retail Sales'leri çek
       if (_hasMoreRetailSales) {
         print('🔍 [CustomerDetailPage] Loading retail sales (page $_retailSalesPage)...');
         try {
@@ -193,13 +181,12 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
             }).toList();
 
             print('✅ [CustomerDetailPage] Found ${filteredSales.length} retail sales for customer ${widget.customerId}');
-
             for (var sale in filteredSales) {
               newTransactions.add({
                 'type': 'retail_sale',
                 'id': sale.id,
-                'transaction_number': sale.saleNumber.toString(), // İşlem numarası olarak değiştirildi
-                'sale_number': sale.saleNumber.toString(), // Geriye dönük uyumluluk için
+                'transaction_number': sale.saleNumber.toString(),
+                'sale_number': sale.saleNumber.toString(),
                 'amount': double.tryParse(sale.totalAmount.replaceAll(',', '.')) ?? 0.0,
                 'formatted_amount': sale.totalAmount,
                 'status': sale.status,
@@ -209,7 +196,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
               });
             }
 
-            // Daha fazla sayfa var mı kontrol et
             _hasMoreRetailSales = filteredSales.length == _perPage;
             if (_hasMoreRetailSales) {
               _retailSalesPage++;
@@ -223,7 +209,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         }
       }
 
-      // 2. Financial Transactions'ları çek (doğrudan financial-transactions API'sini kullan)
       if (_hasMoreFinancialTransactions) {
         print('🔍 [CustomerDetailPage] Loading financial transactions (page $_financialTransactionsPage)...');
         try {
@@ -247,7 +232,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
               }
             }
 
-            // Daha fazla sayfa var mı kontrol et
             _hasMoreFinancialTransactions = transactions.length == _perPage;
             if (_hasMoreFinancialTransactions) {
               _financialTransactionsPage++;
@@ -261,7 +245,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         }
       }
 
-      // Yeni işlemleri mevcut listeye ekle
       if (loadMore) {
         _allTransactions.addAll(newTransactions);
       } else {
@@ -270,11 +253,10 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
       print('🔍 [CustomerDetailPage] Total transactions: ${_allTransactions.length} (${_allTransactions.where((t) => t['type'] == 'retail_sale').length} retail sales + ${_allTransactions.where((t) => t['type'] == 'financial_transaction').length} financial)');
 
-      // Tarihe göre sırala (en yeni önce)
       _allTransactions.sort((a, b) {
         final dateA = _getTransactionDate(a);
         final dateB = _getTransactionDate(b);
-        return dateB.compareTo(dateA); // Descending order
+        return dateB.compareTo(dateA);
       });
 
       _filterAndDisplayTransactions();
@@ -299,34 +281,30 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     _loadTransactions(loadMore: true);
   }
 
-  // Transaction'ı normalize et - hem retail sales hem de financial transactions için ortak format
   Map<String, dynamic>? _normalizeTransaction(Map<String, dynamic> transaction) {
     try {
-      // Transaction type'ı belirle
       final transactionType = transaction['transaction_type'] as String?;
       final referenceableType = transaction['referenceable_type'] as String?;
       final saleNumber = transaction['sale_number'];
-      
+
       print('🔍 [Normalize] Transaction analysis:');
       print('   transaction_type: $transactionType');
       print('   referenceable_type: $referenceableType');
       print('   sale_number: $saleNumber');
       print('   id: ${transaction['id']}');
-      
-      // Financial transaction kontrolü (öncelikli - çünkü transaction_type varsa kesinlikle financial transaction)
+
       if (transactionType != null) {
-        // Financial transaction formatı
         final amount = _parseAmount(transaction['amount']);
         final isExpense = transactionType == 'expense';
-        
+
         print('✅ [Normalize] Financial transaction detected (type: $transactionType)');
-        
+
         return {
           'type': 'financial_transaction',
           'id': transaction['id'],
           'transaction_number': transaction['id']?.toString() ?? '',
-          'sale_number': transaction['id']?.toString() ?? '', // Geriye dönük uyumluluk için
-          'amount': isExpense ? -amount : amount, // Expense negatif, income pozitif
+          'sale_number': transaction['id']?.toString() ?? '',
+          'amount': isExpense ? -amount : amount,
           'formatted_amount': transaction['formatted_amount'] ?? _formatAmount(amount),
           'status': transaction['status'] ?? 'completed',
           'payment_status': transaction['status'] ?? 'completed',
@@ -337,17 +315,14 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           'transaction_type_label': transaction['transaction_type_label'] ?? '',
         };
       }
-      
-      // Retail sale kontrolü - sale_number varsa ve transaction_type yoksa retail sale
+
       if (saleNumber != null) {
         print('✅ [Normalize] Retail sale detected (sale_number: $saleNumber)');
-        
-        // Retail sale formatı
         return {
           'type': 'retail_sale',
           'id': transaction['id'] ?? transaction['sale_id'],
-          'transaction_number': saleNumber.toString(), // İşlem numarası olarak değiştirildi
-          'sale_number': saleNumber.toString(), // Geriye dönük uyumluluk için
+          'transaction_number': saleNumber.toString(),
+          'sale_number': saleNumber.toString(),
           'amount': _parseAmount(transaction['total_amount'] ?? transaction['amount']),
           'formatted_amount': transaction['formatted_total_amount'] ?? transaction['formatted_amount'] ?? _formatAmount(_parseAmount(transaction['total_amount'] ?? transaction['amount'])),
           'status': transaction['status'] ?? 'completed',
@@ -356,19 +331,16 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           'description': transaction['notes'] ?? 'Perakende Satış',
         };
       }
-      
-      // Eğer referenceable_type varsa ama transaction_type yoksa, bu da bir financial transaction olabilir
+
       if (referenceableType != null) {
         print('✅ [Normalize] Financial transaction detected (referenceable_type: $referenceableType)');
-        
         final amount = _parseAmount(transaction['amount'] ?? 0);
-        
         return {
           'type': 'financial_transaction',
           'id': transaction['id'],
           'transaction_number': transaction['id']?.toString() ?? '',
-          'sale_number': transaction['id']?.toString() ?? '', // Geriye dönük uyumluluk için
-          'amount': amount, // Varsayılan olarak pozitif (income)
+          'sale_number': transaction['id']?.toString() ?? '',
+          'amount': amount,
           'formatted_amount': transaction['formatted_amount'] ?? _formatAmount(amount),
           'status': transaction['status'] ?? 'completed',
           'payment_status': transaction['status'] ?? 'completed',
@@ -379,17 +351,15 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           'transaction_type_label': transaction['transaction_type_label'] ?? '',
         };
       }
-      
-      // Son çare: ID varsa retail sale olarak kabul et
+
       if (transaction['id'] != null) {
         print('⚠️ [Normalize] Unknown type, defaulting to retail_sale');
-        
         final fallbackNumber = transaction['sale_number']?.toString() ?? transaction['id']?.toString() ?? '';
         return {
           'type': 'retail_sale',
           'id': transaction['id'],
-          'transaction_number': fallbackNumber, // İşlem numarası olarak değiştirildi
-          'sale_number': fallbackNumber, // Geriye dönük uyumluluk için
+          'transaction_number': fallbackNumber,
+          'sale_number': fallbackNumber,
           'amount': _parseAmount(transaction['total_amount'] ?? transaction['amount'] ?? 0),
           'formatted_amount': transaction['formatted_total_amount'] ?? transaction['formatted_amount'] ?? _formatAmount(_parseAmount(transaction['total_amount'] ?? transaction['amount'] ?? 0)),
           'status': transaction['status'] ?? 'completed',
@@ -398,7 +368,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           'description': transaction['notes'] ?? 'İşlem',
         };
       }
-      
+
       print('❌ [Normalize] Transaction normalize edilemedi - gerekli alanlar eksik');
       return null;
     } catch (e, stackTrace) {
@@ -415,7 +385,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
       try {
         return DateTime.parse(dateStr);
       } catch (e) {
-        // Try alternative formats
         try {
           return DateFormat('dd.MM.yyyy').parse(dateStr);
         } catch (e2) {
@@ -430,7 +399,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     if (amount == null) return 0.0;
     if (amount is num) return amount.toDouble();
     if (amount is String) {
-      // Remove currency symbols and format characters
       final cleaned = amount.replaceAll(RegExp(r'[^\d.,-]'), '').replaceAll(',', '.');
       return double.tryParse(cleaned) ?? 0.0;
     }
@@ -456,8 +424,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   void _filterAndDisplayTransactions() {
     final searchQuery = _searchController.text.trim().toLowerCase();
-    
-    // Arama sorgusuna göre filtrele
     List<Map<String, dynamic>> filtered = _allTransactions;
     if (searchQuery.isNotEmpty) {
       filtered = _allTransactions.where((transaction) {
@@ -466,16 +432,15 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         final status = (transaction['status'] ?? '').toString().toLowerCase();
         final paymentStatus = (transaction['payment_status'] ?? '').toString().toLowerCase();
         final description = (transaction['description'] ?? '').toString().toLowerCase();
-        
+
         return transactionNumber.contains(searchQuery) ||
-               amount.contains(searchQuery) ||
-               status.contains(searchQuery) ||
-               paymentStatus.contains(searchQuery) ||
-               description.contains(searchQuery);
+          amount.contains(searchQuery) ||
+          status.contains(searchQuery) ||
+          paymentStatus.contains(searchQuery) ||
+          description.contains(searchQuery);
       }).toList();
     }
 
-    // Tüm filtrelenmiş işlemleri göster (pagination scroll-based olacak)
     setState(() {
       _displayedTransactions = filtered;
     });
@@ -518,66 +483,66 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _hasError
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                        const SizedBox(height: 16),
-                        Text(_errorMessage ?? 'Bir hata oluştu'),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _loadCustomerData,
-                          child: const Text('Yeniden Dene'),
-                        ),
-                      ],
+          ? const Center(child: CircularProgressIndicator())
+          : _hasError
+            ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(
+                    _errorMessage ?? 'Bir hata oluştu',
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
-                  )
-                : Column(
-                    children: [
-                      // Üst Kısım - Başlık ve Eylem Butonları
-                      _buildHeader(),
-
-                      // İçerik
-                      Expanded(
-                        child: RefreshIndicator(
-                          onRefresh: () async {
-                            await _loadCustomerData();
-                          },
-                          color: const Color(0xFF2E7D32),
-                          child: SingleChildScrollView(
-                            controller: _scrollController,
-                            physics: const AlwaysScrollableScrollPhysics(), // RefreshIndicator için gerekli
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Temel Bilgiler Kartı
-                                _buildBasicInfoCard(),
-
-                                const SizedBox(height: 16),
-
-                                // Toplam Bakiye Kartı
-                                _buildBalanceCard(),
-
-                                const SizedBox(height: 16),
-
-                                // Özet Kartları
-                                _buildSummaryCards(),
-
-                                const SizedBox(height: 24),
-
-                                // Müşteri İşlem Geçmişi
-                                _buildTransactionHistory(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _loadCustomerData,
+                    child: const Text(
+                      'Yeniden Dene',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+            : Column(
+              children: [
+                _buildHeader(),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      await _loadCustomerData();
+                    },
+                    color: const Color(0xFF2E7D32),
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildBasicInfoCard(),
+                          const SizedBox(height: 16),
+                          _buildBalanceCard(),
+                          const SizedBox(height: 16),
+                          _buildSummaryCards(),
+                          const SizedBox(height: 24),
+                          _buildTransactionHistory(),
+                          const SizedBox(height: 100),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
       ),
     );
   }
@@ -608,15 +573,11 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
       ),
       child: Row(
         children: [
-          // Geri Butonu
           GestureDetector(
             onTap: () => context.pop(),
             child: const Icon(Icons.arrow_back, color: Colors.black87),
           ),
-
           const SizedBox(width: 16),
-
-          // Eylem Butonları - Kaydırılabilir
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -660,6 +621,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF2E7D32),
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ),
@@ -694,9 +657,11 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         child: Text(
           label,
           style: TextStyle(
+            fontFamily: 'Inter',
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: textColor,
+            letterSpacing: -0.2,
           ),
         ),
       ),
@@ -721,9 +686,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   Future<void> _deleteCustomer() async {
     BuildContext? dialogContext;
-    
+
     try {
-      // Loading göster
       if (mounted) {
         showDialog(
           context: context,
@@ -740,10 +704,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         );
       }
 
-      // API çağrısı yap
       final result = await _repository.deleteCustomer(widget.customerId);
 
-      // Loading dialog'u güvenli şekilde kapat
       if (mounted && dialogContext != null) {
         try {
           if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
@@ -756,20 +718,17 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
       if (mounted) {
         if (result?.success == true) {
-          // Başarı mesajı göster
           await AppDialog.showSuccess(
             context: context,
             title: 'Başarılı',
             message: 'Müşteri başarıyla silindi',
             confirmLabel: 'Tamam',
           );
-          
-          // Geri dön
+
           if (mounted && context.canPop()) {
             context.pop();
           }
         } else {
-          // Hata mesajını göster
           final errorMessage = result?.message ?? 'Müşteri silinirken bir hata oluştu';
           await AppDialog.showError(
             context: context,
@@ -780,7 +739,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         }
       }
     } catch (e) {
-      // Loading dialog'u güvenli şekilde kapat
       if (mounted && dialogContext != null) {
         try {
           if (Navigator.of(dialogContext!, rootNavigator: true).canPop()) {
@@ -790,7 +748,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           print('Dialog kapatma hatası: $e2');
         }
       }
-      
+
       if (mounted) {
         await AppDialog.showError(
           context: context,
@@ -803,7 +761,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
   }
 
   void _navigateToEditCustomer() {
-    // Müşteri düzenleme sayfasına git
     context.push('/edit-customer/${widget.customerId}');
   }
 
@@ -841,6 +798,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
               const Text(
                 'Temel Bilgiler',
                 style: TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
@@ -857,6 +816,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                     child: Text(
                       isActive ? 'Aktif' : 'Pasif',
                       style: TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: isActive ? Colors.green[700] : Colors.red[700],
@@ -873,6 +834,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                     child: Text(
                       typeLabel,
                       style: TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Colors.grey[700],
@@ -927,6 +890,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         Text(
           label,
           style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
             fontSize: 12,
             color: Colors.grey[600],
           ),
@@ -935,6 +900,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         Text(
           value,
           style: const TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
@@ -984,6 +951,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                 const Text(
                   'Toplam Bakiye',
                   style: TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                     fontSize: 14,
                     color: Colors.white70,
                   ),
@@ -992,6 +961,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                 Text(
                   _formatCurrency(balance.abs()),
                   style: const TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -1001,6 +972,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                 Text(
                   isDebt ? 'Müşterinin Borcu' : 'Müşterinin Alacağı',
                   style: const TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                     fontSize: 12,
                     color: Colors.white70,
                   ),
@@ -1067,6 +1040,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           Text(
             title,
             style: TextStyle(
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
               fontSize: 12,
               color: Colors.grey[600],
             ),
@@ -1075,6 +1050,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           Text(
             _formatCurrency(amount),
             style: const TextStyle(
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
@@ -1084,6 +1061,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           Text(
             subtitle,
             style: TextStyle(
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
               fontSize: 10,
               color: Colors.grey[600],
             ),
@@ -1102,19 +1081,18 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         const Text(
           'Müşteri İşlem Geçmişi',
           style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
           ),
         ),
         const SizedBox(height: 16),
-        // Arama ve Filtre (Müşteri listeleme sayfasındaki gibi)
         _buildSearchBar(),
         const SizedBox(height: 16),
-        // İşlem Listesi Başlıkları
         _buildTransactionHeader(),
         const SizedBox(height: 8),
-        // İşlem Listesi
         _isLoadingTransactions
             ? const Center(
                 child: Padding(
@@ -1128,14 +1106,17 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                       padding: EdgeInsets.all(32.0),
                       child: Text(
                         'İşlem bulunamadı',
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   )
                 : Column(
                     children: [
                       ..._displayedTransactions.map((transaction) => _buildTransactionItem(transaction)),
-                      // Loading indicator for pagination
                       if (_isLoadingMore)
                         const Padding(
                           padding: EdgeInsets.all(16.0),
@@ -1152,7 +1133,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
   Widget _buildSearchBar() {
     return Row(
       children: [
-        // Search Bar
         Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1174,6 +1154,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                     decoration: InputDecoration(
                       hintText: 'Ara',
                       hintStyle: const TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 14,
                         color: Colors.grey,
                       ),
@@ -1189,6 +1171,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                       isDense: true,
                     ),
                     style: const TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                       fontSize: 14,
                       color: Colors.black87,
                     ),
@@ -1199,7 +1183,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
           ),
         ),
         const SizedBox(width: 12),
-        // Filter Icon
         GestureDetector(
           onTap: () {
             // TODO: Filter modalı aç
@@ -1235,6 +1218,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
             child: Text(
               'İşlem Numarası',
               style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -1245,6 +1230,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
             child: Text(
               'Durum',
               style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -1255,6 +1242,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
             child: Text(
               'Ödeme Yöntemi',
               style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -1265,6 +1254,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
             child: Text(
               'Tutar',
               style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -1282,11 +1273,14 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
     final transactionNumber = transaction['transaction_number'] ?? transaction['sale_number'] ?? '';
     final status = transaction['status'] ?? 'completed';
     final statusLabel = status == 'completed' ? 'Tamamlandı' : status == 'pending' ? 'Beklemede' : status.toString();
-    final paymentMethod = transaction['payment_method'] ?? 
-                         (transaction['payment_status'] == 'paid' ? 'Ödendi' : 
-                          transaction['payment_status'] == 'unpaid' ? 'Ödenmedi' : 'Nakit');
-    final amountValue = transaction['amount'] is num 
-        ? (transaction['amount'] as num).toDouble() 
+    final paymentMethod = transaction['payment_method'] ??
+        (transaction['payment_status'] == 'paid'
+            ? 'Ödendi'
+            : transaction['payment_status'] == 'unpaid'
+                ? 'Ödenmedi'
+                : 'Nakit');
+    final amountValue = transaction['amount'] is num
+        ? (transaction['amount'] as num).toDouble()
         : double.tryParse(transaction['amount']?.toString() ?? '0') ?? 0.0;
     final isPositive = amountValue >= 0;
     final transactionId = transaction['id'];
@@ -1325,6 +1319,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                   Text(
                     transactionNumber.toString(),
                     style: const TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87,
@@ -1334,6 +1330,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                     Text(
                       transaction['transaction_type_label'].toString(),
                       style: TextStyle(
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                         fontSize: 11,
                         color: Colors.grey[600],
                       ),
@@ -1351,6 +1349,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                 child: Text(
                   statusLabel,
                   style: TextStyle(
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: status == 'completed' ? Colors.green[700] : Colors.orange[700],
@@ -1363,6 +1363,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
               child: Text(
                 paymentMethod.toString(),
                 style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                   fontSize: 12,
                   color: Colors.black87,
                 ),
@@ -1373,6 +1375,8 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
               child: Text(
                 _formatCurrency(amountValue.abs()),
                 style: TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: isPositive ? const Color(0xFF2E7D32) : Colors.red,
@@ -1402,11 +1406,9 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         customerId: widget.customerId,
         customerName: customerName,
         onTransactionSaved: () {
-          // İşlem kaydedildikten sonra sayfayı yenile
           _loadCustomerData();
         },
       ),
     );
   }
 }
-

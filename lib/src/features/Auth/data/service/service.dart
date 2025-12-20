@@ -15,6 +15,7 @@ import 'package:synclist/src/core/graphql/scheme.graphql.dart';
 import 'package:synclist/src/core/helpers/device_info_helper.dart';
 import 'package:synclist/src/core/network/config.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
+import 'package:synclist/src/core/services/token_refresh_manager.dart';
 import 'package:synclist/src/features/Auth/data/models/login_response_model.dart';
 import 'package:dio/dio.dart';
 import 'package:synclist/src/features/Auth/data/models/sign_up_model.dart';
@@ -34,15 +35,29 @@ import 'package:flutter/services.dart';
 class AuthService {
   int _tryCounter = 0;
   Future<String> getCaptchaToken() async {
+    _tryCounter++;
+    if (kDebugMode) {
+      print("🟠 [getCaptchaToken] Deneme: $_tryCounter");
+      print("🟠 [getCaptchaToken] CfTurnstileService.captchaToken: ${CfTurnstileService.captchaToken.isEmpty ? 'BOŞ' : 'VAR (${CfTurnstileService.captchaToken.length} karakter)'}");
+    }
     if (_tryCounter > 5) {
+      if (kDebugMode) {
+        print("🔴 [getCaptchaToken] 5 deneme aşıldı!");
+      }
       _tryCounter = 0;
       throw Exception('Bir hata oluştu. Lütfen tekrar deneyin. Err000');
     }
     if (CfTurnstileService.captchaToken.isEmpty) {
+      if (kDebugMode) {
+        print("🟠 [getCaptchaToken] Token boş, 1 saniye beklenecek...");
+      }
       return Future.delayed(Duration(seconds: 1), () {
         return getCaptchaToken();
       });
     } else {
+      if (kDebugMode) {
+        print("🟢 [getCaptchaToken] Token bulundu!");
+      }
       _tryCounter = 0;
       return CfTurnstileService.captchaToken;
     }
@@ -60,7 +75,15 @@ class AuthService {
       "revoke_other_tokens": false
     });
     if (result.statusCode == 200) {
-      Config.storage.write(key: "access_token", value: result.data['data']['token']);
+      final token = result.data['data']['token'];
+      await Config.storage.write(key: "access_token", value: token);
+      
+      // GraphQL client'ı güncelle
+      Config.setClient(token);
+      
+      // Token refresh manager'ı başlat (login sonrası ilk refresh'i atla - yeni token zaten geçerli)
+      TokenRefreshManager.instance.initialize();
+      TokenRefreshManager.instance.startPeriodicRefresh(skipInitialRefresh: true);
 
       return LoginResponseModel.fromJson(result.data);
     } else {
@@ -457,34 +480,225 @@ class AuthService {
     }
   }
 
-  Future<QueryResult<Mutation_MobileSendOtpForResetPassword>?> sendOtpForResetPassword(String email) async {
+  /// REST API ile şifre sıfırlama e-postası gönderir
+  /// Kullanıcının e-postasına reset link'i gönderilir
+  Future<Map<String, dynamic>?> sendForgotPasswordEmail(String email) async {
+    if (kDebugMode) {
+      print("🟡 [AuthService] sendForgotPasswordEmail başladı");
+      print("🟡 [AuthService] Email: $email");
+    }
     try {
-      final captchaToken = await getCaptchaToken();
-      if (captchaToken.isEmpty) {
-        throw Exception('Bir hata oluştu. Lütfen tekrar deneyin. Err006');
-      }
-      final result = await Config.client.mutate(
-        Options_Mutation_MobileSendOtpForResetPassword(
-          variables: Variables_Mutation_MobileSendOtpForResetPassword(
-            otpSendInput: Input_OtpSendInput(
-              email: email,
-              recaptcha: captchaToken,
-            ),
-          ),
-        ),
+      final result = await RestApiService.instance.dio.post(
+        '/auth/forgot-password',
+        data: {
+          'email': email,
+        },
       );
-      CfTurnstileService.updateToken();
-      return result;
+      
+      if (kDebugMode) {
+        print("🟢 [AuthService] REST API yanıtı geldi");
+        print("🟢 [AuthService] Status: ${result.statusCode}");
+        print("🟢 [AuthService] Data: ${result.data}");
+      }
+      
+      if (result.statusCode == 200 || result.statusCode == 201) {
+        return {
+          'success': result.data['success'] ?? true,
+          'message': result.data['message'] ?? 'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': result.data['message'] ?? 'Bir hata oluştu.',
+        };
+      }
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print("🔴 [AuthService] DioException: ${e.message}");
+        print("🔴 [AuthService] Response: ${e.response?.data}");
+      }
+      return {
+        'success': false,
+        'message': e.response?.data?['message'] ?? 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      };
     } catch (e) {
       if (kDebugMode) {
-        print("🔥 HATA: $e");
+        print("🔴 [AuthService] HATA: $e");
       }
-      if (e is PlatformException) {
-        if (kDebugMode) {
-          print("📱 Platform Hatası → Code: ${e.code}, Message: ${e.message}");
+      return {
+        'success': false,
+        'message': 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      };
+    }
+  }
+
+  /// REST API ile şifre sıfırlama (token ile)
+  Future<Map<String, dynamic>?> resetPasswordWithToken(String token, String email, String password, String passwordConfirmation) async {
+    if (kDebugMode) {
+      print("🟡 [AuthService] resetPasswordWithToken başladı");
+      print("🟡 [AuthService] Token: ${token.substring(0, 10)}...");
+      print("🟡 [AuthService] Email: $email");
+    }
+    try {
+      final result = await RestApiService.instance.dio.post(
+        '/auth/reset-password',
+        data: {
+          'token': token,
+          'email': email,
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+        },
+      );
+      
+      if (kDebugMode) {
+        print("🟢 [AuthService] REST API yanıtı geldi");
+        print("🟢 [AuthService] Status: ${result.statusCode}");
+        print("🟢 [AuthService] Data: ${result.data}");
+      }
+      
+      if (result.statusCode == 200 || result.statusCode == 201) {
+        return {
+          'success': result.data['success'] ?? true,
+          'message': result.data['message'] ?? 'Şifreniz başarıyla değiştirildi.',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': result.data['message'] ?? 'Bir hata oluştu.',
+        };
+      }
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print("🔴 [AuthService] DioException: ${e.message}");
+        print("🔴 [AuthService] Response: ${e.response?.data}");
+      }
+      return {
+        'success': false,
+        'message': e.response?.data?['message'] ?? 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      };
+    } catch (e) {
+      if (kDebugMode) {
+        print("🔴 [AuthService] HATA: $e");
+      }
+      return {
+        'success': false,
+        'message': 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      };
+    }
+  }
+
+  // ESKİ GraphQL metodu - artık kullanılmıyor
+  @Deprecated('Use sendForgotPasswordEmail instead')
+  Future<QueryResult<Mutation_MobileSendOtpForResetPassword>?> sendOtpForResetPassword(String email) async {
+    if (kDebugMode) {
+      print("⚠️ [AuthService] sendOtpForResetPassword DEPRECATED - sendForgotPasswordEmail kullanın");
+    }
+    return null;
+  }
+
+  /// REST API ile kullanıcı kaydı
+  Future<Map<String, dynamic>?> registerWithRestApi({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+    String? phoneNumber,
+    String? firebaseDeviceToken,
+  }) async {
+    if (kDebugMode) {
+      print("🟡 [AuthService] registerWithRestApi başladı");
+      print("🟡 [AuthService] Name: $name, Email: $email");
+    }
+    try {
+      final response = await RestApiService.instance.dio.post(
+        '/auth/register',
+        data: {
+          'name': name,
+          'email': email,
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+          if (phoneNumber != null && phoneNumber.isNotEmpty) 'phone_number': phoneNumber,
+          if (firebaseDeviceToken != null && firebaseDeviceToken.isNotEmpty) 'firebase_device_token': firebaseDeviceToken,
+        },
+      );
+      
+      if (kDebugMode) {
+        print("🟢 [AuthService] REST API yanıtı geldi");
+        print("🟢 [AuthService] Status: ${response.statusCode}");
+        print("🟢 [AuthService] Data: ${response.data}");
+      }
+      
+      final data = response.data;
+      
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (data['success'] == true) {
+          // Token varsa kaydet
+          if (data['data'] != null && data['data']['token'] != null) {
+            await Config.storage.write(key: 'access_token', value: data['data']['token']);
+            if (kDebugMode) {
+              print("🟢 [AuthService] Token kaydedildi");
+            }
+          }
+          
+          // User bilgilerini kaydet
+          if (data['user'] != null) {
+            await Config.storage.write(key: 'user', value: jsonEncode(data['user']));
+            if (kDebugMode) {
+              print("🟢 [AuthService] User bilgileri kaydedildi");
+            }
+          }
+        }
+        
+        return {
+          'success': data['success'] ?? true,
+          'message': data['message'] ?? 'Kayıt başarılı!',
+          'data': data['data'],
+          'user': data['user'],
+        };
+      } else {
+        return {
+          'success': false,
+          'message': data['message'] ?? 'Bir hata oluştu.',
+          'errors': data['errors'],
+        };
+      }
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print("🔴 [AuthService] DioException: ${e.message}");
+        print("🔴 [AuthService] Response: ${e.response?.data}");
+      }
+      
+      // Validation hataları için detaylı mesaj
+      String errorMessage = 'Bir hata oluştu. Lütfen tekrar deneyin.';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData['message'] != null) {
+          errorMessage = responseData['message'];
+        } else if (responseData['errors'] != null) {
+          // İlk hatayı al
+          final errors = responseData['errors'] as Map<String, dynamic>;
+          if (errors.isNotEmpty) {
+            final firstError = errors.values.first;
+            if (firstError is List && firstError.isNotEmpty) {
+              errorMessage = firstError.first.toString();
+            }
+          }
         }
       }
-      return null;
+      
+      return {
+        'success': false,
+        'message': errorMessage,
+        'errors': e.response?.data?['errors'],
+      };
+    } catch (e) {
+      if (kDebugMode) {
+        print("🔴 [AuthService] HATA: $e");
+      }
+      return {
+        'success': false,
+        'message': 'Bir hata oluştu. Lütfen tekrar deneyin.',
+      };
     }
   }
 
@@ -635,6 +849,9 @@ class AuthService {
   }
 
   Future<bool> logout() async {
+    // Token refresh'i durdur
+    TokenRefreshManager.instance.stopRefresh();
+    
     try {
       final result = await RestApiService.instance.dio.post('/auth/logout');
       if (result.statusCode == 200) {

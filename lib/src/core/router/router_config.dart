@@ -46,7 +46,7 @@ import 'package:synclist/src/features/Product/presentation/pages/product_list_pa
 import 'package:synclist/src/features/Product/presentation/pages/product_detail_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/edit_product_page.dart';
 import 'package:synclist/src/features/Product/presentation/pages/add_product_page.dart';
-import 'package:synclist/src/features/Settings/presentation/page/accounting_report_page.dart' show AccountingReportPageWrapper;
+import 'package:synclist/src/features/Accounting/presentation/pages/accounting_report_page.dart' show AccountingReportPageWrapper;
 import 'package:synclist/src/features/DailyReport/presentation/pages/daily_report_page.dart';
 import 'package:synclist/src/features/Reports/presentation/pages/financial_reports_page.dart';
 import 'package:synclist/src/features/Reports/presentation/pages/sales_reports_page.dart';
@@ -129,7 +129,9 @@ Future<GoRouter> createRouter() async {
       ),
       GoRoute(
         path: '/new-password',
-        builder: (context, state) => const NewPasswordPage(),
+        builder: (context, state) => NewPasswordPage(
+          resetToken: state.extra as String?,
+        ),
       ),
       GoRoute(
         path: '/profile-create',

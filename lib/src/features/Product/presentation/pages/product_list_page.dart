@@ -282,6 +282,8 @@ class _ProductListPageState extends State<ProductListPage> {
                       hintStyle: const TextStyle(
                         fontSize: 14,
                         color: Colors.grey,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                       filled: true,
                       fillColor: Colors.transparent,
@@ -297,6 +299,8 @@ class _ProductListPageState extends State<ProductListPage> {
                     style: const TextStyle(
                       fontSize: 14,
                       color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
@@ -396,6 +400,8 @@ class _ProductListPageState extends State<ProductListPage> {
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
                 
@@ -409,6 +415,8 @@ class _ProductListPageState extends State<ProductListPage> {
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.grey[700],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -425,6 +433,8 @@ class _ProductListPageState extends State<ProductListPage> {
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                           color: Colors.grey[700],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -449,6 +459,8 @@ class _ProductListPageState extends State<ProductListPage> {
                     style: TextStyle(
                       fontSize: 11,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -458,6 +470,8 @@ class _ProductListPageState extends State<ProductListPage> {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF2E7D32),
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -482,6 +496,8 @@ class _ProductListPageState extends State<ProductListPage> {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
@@ -505,6 +521,8 @@ class _ProductListPageState extends State<ProductListPage> {
             style: TextStyle(
               fontSize: 16,
               color: Colors.grey,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -528,6 +546,8 @@ class _ProductListPageState extends State<ProductListPage> {
             style: const TextStyle(
               fontSize: 16,
               color: Colors.grey,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
             textAlign: TextAlign.center,
           ),
@@ -538,7 +558,13 @@ class _ProductListPageState extends State<ProductListPage> {
               backgroundColor: const Color(0xFF2E7D32),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Tekrar Dene'),
+            child: const Text(
+              'Tekrar Dene',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ),
         ],
       ),
@@ -562,6 +588,8 @@ class _ProductListPageState extends State<ProductListPage> {
             style: const TextStyle(
               fontSize: 16,
               color: Colors.grey,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           if (isSearching) ...[
@@ -571,6 +599,8 @@ class _ProductListPageState extends State<ProductListPage> {
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[500],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ],
@@ -614,7 +644,13 @@ class _ProductListPageState extends State<ProductListPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Filtre modalı açılırken bir hata oluştu: ${e.toString()}'),
+            content: Text(
+              'Filtre modalı açılırken bir hata oluştu: ${e.toString()}',
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -622,4 +658,3 @@ class _ProductListPageState extends State<ProductListPage> {
     }
   }
 }
-

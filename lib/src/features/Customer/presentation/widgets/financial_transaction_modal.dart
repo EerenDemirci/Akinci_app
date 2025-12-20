@@ -25,24 +25,27 @@ class FinancialTransactionModal extends StatefulWidget {
 class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
   final FastSaleRepository _repository = FastSaleRepository();
   final _formKey = GlobalKey<FormState>();
-  
+
   // Form controllers
   final TextEditingController _amountController = TextEditingController(text: '0.00');
   final TextEditingController _transactionDateController = TextEditingController();
   final TextEditingController _dueDateController = TextEditingController();
   final TextEditingController _referenceDocumentNoController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  
+
+  // New: FocusNode for "Tutar" field
+  final FocusNode _amountFocusNode = FocusNode();
+
   // Dropdown values
   String? _selectedPaymentMethod;
   int? _selectedCashBoxId;
   String? _selectedCurrency;
-  
+
   // Lists
   List<ListCashBoxesModel> _cashBoxes = [];
   bool _isLoading = true;
   bool _isSaving = false;
-  
+
   // Para birimleri
   final List<Map<String, String>> _currencies = [
     {'code': 'TRY', 'label': 'Türk Lirası', 'symbol': '₺'},
@@ -50,7 +53,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
     {'code': 'EUR', 'label': 'Euro', 'symbol': '€'},
     {'code': 'GBP', 'label': 'İngiliz Sterlini', 'symbol': '£'},
   ];
-  
+
   // Ödeme yöntemleri
   final List<Map<String, String>> _paymentMethods = [
     {'value': 'cash', 'label': 'Nakit'},
@@ -65,6 +68,20 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
     super.initState();
     _initializeForm();
     _loadCashBoxes();
+
+    // Add listener for _amountFocusNode to clear 0.00 when first focused
+    _amountFocusNode.addListener(() {
+      if (_amountFocusNode.hasFocus) {
+        if (_amountController.text == '0.00') {
+          // Delay to avoid interfering with focus
+          Future.delayed(Duration(milliseconds: 20), () {
+            if (_amountFocusNode.hasFocus) {
+              _amountController.clear();
+            }
+          });
+        }
+      }
+    });
   }
 
   void _initializeForm() {
@@ -191,7 +208,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
 
       if (mounted) {
         setState(() => _isSaving = false);
-        
+
         if (result?.success == true) {
           await AppDialog.showSuccess(
             context: context,
@@ -201,7 +218,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                 : 'Ödeme başarıyla kaydedildi.',
             confirmLabel: 'Tamam',
           );
-          
+
           if (mounted) {
             Navigator.pop(context);
             widget.onSave(data);
@@ -238,6 +255,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
 
   @override
   void dispose() {
+    _amountFocusNode.dispose();
     _amountController.dispose();
     _transactionDateController.dispose();
     _dueDateController.dispose();
@@ -251,11 +269,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
     final title = widget.transactionType == 'income'
         ? 'Yeni Tahsilat Girişi - ${widget.customerName}'
         : 'Yeni Ödeme Girişi - ${widget.customerName}';
-    
-    final description = widget.transactionType == 'income'
-        ? 'Bu formu kullanarak ${widget.customerName} için yeni bir tahsilat işlemi girebilirsiniz.'
-        : 'Bu formu kullanarak ${widget.customerName} için yeni bir ödeme işlemi girebilirsiniz.';
-    
+
     return Dialog(
       backgroundColor: Colors.white, // Arka plan rengini açıkça beyaz yap
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -295,20 +309,15 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                       children: [
                         Text(
                           title,
+                          // Yeni: maxLines 2'ye sınırladık ve ellipsis ekledik!
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
+                            fontFamily: 'Inter',
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          description,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey[600],
-                            height: 1.4,
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ],
@@ -338,7 +347,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                 ],
               ),
             ),
-            
+
             // Form Content
             Flexible(
               child: SingleChildScrollView(
@@ -382,6 +391,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                                         hint: 'Kasa/banka seçin',
                                       ),
                                       const SizedBox(height: 20),
+                                      // Tutar Alanı: Odağı ilk aldığında 0.00 silinir
                                       _buildTextField(
                                         label: 'Tutar',
                                         controller: _amountController,
@@ -391,11 +401,12 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                                             return 'Tutar giriniz';
                                           }
                                           final amount = double.tryParse(value.replaceAll(',', '.'));
-                                          if (amount == null || amount <= 0) {
+                                          if (amount == null) {
                                             return 'Geçerli bir tutar giriniz';
                                           }
                                           return null;
                                         },
+                                        focusNode: _amountFocusNode,
                                       ),
                                       const SizedBox(height: 20),
                                       _buildDropdownField(
@@ -405,7 +416,6 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                                         labels: _currencies.map((e) => e['label']!).toList(),
                                         onChanged: (value) => setState(() => _selectedCurrency = value),
                                       ),
-                                      const SizedBox(height: 20),
                                       _buildDateField(
                                         label: 'İşlem Tarihi',
                                         controller: _transactionDateController,
@@ -452,6 +462,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                                               onChanged: (value) => setState(() => _selectedPaymentMethod = value),
                                             ),
                                             const SizedBox(height: 20),
+                                            // Tutar Alanı: Odağı ilk aldığında 0.00 silinir
                                             _buildTextField(
                                               label: 'Tutar',
                                               controller: _amountController,
@@ -461,11 +472,12 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                                                   return 'Tutar giriniz';
                                                 }
                                                 final amount = double.tryParse(value.replaceAll(',', '.'));
-                                                if (amount == null || amount <= 0) {
+                                                if (amount == null) {
                                                   return 'Geçerli bir tutar giriniz';
                                                 }
                                                 return null;
                                               },
+                                              focusNode: _amountFocusNode,
                                             ),
                                             const SizedBox(height: 20),
                                             _buildDateField(
@@ -487,9 +499,9 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                                           ],
                                         ),
                                       ),
-                                      
+
                                       const SizedBox(width: 20),
-                                      
+
                                       // Sağ sütun
                                       Expanded(
                                         child: Column(
@@ -530,7 +542,7 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                       ),
               ),
             ),
-            
+
             // Footer Buttons
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -556,12 +568,14 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                         side: BorderSide(color: Colors.grey[300]!),
                       ),
                     ),
-                    child: Text(
+                    child: const Text(
                       'İptal',
                       style: TextStyle(
+                        fontFamily: 'Inter',
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
+                        color: Colors.grey,
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ),
@@ -594,8 +608,10 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                               Text(
                                 'Kaydet',
                                 style: TextStyle(
+                                  fontFamily: 'Inter',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                             ],
@@ -619,11 +635,12 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.grey[700],
-            letterSpacing: 0.2,
+            color: Color(0xFF616161),
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 10),
@@ -638,9 +655,11 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
           child: Text(
             value,
             style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 15,
               color: Colors.black87,
               fontWeight: FontWeight.w500,
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -661,11 +680,12 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.grey[700],
-            letterSpacing: 0.2,
+            color: Color(0xFF616161),
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 10),
@@ -684,9 +704,11 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
               hint: hint != null
                   ? Text(
                       hint,
-                      style: TextStyle(
-                        color: Colors.grey[500],
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        color: Color(0xFF9E9E9E),
                         fontSize: 15,
+                        letterSpacing: -0.2,
                       ),
                     )
                   : null,
@@ -696,8 +718,10 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                   child: Text(
                     labels[entry.key],
                     style: const TextStyle(
+                      fontFamily: 'Inter',
                       fontSize: 15,
                       color: Colors.black87,
+                      letterSpacing: -0.2,
                     ),
                   ),
                 );
@@ -705,8 +729,10 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
               onChanged: onChanged,
               icon: Icon(Icons.keyboard_arrow_down, color: Colors.grey[600]),
               style: const TextStyle(
+                fontFamily: 'Inter',
                 fontSize: 15,
                 color: Colors.black87,
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -721,17 +747,19 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
     TextInputType? keyboardType,
     String? Function(String?)? validator,
     int maxLines = 1,
+    FocusNode? focusNode,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.grey[700],
-            letterSpacing: 0.2,
+            color: Color(0xFF616161),
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 10),
@@ -740,9 +768,12 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
           keyboardType: keyboardType,
           maxLines: maxLines,
           validator: validator,
+          focusNode: focusNode,
           style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 15,
             color: Colors.black87,
+            letterSpacing: -0.2,
           ),
           decoration: InputDecoration(
             filled: true,
@@ -785,11 +816,12 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
+            fontFamily: 'Inter',
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.grey[700],
-            letterSpacing: 0.2,
+            color: Color(0xFF616161),
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 10),
@@ -814,9 +846,11 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
                           ? (hint ?? 'Tarih seçin')
                           : controller.text,
                       style: TextStyle(
+                        fontFamily: 'Inter',
                         fontSize: 15,
                         color: controller.text.isEmpty ? Colors.grey[500] : Colors.black87,
                         fontWeight: controller.text.isEmpty ? FontWeight.normal : FontWeight.w500,
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ),
@@ -835,4 +869,3 @@ class _FinancialTransactionModalState extends State<FinancialTransactionModal> {
     );
   }
 }
-

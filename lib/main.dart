@@ -223,11 +223,12 @@ Future main() async {
     EasyLocalization(
       useOnlyLangCode: true,
       supportedLocales: const [
-        Locale('en'),
         Locale('tr'),
+        Locale('en'),
       ],
       path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
+      startLocale: const Locale('tr'),
+      fallbackLocale: const Locale('tr'),
       child: GraphQLProvider(
         client: Config.clientNotifier,
         child: MyApp(

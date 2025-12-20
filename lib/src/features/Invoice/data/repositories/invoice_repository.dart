@@ -44,6 +44,8 @@ abstract class IInvoiceRepository {
   Future<BaseResponse<dynamic>?> cancelInvoice(int id, {String? reason});
   
   Future<BaseResponse<dynamic>?> sendInvoice(int id);
+  
+  Future<BaseResponse<InvoicePurchaseModel>?> createInvoice(Map<String, dynamic> invoiceData);
 }
 
 class InvoiceRepository extends IInvoiceRepository {
@@ -707,6 +709,66 @@ class InvoiceRepository extends IInvoiceRepository {
       return BaseResponse<dynamic>(
         data: null,
         message: 'Fatura gönderilirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<InvoicePurchaseModel>?> createInvoice(Map<String, dynamic> invoiceData) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Create Invoice API Request:');
+        print('   URL: /company/invoices');
+        print('   Data: $invoiceData');
+      }
+
+      final result = await RestApiService.instance.dio.post(
+        '/company/invoices',
+        data: invoiceData,
+      );
+
+      if (kDebugMode) {
+        print('📥 Create Invoice API Response:');
+        print('   Status Code: ${result.statusCode}');
+        print('   Response Data: ${result.data}');
+      }
+
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<InvoicePurchaseModel>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) {
+            throw Exception('Invoice data is null');
+          }
+          final Map<String, dynamic> dataMap =
+              json is String ? jsonDecode(json) as Map<String, dynamic> : json as Map<String, dynamic>;
+          return InvoicePurchaseModel.fromJson(dataMap);
+        },
+      );
+    } on DioException catch (e) {
+      if (kDebugMode) {
+        print('❌ Fatura oluşturma hatası: $e');
+        if (e.response != null) {
+          print('   Response Status: ${e.response!.statusCode}');
+          print('   Response Data: ${e.response!.data}');
+        }
+      }
+      return BaseResponse<InvoicePurchaseModel>(
+        data: null,
+        message: e.response?.data['message'] ?? 'Fatura oluşturulurken bir hata oluştu: ${e.message}',
+        success: false,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Fatura oluşturma hatası: $e');
+      }
+      return BaseResponse<InvoicePurchaseModel>(
+        data: null,
+        message: 'Fatura oluşturulurken beklenmeyen bir hata oluştu: ${e.toString()}',
         success: false,
       );
     }

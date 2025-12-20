@@ -19,12 +19,12 @@ class RetailSaleDetailPage extends StatefulWidget {
 class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
   final RetailRepository _repository = RetailRepository();
   final ScrollController _scrollController = ScrollController();
-  
+
   RetailSalesDetailModel? _saleDetail;
   bool _isLoading = true;
   bool _hasError = false;
   String? _errorMessage;
-  
+
   int _selectedTabIndex = 0; // 0: Satış Detayları, 1: Ödeme Bilgileri
 
   @override
@@ -47,7 +47,7 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
 
     try {
       final response = await _repository.getRetailSalesDetail(widget.saleId);
-      
+
       if (response.success == true && response.data != null) {
         setState(() {
           _saleDetail = response.data!;
@@ -85,13 +85,24 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                         const SizedBox(height: 16),
                         Text(
                           _errorMessage ?? 'Satış detayları yüklenemedi',
-                          style: const TextStyle(fontSize: 16, color: Colors.grey),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton(
                           onPressed: _loadSaleDetail,
-                          child: const Text('Tekrar Dene'),
+                          child: const Text(
+                            'Tekrar Dene',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -100,7 +111,7 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                     children: [
                       // Scrollable Header
                       _buildHeader(),
-                      
+
                       // Content
                       Expanded(
                         child: RefreshIndicator(
@@ -117,21 +128,21 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                               children: [
                                 // Satış Bilgileri
                                 _buildSalesInfo(),
-                                
+
                                 const SizedBox(height: 24),
-                                
+
                                 // Tab Switches
                                 _buildTabSwitches(),
-                                
+
                                 const SizedBox(height: 24),
-                                
+
                                 // Tab Content
                                 _selectedTabIndex == 0
                                     ? _buildSalesDetails()
                                     : _buildPaymentInfo(),
-                                
+
                                 const SizedBox(height: 24),
-                                
+
                                 // Toplam
                                 _buildTotalSection(),
                               ],
@@ -165,9 +176,9 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             onTap: () => context.pop(),
             child: const Icon(Icons.arrow_back, color: Colors.black87),
           ),
-          
+
           const SizedBox(width: 16),
-          
+
           // Eylem Butonları - Kaydırılabilir
           Expanded(
             child: SingleChildScrollView(
@@ -238,6 +249,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: textColor ?? Colors.black87,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ],
@@ -248,10 +261,10 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
 
   Widget _buildSalesInfo() {
     if (_saleDetail == null) return const SizedBox.shrink();
-    
+
     final customer = _saleDetail!.customer;
     final user = _saleDetail!.user;
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -268,6 +281,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 16),
@@ -297,6 +312,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -324,6 +341,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey[600],
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -350,6 +369,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 4),
@@ -359,6 +380,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             fontSize: isHighlight ? 16 : 14,
             fontWeight: isHighlight ? FontWeight.bold : FontWeight.w600,
             color: isHighlight ? const Color(0xFF2E7D32) : Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -403,6 +426,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                     fontSize: 14,
                     fontWeight: _selectedTabIndex == 0 ? FontWeight.w600 : FontWeight.normal,
                     color: _selectedTabIndex == 0 ? Colors.black87 : Colors.grey[600],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ),
@@ -437,6 +462,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                     fontSize: 14,
                     fontWeight: _selectedTabIndex == 1 ? FontWeight.w600 : FontWeight.normal,
                     color: _selectedTabIndex == 1 ? Colors.black87 : Colors.grey[600],
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ),
@@ -454,7 +481,11 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
         child: Center(
           child: Text(
             'Satış kalemi bulunamadı',
-            style: TextStyle(color: Colors.grey[600]),
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
+            ),
           ),
         ),
       );
@@ -469,6 +500,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 8),
@@ -477,6 +510,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -516,6 +551,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: Colors.grey[700],
+        fontFamily: 'Inter',
+        letterSpacing: -0.2,
       ),
       textAlign: alignRight ? TextAlign.right : TextAlign.left,
     );
@@ -532,7 +569,17 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
       ),
       child: Row(
         children: [
-          SizedBox(width: 30, child: Text('$index', style: const TextStyle(fontSize: 13))),
+          SizedBox(
+            width: 30,
+            child: Text(
+              '$index',
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
           Expanded(
             flex: 3,
             child: Text(
@@ -541,6 +588,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF2E7D32),
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -548,21 +597,33 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             flex: 2,
             child: Text(
               '${item.quantity}',
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
               _formatCurrency(item.unitPrice.toDouble()),
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
               ' ${item.taxRate}%',
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           Expanded(
@@ -572,6 +633,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               textAlign: TextAlign.right,
             ),
@@ -583,16 +646,20 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
 
   Widget _buildPaymentInfo() {
     if (_saleDetail == null) return const SizedBox.shrink();
-    
+
     final transactions = _saleDetail!.financialTransactions;
-    
+
     if (transactions.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(32),
         child: Center(
           child: Text(
             'Ödeme bilgisi bulunamadı',
-            style: TextStyle(color: Colors.grey[600]),
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
+            ),
           ),
         ),
       );
@@ -607,6 +674,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 8),
@@ -615,6 +684,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -657,14 +728,22 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             flex: 2,
             child: Text(
               transaction.id.toString(),
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
               transaction.formattedTransactionDate,
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           Expanded(
@@ -681,6 +760,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: Colors.blue[700],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ),
@@ -700,6 +781,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: Colors.green[700],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ),
@@ -711,6 +794,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               textAlign: TextAlign.right,
             ),
@@ -722,7 +807,7 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
 
   Widget _buildTotalSection() {
     if (_saleDetail == null) return const SizedBox.shrink();
-    
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -754,9 +839,11 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
-          ),
+          ),SizedBox(height: 50),
         ],
       ),
     );
@@ -772,6 +859,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             fontSize: isBold ? 16 : 14,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Text(
@@ -780,6 +869,8 @@ class _RetailSaleDetailPageState extends State<RetailSaleDetailPage> {
             fontSize: isBold ? 16 : 14,
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],

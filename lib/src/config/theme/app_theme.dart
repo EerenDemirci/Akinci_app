@@ -13,6 +13,7 @@ class AppTheme {
     );
     
     return ThemeData(
+      fontFamily: 'Inter', // Global default font
       textTheme: baseTextTheme,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi
@@ -183,6 +184,7 @@ class AppTheme {
     );
 
     return ThemeData(
+      fontFamily: 'Inter', // Global default font
       textTheme: baseTextTheme,
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primary, // Floating Action Button'un arka plan rengi (karanlık tema)
@@ -240,7 +242,7 @@ class AppTheme {
               WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi (karanlık tema)
           textStyle: WidgetStatePropertyAll(
             TextStyle(
-              fontFamily: 'Urbanist', // Local font kullan
+              fontFamily: 'Inter', // Local font kullan
               color: AppColors.white, // Yükseltilmiş buton yazı rengi (karanlık tema)
               fontWeight: FontWeight.w600,
             ),

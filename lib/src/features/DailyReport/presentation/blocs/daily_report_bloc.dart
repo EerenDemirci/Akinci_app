@@ -66,10 +66,10 @@ class DailyReportBloc extends Bloc<DailyReportEvent, DailyReportState> {
   }
 
   Future<void> _loadData(LoadDataEvent event, Emitter<DailyReportState> emit) async {
-    // İlk yükleme için varsayılan filtreleme (week, null, null)
+    // İlk yükleme için varsayılan filtreleme (year, null, null)
     const defaultBranchId = null;
     const defaultCashBoxId = null;
-    const defaultTimeRange = TimeRange.week;
+    const defaultTimeRange = TimeRange.year;
     
     // Bu filtreleme için cache var mı kontrol et
     if (_DailyReportCache.hasCache(defaultBranchId, defaultCashBoxId, defaultTimeRange)) {
@@ -141,7 +141,7 @@ class DailyReportBloc extends Bloc<DailyReportEvent, DailyReportState> {
       }
 
             // Verileri hesapla ve state'e gönder - isolate kullan
-            final reportData = await _calculateReportDataAsync(eodSessions, TimeRange.week, null);
+            final reportData = await _calculateReportDataAsync(eodSessions, TimeRange.year, null);
 
             print('📊 DailyReport: Rapor verileri hesaplandı');
       print('   Total Sales: ${reportData.totalSales}');
@@ -157,11 +157,11 @@ class DailyReportBloc extends Bloc<DailyReportEvent, DailyReportState> {
         reportData: reportData,
         selectedBranchId: null,
         selectedCashBoxId: null,
-        selectedTimeRange: TimeRange.week,
+        selectedTimeRange: TimeRange.year,
       );
       
       // Cache'e kaydet (ilk yükleme için)
-      _DailyReportCache.setCache(null, null, TimeRange.week, loadedState);
+      _DailyReportCache.setCache(null, null, TimeRange.year, loadedState);
       print('📊 DailyReport: Veriler API\'den çekildi ve cache\'e kaydedildi (ilk yükleme)');
       emit(loadedState);
       

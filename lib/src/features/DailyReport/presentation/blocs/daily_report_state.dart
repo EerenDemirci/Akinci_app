@@ -10,7 +10,7 @@ class DailyReportState with _$DailyReportState {
     required DailyReportData reportData,
     int? selectedBranchId,
     int? selectedCashBoxId,
-    @Default(TimeRange.week) TimeRange selectedTimeRange,
+    @Default(TimeRange.year) TimeRange selectedTimeRange,
   }) = _Loaded;
   const factory DailyReportState.error(String message) = _Error;
 }

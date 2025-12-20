@@ -42,6 +42,8 @@ class FinancialTransactionSelectionSheet extends StatelessWidget {
           const Text(
             'Finansal İşlem Seçin',
             style: TextStyle(
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
@@ -108,6 +110,8 @@ class FinancialTransactionSelectionSheet extends StatelessWidget {
               child: Text(
                 label,
                 style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,

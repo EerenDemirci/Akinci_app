@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path/path.dart' as path;
+import 'package:share_plus/share_plus.dart';
+import 'package:cross_file/cross_file.dart';
 
 class InvoiceDetailPage extends StatefulWidget {
   final int invoiceId;
@@ -112,17 +114,37 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                       children: [
                         const Icon(Icons.error_outline, size: 64, color: Colors.red),
                         const SizedBox(height: 16),
-                        Text(_errorMessage ?? 'Bir hata oluştu'),
+                        Text(
+                          _errorMessage ?? 'Bir hata oluştu',
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
+                          ),
+                        ),
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: _loadInvoiceDetail,
-                          child: const Text('Yeniden Dene'),
+                          child: const Text(
+                            'Yeniden Dene',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   )
                 : _invoice == null
-                    ? const Center(child: Text('Fatura bulunamadı'))
+                    ? const Center(
+                        child: Text(
+                          'Fatura bulunamadı',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      )
                     : Column(
                         children: [
                           // Üst Kısım - Başlık ve Eylem Butonları
@@ -157,6 +179,9 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
 
                                   // Fatura Gönder Butonu
                                   _buildSendInvoiceButton(),
+                                  
+                                  // NavBar için alt boşluk
+                                  const SizedBox(height: 50),
                                 ],
                               ),
                             ),
@@ -207,18 +232,21 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                     },
                   ),
                   const SizedBox(width: 8),
-                  // Fiş İndir
-                  _buildActionButton(
-                    icon: Icons.receipt,
-                    label: 'Fiş İndir (PDF)',
-                    color: Colors.white,
-                    borderColor: const Color(0xFF2E7D32),
-                    textColor: const Color(0xFF2E7D32),
-                    onTap: () {
-                      _downloadReceipt();
-                    },
-                  ),
-                  const SizedBox(width: 8),
+                  // Fiş İndir - Sadece satış faturalarında göster (alış faturalarında gizle)
+                  if (_invoice != null && _invoice!.type.value == 'SATIS')
+                    ...[
+                      _buildActionButton(
+                        icon: Icons.receipt,
+                        label: 'Fiş İndir (PDF)',
+                        color: Colors.white,
+                        borderColor: const Color(0xFF2E7D32),
+                        textColor: const Color(0xFF2E7D32),
+                        onTap: () {
+                          _downloadReceipt();
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                   // XML İndir
                   _buildActionButton(
                     icon: Icons.code,
@@ -294,6 +322,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: textColor ?? (color == Colors.white ? Colors.grey[700] : Colors.white),
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ],
@@ -314,6 +344,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -333,6 +365,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                 style: const TextStyle(
                   fontSize: 14,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 12),
@@ -431,6 +465,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           fontSize: isSmall ? 10 : 12,
           fontWeight: FontWeight.w500,
           color: isSelected ? Colors.black87 : Colors.grey[600],
+          fontFamily: 'Inter',
+          letterSpacing: -0.2,
         ),
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
@@ -452,6 +488,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -492,6 +530,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 14,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Text(
@@ -500,6 +540,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: isBold ? 18 : 14,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             color: isGreen ? const Color(0xFF2E7D32) : Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -520,6 +562,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -545,6 +589,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey[600],
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -554,6 +600,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         if (customer.taxOrIdentityNumber.isNotEmpty) ...[
@@ -563,6 +611,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey[600],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ],
@@ -580,6 +630,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey[600],
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -589,6 +641,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ],
@@ -609,6 +663,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey[600],
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -618,6 +674,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ],
@@ -634,6 +692,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey[600],
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -643,6 +703,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                       ],
@@ -666,6 +728,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Text(
@@ -674,6 +738,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -695,6 +761,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 16),
@@ -704,6 +772,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -720,6 +790,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 16),
@@ -766,6 +838,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
@@ -778,6 +852,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ),
@@ -803,6 +879,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               Text(
@@ -811,6 +889,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF2E7D32),
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
@@ -829,6 +909,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Text(
@@ -837,6 +919,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -863,6 +947,8 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ),
@@ -1093,11 +1179,23 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Fatura İptal Et'),
+        title: const Text(
+          'Fatura İptal Et',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Bu faturayı iptal etmek istediğinizden emin misiniz?'),
+            const Text(
+              'Bu faturayı iptal etmek istediğinizden emin misiniz?',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: reasonController,
@@ -1105,22 +1203,47 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
                 labelText: 'İptal Nedeni (Opsiyonel)',
                 hintText: 'İptal nedenini giriniz',
                 border: OutlineInputBorder(),
+                labelStyle: TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
+                hintStyle: TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
               ),
               maxLines: 3,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('İptal'),
+            child: const Text(
+              'İptal',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () async {
               Navigator.pop(dialogContext);
               await _performCancelInvoice(reasonController.text);
             },
-            child: const Text('Evet, İptal Et', style: TextStyle(color: Colors.red)),
+            child: const Text(
+              'Evet, İptal Et',
+              style: TextStyle(
+                color: Colors.red,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ),
         ],
       ),
@@ -1147,7 +1270,13 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result?.message ?? 'Fatura başarıyla iptal edildi'),
+              content: Text(
+                result?.message ?? 'Fatura başarıyla iptal edildi',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -1158,7 +1287,13 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result?.message ?? 'Fatura iptal edilemedi'),
+              content: Text(
+                result?.message ?? 'Fatura iptal edilemedi',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -1171,7 +1306,13 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Fatura iptal hatası: ${e.toString()}'),
+            content: Text(
+              'Fatura iptal hatası: ${e.toString()}',
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -1184,59 +1325,92 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
     // TODO: Fatura düzenleme sayfasına yönlendir
     // context.push('/edit-invoice/${widget.invoiceUuid}');
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fatura düzenleme özelliği yakında eklenecek')),
+      const SnackBar(
+        content: Text(
+          'Fatura düzenleme özelliği yakında eklenecek',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+          ),
+        ),
+      ),
     );
   }
 
   Future<void> _sendInvoice() async {
     if (_invoice == null) return;
 
+    // PDF'i indir ve share sheet aç
+    await _downloadPDFForShare();
+  }
+
+  Future<void> _downloadPDFForShare() async {
+    if (_invoice == null) return;
+
+    BuildContext? loadingDialogContext;
+
     try {
       // Loading göster
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(child: CircularProgressIndicator()),
+        builder: (dialogContext) {
+          loadingDialogContext = dialogContext;
+          return WillPopScope(
+            onWillPop: () async => false,
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        },
       );
 
-      final result = await _repository.sendInvoice(widget.invoiceId);
+      final result = await _repository.downloadInvoicePDF(widget.invoiceId);
 
-      // Loading'i kapat
-      if (mounted && Navigator.canPop(context)) {
-        Navigator.pop(context);
+      // Loading'i kapat - dialog context'ini kullan
+      if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
+        Navigator.pop(loadingDialogContext!);
       }
 
-      if (result?.success == true) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result?.message ?? 'Fatura başarıyla gönderildi'),
-              backgroundColor: Colors.green,
-            ),
-          );
-          // Fatura detayını yeniden yükle
-          await _loadInvoiceDetail();
+      if (result?.success == true && result?.data != null) {
+        // API response'undan file_url'i al
+        final data = result!.data as Map<String, dynamic>;
+        final fileUrl = data['file_url'] as String?;
+        final fileName = data['file_name'] as String? ?? 'fatura_${widget.invoiceId}.pdf';
+        
+        if (fileUrl != null && fileUrl.isNotEmpty) {
+          // Dosyayı indir ve share sheet aç
+          await _downloadFile(fileUrl, fileName, 'PDF');
+        } else {
+          if (mounted) {
+            await AppDialog.showError(
+              context: context,
+              title: 'PDF URL Bulunamadı',
+              message: 'PDF dosyası URL\'si alınamadı.',
+              confirmLabel: 'Tamam',
+            );
+          }
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result?.message ?? 'Fatura gönderilemedi'),
-              backgroundColor: Colors.red,
-            ),
+          await AppDialog.showError(
+            context: context,
+            title: 'PDF İndirilemedi',
+            message: result?.message ?? 'PDF indirilemedi. Lütfen tekrar deneyin.',
+            confirmLabel: 'Tamam',
           );
         }
       }
     } catch (e) {
-      if (mounted && Navigator.canPop(context)) {
-        Navigator.pop(context);
+      // Loading'i kapat - dialog context'ini kullan
+      if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
+        Navigator.pop(loadingDialogContext!);
       }
+      
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Fatura gönderme hatası: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
+        await AppDialog.showError(
+          context: context,
+          title: 'PDF İndirme Hatası',
+          message: 'PDF indirilirken bir hata oluştu: ${e.toString()}',
+          confirmLabel: 'Tamam',
         );
       }
     }
@@ -1343,14 +1517,22 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           Navigator.pop(loadingDialogContext!);
         }
 
-        // Başarı mesajı göster
-        if (mounted) {
-          await AppDialog.showSuccess(
-            context: context,
-            title: 'İndirme Başarılı',
-            message: '$fileType dosyası başarıyla indirildi.\nDosya: $fileName',
-            confirmLabel: 'Tamam',
+        // Her iki platformda da Share Sheet aç
+        try {
+          final XFile xFile = XFile(filePath);
+          await Share.shareXFiles(
+            [xFile],
+            subject: fileName,
           );
+        } catch (e) {
+          if (mounted) {
+            await AppDialog.showError(
+              context: context,
+              title: 'Paylaşım Hatası',
+              message: 'Dosya paylaşılırken bir hata oluştu: ${e.toString()}',
+              confirmLabel: 'Tamam',
+            );
+          }
         }
       } else {
         if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {

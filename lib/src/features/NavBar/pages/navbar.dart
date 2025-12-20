@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
 import 'sidebar.dart';
+import '../../../core/services/token_refresh_manager.dart';
 
 class Navbar extends StatefulWidget {
   const Navbar({super.key, required this.location, required this.child});
@@ -37,6 +38,10 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
       duration: const Duration(milliseconds: 200),
     );
     _updateIndexBasedOnLocation();
+    
+    // Token refresh manager'ı başlat
+    TokenRefreshManager.instance.initialize();
+    TokenRefreshManager.instance.startPeriodicRefresh();
   }
 
   @override
@@ -367,6 +372,8 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _scaleController.dispose();
+    // Not: TokenRefreshManager singleton olduğu için dispose etmiyoruz,
+    // sadece NavBar dispose olduğunda timer zaten WidgetsBindingObserver ile yönetiliyor
     super.dispose();
   }
 
@@ -426,8 +433,9 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
             Text(
               _getPageTitle(),
               style: const TextStyle(
+                fontFamily: 'Plus Jakarta Sans',
                 height: 1.2,
-                letterSpacing: -0.2,
+                letterSpacing: 0.2,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
@@ -460,7 +468,7 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
       extendBody: true,
       body: Stack(
         children: [
-          // Ana içerik - scroll edilebilir içerik üst bar'ın arkasından geçer
+          // Ana içerik - scroll edilebilir içerik navbar'ın arkasından geçer
           NotificationListener<SelectionModeNotification>(
             onNotification: (notification) {
               _updateSelectionMode(notification.isSelectionMode);
@@ -486,6 +494,14 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
             right: 0,
             child: _buildTopBarIcons(),
           ),
+          // Alt navbar - Stack içinde, içerik arkasından geçer
+          if (!_isSelectionMode && !_isSidebarOpen)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _buildBottomNavBar(),
+            ),
           // Sidebar overlay (blur efekti) - Stack içinde direkt Positioned kullan
           if (_isSidebarOpen)
             Positioned.fill(
@@ -519,9 +535,6 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
-      bottomNavigationBar: _isSelectionMode || _isSidebarOpen
-          ? null
-          : _buildBottomNavBar(),
     );
   }
 }

@@ -41,6 +41,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: Colors.white,
+          fontFamily: 'Inter',
+          letterSpacing: -0.2,
         ),
       ),
     ];
@@ -58,6 +60,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: Colors.white,
+          fontFamily: 'Inter',
+          letterSpacing: -0.2,
         ),
       ),
     ];
@@ -69,13 +73,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     _pageController = PageController();
     _loadProductDetail();
   }
-  
+
   Future<void> _loadProductDetail() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-    
+
     try {
       final productId = int.tryParse(widget.productId);
       if (productId == null) {
@@ -85,9 +89,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         });
         return;
       }
-      
+
       final result = await _repository.getProductDetail(productId);
-      
+
       if (result?.success == true && result?.data != null) {
         setState(() {
           _product = result!.data;
@@ -123,7 +127,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ),
       );
     }
-    
+
     if (_errorMessage != null || _product == null) {
       return Scaffold(
         backgroundColor: Colors.white,
@@ -140,9 +144,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 const SizedBox(height: 16),
                 Text(
                   _errorMessage ?? 'Ürün bulunamadı',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
-                    color: Colors.grey[700],
+                    color: Color(0xFF616161),
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -155,7 +161,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       context.go('/products');
                     }
                   },
-                  child: const Text('Geri Dön'),
+                  child: const Text(
+                    'Geri Dön',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -163,7 +175,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         ),
       );
     }
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -180,7 +192,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       icon: Icons.arrow_back,
                       label: 'Geri',
                       onTap: () {
-                        // Ürün listesi sayfasına geri dön
                         if (context.canPop()) {
                           context.pop();
                         } else {
@@ -216,9 +227,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 16),
-
               // Ürün Bilgileri Kartı (Swipeable)
               Container(
                 decoration: BoxDecoration(
@@ -263,9 +272,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 16),
-
               // KPI Kartları
               GridView.count(
                 shrinkWrap: true,
@@ -305,9 +312,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 16),
-
               // Satış/Stok Dağılımı
               _buildDistributionSection(),
             ],
@@ -324,17 +329,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     required bool isPrimary,
     bool isDelete = false,
   }) {
-    final backgroundColor = isDelete 
-        ? Colors.red 
+    final backgroundColor = isDelete
+        ? Colors.red
         : (isPrimary ? const Color(0xFF2E7D32) : Colors.white);
-    final borderColor = isDelete 
-        ? Colors.red 
+    final borderColor = isDelete
+        ? Colors.red
         : (isPrimary ? const Color(0xFF2E7D32) : Colors.grey[300]!);
-    final textColor = isDelete 
-        ? Colors.white 
+    final textColor = isDelete
+        ? Colors.white
         : (isPrimary ? Colors.white : const Color(0xFF2E7D32));
-    final iconColor = isDelete 
-        ? Colors.white 
+    final iconColor = isDelete
+        ? Colors.white
         : (isPrimary ? Colors.white : const Color(0xFF2E7D32));
 
     return GestureDetector(
@@ -364,6 +369,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: textColor,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ],
@@ -385,6 +392,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 16),
@@ -408,8 +417,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey[600],
-              ),
-          ),
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         Text(
                           _product?.barcode ?? '-',
@@ -417,43 +428,61 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
-                        if (_product?.barcode != null && _product!.barcode!.isNotEmpty)
+                        if (_product?.barcode != null &&
+                            _product!.barcode!.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: ElevatedButton.icon(
                               onPressed: () {
-                                // TODO: Barkod yazdırma işlemi
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Barkod yazdırma özelliği yakında eklenecek')),
+                                  const SnackBar(
+                                    content: Text('Barkod yazdırma özelliği yakında eklenecek',
+                                      style: TextStyle(
+                                          fontFamily: 'Inter',
+                                          letterSpacing: -0.2,
+                                      )),
+                                  ),
                                 );
                               },
                               icon: const Icon(Icons.print, size: 16),
-                              label: const Text('Barkod Yazdır'),
+                              label: const Text('Barkod Yazdır',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    letterSpacing: -0.2,
+                                  )),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF2E7D32),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                textStyle: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  letterSpacing: -0.2,
+                                ),
                               ),
                             ),
-              ),
-            ],
-          ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     _buildInfoRow('Birim', _product?.unitCode?.label ?? '-'),
                     const SizedBox(height: 16),
                     // Tartılabilir Ürün
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+                      children: [
                         Text(
-                  'Tartılabilir Ürün',
+                          'Tartılabilir Ürün',
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey[600],
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -469,11 +498,13 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Colors.black87,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
-                ),
-              ),
-            ],
-          ),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     _buildInfoRow(
                       'Oluşturulma Tarihi',
@@ -496,37 +527,41 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     const SizedBox(height: 16),
                     // Durum
                     Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Durum',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                            color: _product?.isActive == true
-                            ? const Color(0xFF2E7D32).withOpacity(0.1)
-                            : Colors.grey[200],
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                            _product?.isActive == true ? 'Aktif' : 'Pasif',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                              color: _product?.isActive == true
-                              ? const Color(0xFF2E7D32)
-                              : Colors.grey[700],
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Durum',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: _product?.isActive == true
+                                ? const Color(0xFF2E7D32).withOpacity(0.1)
+                                : Colors.grey[200],
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            _product?.isActive == true ? 'Aktif' : 'Pasif',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: _product?.isActive == true
+                                  ? const Color(0xFF2E7D32)
+                                  : Colors.grey[700],
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
                     const SizedBox(height: 16),
                     _buildInfoRow('Kategoriler', 'Kategori yok'),
                     const SizedBox(height: 16),
@@ -535,9 +570,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       _product?.updatedAt != null
                           ? DateFormat('dd MMMM yyyy HH:mm', 'tr_TR').format(_product!.updatedAt!)
                           : '-',
-              ),
-            ],
-          ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -559,10 +594,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Muhasebe Fiyatları
           const Text(
             'Muhasebe Fiyatları',
@@ -570,10 +607,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 6),
-          
+
           // Alış Fiyatı (Net) - Satış Fiyatı (Net) - KDV Oranı
           Row(
             children: [
@@ -599,50 +638,54 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 6),
-          
+
           // Brüt Fiyatlar (Pill şeklinde)
           if (_product != null)
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
                     'Brüt Alış Fiyatı: ${((_product!.accountBuyingPrice ?? 0) * (1 + (_product!.accountTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.accountCurrency?.symbol ?? '₺'}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
                     'Brüt Satış Fiyatı: ${((_product!.accountSellingPrice ?? 0) * (1 + (_product!.accountTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.accountCurrency?.symbol ?? '₺'}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          
+              ],
+            ),
+
           const Divider(height: 24),
-          
+
           // Perakende Fiyatları
           const Text(
             'Perakende Fiyatları',
@@ -650,10 +693,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           const SizedBox(height: 6),
-          
+
           // Alış Fiyatı (Net) - Satış Fiyatı (Net) - KDV Oranı
           Row(
             children: [
@@ -679,47 +724,51 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 6),
-          
+
           // Brüt Fiyatlar (Pill şeklinde)
           if (_product != null)
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
                     'Brüt Alış Fiyatı: ${((_product!.retailBuyingPrice ?? 0) * (1 + (_product!.retailTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.retailCurrency?.symbol ?? '₺'}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
                     'Brüt Satış Fiyatı: ${((_product!.retailSellingPrice ?? 0) * (1 + (_product!.retailTaxRate?.percentage ?? 0) / 100)).toStringAsFixed(2)} ${_product!.retailCurrency?.symbol ?? '₺'}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -734,6 +783,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           style: TextStyle(
             fontSize: 13,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 6),
@@ -743,6 +794,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -819,6 +872,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     style: TextStyle(
                       fontSize: 8,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 )
@@ -826,32 +881,34 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 Flexible(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.12),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        badgeIcon ?? Icons.arrow_upward,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          badgeIcon ?? Icons.arrow_upward,
                           size: 9,
-                        color: badgeColor,
-                      ),
+                          color: badgeColor,
+                        ),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
-                        badgeText,
+                            badgeText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                            style: TextStyle(
                               fontSize: 8,
-                          fontWeight: FontWeight.w600,
-                          color: badgeColor,
+                              fontWeight: FontWeight.w600,
+                              color: badgeColor,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
                     ),
                   ),
                 ),
@@ -860,26 +917,30 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SizedBox(height: 8),
           Flexible(
             child: Text(
-            value,
+              value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: filled ? Colors.white : Colors.black87,
+                fontWeight: FontWeight.bold,
+                color: filled ? Colors.white : Colors.black87,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
             ),
-          ),
           ),
           const SizedBox(height: 2),
           Flexible(
             child: Text(
-            title,
+              title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-              color: filled ? Colors.white.withOpacity(0.87) : Colors.grey[700],
-              fontWeight: FontWeight.w600,
+                color: filled ? Colors.white.withOpacity(0.87) : Colors.grey[700],
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -950,6 +1011,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                   color: _isSalesDistribution
                                       ? Colors.white
                                       : Colors.grey[700],
+                                  fontFamily: 'Inter',
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                             ),
@@ -973,6 +1036,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                   color: _isSalesDistribution
                                       ? Colors.grey[700]
                                       : Colors.white,
+                                  fontFamily: 'Inter',
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                             ),
@@ -991,10 +1056,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               _isSalesDistribution
                   ? 'Şubelerin satış performansı karşılaştırması'
                   : 'Şubelerin stok dağılımı karşılaştırması',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
-                color: Colors.grey[600],
+                color: Color(0xFF757575),
                 fontWeight: FontWeight.w500,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1052,6 +1119,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.black87,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ],
@@ -1062,6 +1131,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ],
             ),
           ),
+          SizedBox(height: 50),
         ],
       ),
     );
@@ -1085,7 +1155,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   Future<void> _deleteProduct() async {
     BuildContext? dialogContext;
-    
+
     try {
       final productId = int.tryParse(widget.productId);
       if (productId == null) {
@@ -1138,7 +1208,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             message: 'Ürün başarıyla silindi',
             confirmLabel: 'Tamam',
           );
-          
           // Geri dön
           if (mounted) {
             if (context.canPop()) {
@@ -1169,7 +1238,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           print('Dialog kapatma hatası: $e2');
         }
       }
-      
+
       if (mounted) {
         await AppDialog.showError(
           context: context,
@@ -1181,4 +1250,3 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     }
   }
 }
-

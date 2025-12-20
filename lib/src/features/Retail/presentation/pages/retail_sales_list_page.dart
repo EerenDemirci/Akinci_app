@@ -242,13 +242,24 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                               const SizedBox(height: 16),
                               Text(
                                 _errorMessage ?? 'Bir hata oluştu',
-                                style: const TextStyle(fontSize: 16, color: Colors.grey),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey,
+                                  fontFamily: 'Inter',
+                                  letterSpacing: -0.2,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 24),
                               ElevatedButton(
                                 onPressed: _refreshSales,
-                                child: const Text('Tekrar Dene'),
+                                child: const Text(
+                                  'Tekrar Dene',
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -322,6 +333,8 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                         hintStyle: const TextStyle(
                           fontSize: 14,
                           color: Colors.grey,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                         filled: true,
                         fillColor: Colors.transparent,
@@ -382,7 +395,12 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
           ? const Center(
               child: Text(
                 'Satış bulunamadı',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
               ),
             )
           : ListView.separated(
@@ -443,6 +461,8 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -452,6 +472,8 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -461,6 +483,8 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey[600],
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -478,6 +502,8 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF2E7D32),
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -494,6 +520,8 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: _getStatusColor(sale.status),
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
@@ -505,4 +533,3 @@ class _RetailSalesListPageState extends State<RetailSalesListPage> {
     );
   }
 }
-

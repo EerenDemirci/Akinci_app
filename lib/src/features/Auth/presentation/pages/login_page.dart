@@ -130,50 +130,70 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _handleRegister() {
-    // Kayıt sayfasına yönlendirme (sonra yapılacak)
-    // context.go('/register');
+    context.go('/register');
   }
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    
     return Scaffold(
-      body: Stack(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white,
+              const Color.fromRGBO(128, 249, 136, 0.12),
+              const Color.fromRGBO(255, 244, 26, 0.10),
+              const Color.fromRGBO(128, 249, 136, 0.08),
+              Colors.white,
+            ],
+            stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+          ),
+        ),
+        child: Stack(
         children: [
-          /// Arka plan blur renkler
+            /// Arka plan blur yeşil daire
           Positioned(
-            left: -72,
-            top: 355,
+              left: -size.width * 0.3,
+              top: size.height * 0.3,
             child: Container(
-              width: 407,
-              height: 323,
+                width: size.width * 1.3,
+                height: size.height * 0.6,
               decoration: BoxDecoration(
-                color: const Color.fromRGBO(128, 249, 136, 0.2),
-                borderRadius: BorderRadius.circular(200),
+                  color: const Color.fromRGBO(128, 249, 136, 0.12),
+                  borderRadius: BorderRadius.circular(size.width),
               ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 148, sigmaY: 148),
+                  filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
                 child: Container(color: Colors.transparent),
               ),
             ),
           ),
+            /// Arka plan blur sarı daire
           Positioned(
-            left: 247,
-            top: 207,
+              right: -size.width * 0.4,
+              top: size.height * 0.15,
             child: Container(
-              width: 353,
-              height: 335,
+                width: size.width * 1.2,
+                height: size.height * 0.6,
               decoration: BoxDecoration(
-                color: const Color.fromRGBO(255, 244, 26, 0.2),
-                borderRadius: BorderRadius.circular(200),
+                  color: const Color.fromRGBO(255, 244, 26, 0.10),
+                  borderRadius: BorderRadius.circular(size.width),
               ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 148, sigmaY: 148),
+                  filter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
                 child: Container(color: Colors.transparent),
               ),
             ),
           ),
           /// Sayfa içeriği
-          SingleChildScrollView(
+            SafeArea(
+              child: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30),
               child: Column(
@@ -302,7 +322,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       TextButton(
                         onPressed: () {
-                          // Parolamı unuttum işlemi
+                          context.go('/forgot-password');
                         },
                         child: const Text(
                           "Parolamı Unuttum",
@@ -373,9 +393,11 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 30),
                 ],
               ),
+              ),
             ),
           ),
         ],
+        ),
       ),
     );
   }

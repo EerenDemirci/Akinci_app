@@ -89,10 +89,10 @@ class _AddProductPageState extends State<AddProductPage> {
     _retailBuyGrossController.text = '0';
     _retailSellNetController.text = '0';
     _retailSellGrossController.text = '0';
-    
+
     // KDV default olarak %0 KDV seç
     _selectedTaxRate = '%0 KDV';
-    
+
     // Net fiyat değiştiğinde brüt fiyatı otomatik hesapla
     _accountingBuyNetListener = () {
       if (mounted) {
@@ -114,7 +114,7 @@ class _AddProductPageState extends State<AddProductPage> {
         _calculateGrossPrice('retail', 'sell');
       }
     };
-    
+
     _accountingBuyNetController.addListener(_accountingBuyNetListener);
     _accountingSellNetController.addListener(_accountingSellNetListener);
     _retailBuyNetController.addListener(_retailBuyNetListener);
@@ -124,7 +124,7 @@ class _AddProductPageState extends State<AddProductPage> {
   // Brüt fiyat hesaplama
   void _calculateGrossPrice(String type, String priceType) {
     if (!mounted) return;
-    
+
     // KDV oranını al
     double taxRate = 0.0;
     if (_selectedTaxRate != null) {
@@ -140,11 +140,11 @@ class _AddProductPageState extends State<AddProductPage> {
         taxRate = double.tryParse(taxRateStr) ?? 0.0;
       }
     }
-    
+
     // Net fiyatı al
     double netPrice = 0.0;
     TextEditingController? grossController;
-    
+
     if (type == 'accounting' && priceType == 'buy') {
       netPrice = double.tryParse(_accountingBuyNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
       grossController = _accountingBuyGrossController;
@@ -158,13 +158,13 @@ class _AddProductPageState extends State<AddProductPage> {
       netPrice = double.tryParse(_retailSellNetController.text.trim().replaceAll(',', '.')) ?? 0.0;
       grossController = _retailSellGrossController;
     }
-    
+
     if (grossController != null) {
       // Brüt fiyat = Net fiyat * (1 + KDV/100)
       // Örnek: Net 100, KDV %1 -> 100 * (1 + 1/100) = 100 * 1.01 = 101
       final grossPrice = netPrice * (1 + taxRate / 100);
       final newGrossText = grossPrice.toStringAsFixed(2);
-      
+
       // Anlık değişiklik için direkt text'i güncelle (sadece değişmişse)
       if (grossController.text != newGrossText) {
         // Listener'ı geçici olarak kaldır (sonsuz döngüyü önlemek için)
@@ -230,7 +230,13 @@ class _AddProductPageState extends State<AddProductPage> {
     if (!_validateForm()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Lütfen zorunlu alanları doldurun'),
+          content: Text(
+            'Lütfen zorunlu alanları doldurun',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -269,19 +275,19 @@ class _AddProductPageState extends State<AddProductPage> {
         'is_weighted': _isWeighted,
         'is_active': _isActive,
         'unit_code': unitCodeValue,
-        
+
         // Muhasebe Fiyatları
         'account_buying_price': accountingBuyNet,
         'account_selling_price': accountingSellNet,
         'account_tax_rate': taxRateValue,
         'account_currency': currencyValue,
-        
+
         // Perakende Fiyatları
         'retail_buying_price': retailBuyNet,
         'retail_selling_price': retailSellNet,
         'retail_tax_rate': taxRateValue,
         'retail_currency': currencyValue,
-        
+
         // Ürün Detayları
         'gtip_code': _gtipCodeController.text.trim().isNotEmpty ? _gtipCodeController.text.trim() : null,
         'origin': _originController.text.trim().isNotEmpty ? _originController.text.trim() : null,
@@ -308,7 +314,13 @@ class _AddProductPageState extends State<AddProductPage> {
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Ürün başarıyla eklendi'),
+              content: Text(
+                'Ürün başarıyla eklendi',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -317,7 +329,13 @@ class _AddProductPageState extends State<AddProductPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result?.message ?? 'Ürün oluşturulurken bir hata oluştu'),
+              content: Text(
+                result?.message ?? 'Ürün oluşturulurken bir hata oluştu',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                ),
+              ),
               backgroundColor: Colors.red,
               duration: const Duration(seconds: 4),
             ),
@@ -328,7 +346,13 @@ class _AddProductPageState extends State<AddProductPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Hata: $e'),
+            content: Text(
+              'Hata: $e',
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -349,7 +373,7 @@ class _AddProductPageState extends State<AddProductPage> {
     _accountingSellNetController.removeListener(_accountingSellNetListener);
     _retailBuyNetController.removeListener(_retailBuyNetListener);
     _retailSellNetController.removeListener(_retailSellNetListener);
-    
+
     _productNameController.dispose();
     _skuController.dispose();
     _barcodeController.dispose();
@@ -406,43 +430,50 @@ class _AddProductPageState extends State<AddProductPage> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
-                child: _buildTabContent(),
-              ),
-            ),
-
-            // Kaydet Butonu
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: GestureDetector(
-                  onTap: _isSaving ? null : _saveProduct,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Center(
-                      child: _isSaving
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : const Text(
-                        'Kaydet',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                child: Column(
+                  children: [
+                    _buildTabContent(),
+                    
+                    const SizedBox(height: 24),
+                    
+                    // Kaydet Butonu
+                    SizedBox(
+                      width: double.infinity,
+                      child: GestureDetector(
+                        onTap: _isSaving ? null : _saveProduct,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          decoration: BoxDecoration(
+                            color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Center(
+                            child: _isSaving
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : const Text(
+                                    'Kaydet',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      fontFamily: 'Inter',
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    
+                    const SizedBox(height: 50),
+                  ],
                 ),
               ),
             ),
@@ -483,6 +514,8 @@ class _AddProductPageState extends State<AddProductPage> {
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: isSelected ? Colors.white : Colors.grey[700],
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -613,6 +646,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 16),
@@ -691,6 +726,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -699,6 +736,8 @@ class _AddProductPageState extends State<AddProductPage> {
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey[600],
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 16),
@@ -761,6 +800,8 @@ class _AddProductPageState extends State<AddProductPage> {
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF2E7D32),
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ],
@@ -815,6 +856,8 @@ class _AddProductPageState extends State<AddProductPage> {
                           color: _selectedPricingTab == PricingAddTabType.accounting
                               ? Colors.white
                               : Colors.grey[700],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -844,6 +887,8 @@ class _AddProductPageState extends State<AddProductPage> {
                           color: _selectedPricingTab == PricingAddTabType.retail
                               ? Colors.white
                               : Colors.grey[700],
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -918,6 +963,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -945,6 +992,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -978,6 +1027,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1005,6 +1056,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Colors.black87,
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1039,6 +1092,8 @@ class _AddProductPageState extends State<AddProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         if (hint != null && (hint.contains('Gümrük') || hint.contains('Menşe') || hint.contains('raf')))
@@ -1049,6 +1104,8 @@ class _AddProductPageState extends State<AddProductPage> {
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -1074,6 +1131,8 @@ class _AddProductPageState extends State<AddProductPage> {
               hintStyle: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -1084,6 +1143,8 @@ class _AddProductPageState extends State<AddProductPage> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -1103,6 +1164,8 @@ class _AddProductPageState extends State<AddProductPage> {
           style: TextStyle(
             fontSize: 12,
             color: Colors.grey[600],
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 4),
@@ -1132,6 +1195,8 @@ class _AddProductPageState extends State<AddProductPage> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -1156,6 +1221,8 @@ class _AddProductPageState extends State<AddProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         if (hint != null)
@@ -1166,6 +1233,8 @@ class _AddProductPageState extends State<AddProductPage> {
               style: TextStyle(
                 fontSize: 11,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -1193,6 +1262,8 @@ class _AddProductPageState extends State<AddProductPage> {
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[600],
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
             items: items.map((item) {
@@ -1200,7 +1271,12 @@ class _AddProductPageState extends State<AddProductPage> {
                 value: item,
                 child: Text(
                   item,
-                  style: const TextStyle(fontSize: 14),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
+                    color: Colors.black87,
+                  ),
                 ),
               );
             }).toList(),
@@ -1209,6 +1285,8 @@ class _AddProductPageState extends State<AddProductPage> {
             style: const TextStyle(
               fontSize: 14,
               color: Colors.black87,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ),
@@ -1230,6 +1308,8 @@ class _AddProductPageState extends State<AddProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Switch(
@@ -1251,6 +1331,8 @@ class _AddProductPageState extends State<AddProductPage> {
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 8),
@@ -1277,6 +1359,8 @@ class _AddProductPageState extends State<AddProductPage> {
                     hintStyle: TextStyle(
                       fontSize: 14,
                       color: Colors.grey,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
@@ -1287,6 +1371,8 @@ class _AddProductPageState extends State<AddProductPage> {
                   style: const TextStyle(
                     fontSize: 14,
                     color: Colors.black87,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ),
@@ -1320,4 +1406,3 @@ class _AddProductPageState extends State<AddProductPage> {
     );
   }
 }
-

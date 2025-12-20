@@ -147,11 +147,12 @@ class _SplashTitle extends StatelessWidget {
     return RichText(
       text: const TextSpan(
         style: TextStyle(
+          fontFamily: 'Inter',
           color: Colors.black,
           fontSize: 28,
           height: 1.25,
           letterSpacing: -0.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
         children: [
           const TextSpan(text: 'Easytrade\'de\n'),

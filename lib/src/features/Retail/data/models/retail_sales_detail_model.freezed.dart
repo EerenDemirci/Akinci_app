@@ -42,15 +42,15 @@ mixin _$RetailSalesDetailModel {
   @JsonKey(name: "formatted_sale_date")
   String get formattedSaleDate => throw _privateConstructorUsedError;
   @JsonKey(name: "subtotal_amount")
-  int get subtotalAmount => throw _privateConstructorUsedError;
+  num get subtotalAmount => throw _privateConstructorUsedError;
   @JsonKey(name: "total_discount_exclusive")
-  int get totalDiscountExclusive => throw _privateConstructorUsedError;
+  num get totalDiscountExclusive => throw _privateConstructorUsedError;
   @JsonKey(name: "total_discount_inclusive")
-  int get totalDiscountInclusive => throw _privateConstructorUsedError;
+  num get totalDiscountInclusive => throw _privateConstructorUsedError;
   @JsonKey(name: "tax_amount")
-  int get taxAmount => throw _privateConstructorUsedError;
+  num get taxAmount => throw _privateConstructorUsedError;
   @JsonKey(name: "total_amount")
-  int get totalAmount => throw _privateConstructorUsedError;
+  num get totalAmount => throw _privateConstructorUsedError;
   @JsonKey(name: "currency")
   String get currency => throw _privateConstructorUsedError;
   @JsonKey(name: "currency_label")
@@ -106,11 +106,11 @@ abstract class $RetailSalesDetailModelCopyWith<$Res> {
       @JsonKey(name: "sale_number") String saleNumber,
       @JsonKey(name: "sale_date") DateTime saleDate,
       @JsonKey(name: "formatted_sale_date") String formattedSaleDate,
-      @JsonKey(name: "subtotal_amount") int subtotalAmount,
-      @JsonKey(name: "total_discount_exclusive") int totalDiscountExclusive,
-      @JsonKey(name: "total_discount_inclusive") int totalDiscountInclusive,
-      @JsonKey(name: "tax_amount") int taxAmount,
-      @JsonKey(name: "total_amount") int totalAmount,
+      @JsonKey(name: "subtotal_amount") num subtotalAmount,
+      @JsonKey(name: "total_discount_exclusive") num totalDiscountExclusive,
+      @JsonKey(name: "total_discount_inclusive") num totalDiscountInclusive,
+      @JsonKey(name: "tax_amount") num taxAmount,
+      @JsonKey(name: "total_amount") num totalAmount,
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
@@ -219,23 +219,23 @@ class _$RetailSalesDetailModelCopyWithImpl<$Res,
       subtotalAmount: null == subtotalAmount
           ? _value.subtotalAmount
           : subtotalAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalDiscountExclusive: null == totalDiscountExclusive
           ? _value.totalDiscountExclusive
           : totalDiscountExclusive // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalDiscountInclusive: null == totalDiscountInclusive
           ? _value.totalDiscountInclusive
           : totalDiscountInclusive // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxAmount: null == taxAmount
           ? _value.taxAmount
           : taxAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalAmount: null == totalAmount
           ? _value.totalAmount
           : totalAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       currency: null == currency
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
@@ -332,11 +332,11 @@ abstract class _$$RetailSalesDetailModelImplCopyWith<$Res>
       @JsonKey(name: "sale_number") String saleNumber,
       @JsonKey(name: "sale_date") DateTime saleDate,
       @JsonKey(name: "formatted_sale_date") String formattedSaleDate,
-      @JsonKey(name: "subtotal_amount") int subtotalAmount,
-      @JsonKey(name: "total_discount_exclusive") int totalDiscountExclusive,
-      @JsonKey(name: "total_discount_inclusive") int totalDiscountInclusive,
-      @JsonKey(name: "tax_amount") int taxAmount,
-      @JsonKey(name: "total_amount") int totalAmount,
+      @JsonKey(name: "subtotal_amount") num subtotalAmount,
+      @JsonKey(name: "total_discount_exclusive") num totalDiscountExclusive,
+      @JsonKey(name: "total_discount_inclusive") num totalDiscountInclusive,
+      @JsonKey(name: "tax_amount") num taxAmount,
+      @JsonKey(name: "total_amount") num totalAmount,
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
@@ -446,23 +446,23 @@ class __$$RetailSalesDetailModelImplCopyWithImpl<$Res>
       subtotalAmount: null == subtotalAmount
           ? _value.subtotalAmount
           : subtotalAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalDiscountExclusive: null == totalDiscountExclusive
           ? _value.totalDiscountExclusive
           : totalDiscountExclusive // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalDiscountInclusive: null == totalDiscountInclusive
           ? _value.totalDiscountInclusive
           : totalDiscountInclusive // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxAmount: null == taxAmount
           ? _value.taxAmount
           : taxAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalAmount: null == totalAmount
           ? _value.totalAmount
           : totalAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       currency: null == currency
           ? _value.currency
           : currency // ignore: cast_nullable_to_non_nullable
@@ -547,8 +547,8 @@ class _$RetailSalesDetailModelImpl implements _RetailSalesDetailModel {
       @JsonKey(name: "payment_status_label") required this.paymentStatusLabel,
       @JsonKey(name: "status") required this.status,
       @JsonKey(name: "status_label") required this.statusLabel,
-      @JsonKey(name: "notes") required this.notes,
-      @JsonKey(name: "invoice_id") required this.invoiceId,
+      @JsonKey(name: "notes") this.notes,
+      @JsonKey(name: "invoice_id") this.invoiceId,
       @JsonKey(name: "items") required final List<Item> items,
       @JsonKey(name: "financial_transactions")
       required final List<FinancialTransaction> financialTransactions,
@@ -592,19 +592,19 @@ class _$RetailSalesDetailModelImpl implements _RetailSalesDetailModel {
   final String formattedSaleDate;
   @override
   @JsonKey(name: "subtotal_amount")
-  final int subtotalAmount;
+  final num subtotalAmount;
   @override
   @JsonKey(name: "total_discount_exclusive")
-  final int totalDiscountExclusive;
+  final num totalDiscountExclusive;
   @override
   @JsonKey(name: "total_discount_inclusive")
-  final int totalDiscountInclusive;
+  final num totalDiscountInclusive;
   @override
   @JsonKey(name: "tax_amount")
-  final int taxAmount;
+  final num taxAmount;
   @override
   @JsonKey(name: "total_amount")
-  final int totalAmount;
+  final num totalAmount;
   @override
   @JsonKey(name: "currency")
   final String currency;
@@ -783,13 +783,13 @@ abstract class _RetailSalesDetailModel implements RetailSalesDetailModel {
       @JsonKey(name: "sale_date") required final DateTime saleDate,
       @JsonKey(name: "formatted_sale_date")
       required final String formattedSaleDate,
-      @JsonKey(name: "subtotal_amount") required final int subtotalAmount,
+      @JsonKey(name: "subtotal_amount") required final num subtotalAmount,
       @JsonKey(name: "total_discount_exclusive")
-      required final int totalDiscountExclusive,
+      required final num totalDiscountExclusive,
       @JsonKey(name: "total_discount_inclusive")
-      required final int totalDiscountInclusive,
-      @JsonKey(name: "tax_amount") required final int taxAmount,
-      @JsonKey(name: "total_amount") required final int totalAmount,
+      required final num totalDiscountInclusive,
+      @JsonKey(name: "tax_amount") required final num taxAmount,
+      @JsonKey(name: "total_amount") required final num totalAmount,
       @JsonKey(name: "currency") required final String currency,
       @JsonKey(name: "currency_label") required final String currencyLabel,
       @JsonKey(name: "currency_symbol") required final String currencySymbol,
@@ -798,8 +798,8 @@ abstract class _RetailSalesDetailModel implements RetailSalesDetailModel {
       required final String paymentStatusLabel,
       @JsonKey(name: "status") required final String status,
       @JsonKey(name: "status_label") required final String statusLabel,
-      @JsonKey(name: "notes") required final dynamic notes,
-      @JsonKey(name: "invoice_id") required final dynamic invoiceId,
+      @JsonKey(name: "notes") final dynamic notes,
+      @JsonKey(name: "invoice_id") final dynamic invoiceId,
       @JsonKey(name: "items") required final List<Item> items,
       @JsonKey(name: "financial_transactions")
       required final List<FinancialTransaction> financialTransactions,
@@ -842,19 +842,19 @@ abstract class _RetailSalesDetailModel implements RetailSalesDetailModel {
   String get formattedSaleDate;
   @override
   @JsonKey(name: "subtotal_amount")
-  int get subtotalAmount;
+  num get subtotalAmount;
   @override
   @JsonKey(name: "total_discount_exclusive")
-  int get totalDiscountExclusive;
+  num get totalDiscountExclusive;
   @override
   @JsonKey(name: "total_discount_inclusive")
-  int get totalDiscountInclusive;
+  num get totalDiscountInclusive;
   @override
   @JsonKey(name: "tax_amount")
-  int get taxAmount;
+  num get taxAmount;
   @override
   @JsonKey(name: "total_amount")
-  int get totalAmount;
+  num get totalAmount;
   @override
   @JsonKey(name: "currency")
   String get currency;
@@ -1350,19 +1350,19 @@ mixin _$FinancialTransaction {
   @JsonKey(name: "customer_id")
   int get customerId => throw _privateConstructorUsedError;
   @JsonKey(name: "cash_box_id")
-  int get cashBoxId => throw _privateConstructorUsedError;
+  int? get cashBoxId => throw _privateConstructorUsedError;
   @JsonKey(name: "referenceable_id")
-  int get referenceableId => throw _privateConstructorUsedError;
+  int? get referenceableId => throw _privateConstructorUsedError;
   @JsonKey(name: "referenceable_type")
-  String get referenceableType => throw _privateConstructorUsedError;
+  String? get referenceableType => throw _privateConstructorUsedError;
   @JsonKey(name: "referenceable_type_label")
-  String get referenceableTypeLabel => throw _privateConstructorUsedError;
+  String? get referenceableTypeLabel => throw _privateConstructorUsedError;
   @JsonKey(name: "transaction_type")
   String get transactionType => throw _privateConstructorUsedError;
   @JsonKey(name: "transaction_type_label")
   String get transactionTypeLabel => throw _privateConstructorUsedError;
   @JsonKey(name: "transaction_type_color")
-  String get transactionTypeColor => throw _privateConstructorUsedError;
+  String? get transactionTypeColor => throw _privateConstructorUsedError;
   @JsonKey(name: "payment_method_type")
   String get paymentMethodType => throw _privateConstructorUsedError;
   @JsonKey(name: "payment_method_type_label")
@@ -1372,7 +1372,7 @@ mixin _$FinancialTransaction {
   @JsonKey(name: "payment_detailable_type")
   dynamic get paymentDetailableType => throw _privateConstructorUsedError;
   @JsonKey(name: "amount")
-  int get amount => throw _privateConstructorUsedError;
+  num get amount => throw _privateConstructorUsedError;
   @JsonKey(name: "formatted_amount")
   String get formattedAmount => throw _privateConstructorUsedError;
   @JsonKey(name: "currency")
@@ -1382,7 +1382,7 @@ mixin _$FinancialTransaction {
   @JsonKey(name: "currency_symbol")
   String get currencySymbol => throw _privateConstructorUsedError;
   @JsonKey(name: "exchange_rate")
-  int get exchangeRate => throw _privateConstructorUsedError;
+  num get exchangeRate => throw _privateConstructorUsedError;
   @JsonKey(name: "transaction_date")
   DateTime get transactionDate => throw _privateConstructorUsedError;
   @JsonKey(name: "formatted_transaction_date")
@@ -1392,7 +1392,7 @@ mixin _$FinancialTransaction {
   @JsonKey(name: "formatted_due_date")
   dynamic get formattedDueDate => throw _privateConstructorUsedError;
   @JsonKey(name: "description")
-  String get description => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
   @JsonKey(name: "reference_document_no")
   dynamic get referenceDocumentNo => throw _privateConstructorUsedError;
   @JsonKey(name: "status")
@@ -1437,29 +1437,29 @@ abstract class $FinancialTransactionCopyWith<$Res> {
       @JsonKey(name: "company_id") int companyId,
       @JsonKey(name: "branch_id") int branchId,
       @JsonKey(name: "customer_id") int customerId,
-      @JsonKey(name: "cash_box_id") int cashBoxId,
-      @JsonKey(name: "referenceable_id") int referenceableId,
-      @JsonKey(name: "referenceable_type") String referenceableType,
-      @JsonKey(name: "referenceable_type_label") String referenceableTypeLabel,
+      @JsonKey(name: "cash_box_id") int? cashBoxId,
+      @JsonKey(name: "referenceable_id") int? referenceableId,
+      @JsonKey(name: "referenceable_type") String? referenceableType,
+      @JsonKey(name: "referenceable_type_label") String? referenceableTypeLabel,
       @JsonKey(name: "transaction_type") String transactionType,
       @JsonKey(name: "transaction_type_label") String transactionTypeLabel,
-      @JsonKey(name: "transaction_type_color") String transactionTypeColor,
+      @JsonKey(name: "transaction_type_color") String? transactionTypeColor,
       @JsonKey(name: "payment_method_type") String paymentMethodType,
       @JsonKey(name: "payment_method_type_label") String paymentMethodTypeLabel,
       @JsonKey(name: "payment_detailable_id") dynamic paymentDetailableId,
       @JsonKey(name: "payment_detailable_type") dynamic paymentDetailableType,
-      @JsonKey(name: "amount") int amount,
+      @JsonKey(name: "amount") num amount,
       @JsonKey(name: "formatted_amount") String formattedAmount,
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
-      @JsonKey(name: "exchange_rate") int exchangeRate,
+      @JsonKey(name: "exchange_rate") num exchangeRate,
       @JsonKey(name: "transaction_date") DateTime transactionDate,
       @JsonKey(name: "formatted_transaction_date")
       String formattedTransactionDate,
       @JsonKey(name: "due_date") dynamic dueDate,
       @JsonKey(name: "formatted_due_date") dynamic formattedDueDate,
-      @JsonKey(name: "description") String description,
+      @JsonKey(name: "description") String? description,
       @JsonKey(name: "reference_document_no") dynamic referenceDocumentNo,
       @JsonKey(name: "status") String status,
       @JsonKey(name: "status_label") String statusLabel,
@@ -1493,13 +1493,13 @@ class _$FinancialTransactionCopyWithImpl<$Res,
     Object? companyId = null,
     Object? branchId = null,
     Object? customerId = null,
-    Object? cashBoxId = null,
-    Object? referenceableId = null,
-    Object? referenceableType = null,
-    Object? referenceableTypeLabel = null,
+    Object? cashBoxId = freezed,
+    Object? referenceableId = freezed,
+    Object? referenceableType = freezed,
+    Object? referenceableTypeLabel = freezed,
     Object? transactionType = null,
     Object? transactionTypeLabel = null,
-    Object? transactionTypeColor = null,
+    Object? transactionTypeColor = freezed,
     Object? paymentMethodType = null,
     Object? paymentMethodTypeLabel = null,
     Object? paymentDetailableId = freezed,
@@ -1514,7 +1514,7 @@ class _$FinancialTransactionCopyWithImpl<$Res,
     Object? formattedTransactionDate = null,
     Object? dueDate = freezed,
     Object? formattedDueDate = freezed,
-    Object? description = null,
+    Object? description = freezed,
     Object? referenceDocumentNo = freezed,
     Object? status = null,
     Object? statusLabel = null,
@@ -1544,22 +1544,22 @@ class _$FinancialTransactionCopyWithImpl<$Res,
           ? _value.customerId
           : customerId // ignore: cast_nullable_to_non_nullable
               as int,
-      cashBoxId: null == cashBoxId
+      cashBoxId: freezed == cashBoxId
           ? _value.cashBoxId
           : cashBoxId // ignore: cast_nullable_to_non_nullable
-              as int,
-      referenceableId: null == referenceableId
+              as int?,
+      referenceableId: freezed == referenceableId
           ? _value.referenceableId
           : referenceableId // ignore: cast_nullable_to_non_nullable
-              as int,
-      referenceableType: null == referenceableType
+              as int?,
+      referenceableType: freezed == referenceableType
           ? _value.referenceableType
           : referenceableType // ignore: cast_nullable_to_non_nullable
-              as String,
-      referenceableTypeLabel: null == referenceableTypeLabel
+              as String?,
+      referenceableTypeLabel: freezed == referenceableTypeLabel
           ? _value.referenceableTypeLabel
           : referenceableTypeLabel // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       transactionType: null == transactionType
           ? _value.transactionType
           : transactionType // ignore: cast_nullable_to_non_nullable
@@ -1568,10 +1568,10 @@ class _$FinancialTransactionCopyWithImpl<$Res,
           ? _value.transactionTypeLabel
           : transactionTypeLabel // ignore: cast_nullable_to_non_nullable
               as String,
-      transactionTypeColor: null == transactionTypeColor
+      transactionTypeColor: freezed == transactionTypeColor
           ? _value.transactionTypeColor
           : transactionTypeColor // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       paymentMethodType: null == paymentMethodType
           ? _value.paymentMethodType
           : paymentMethodType // ignore: cast_nullable_to_non_nullable
@@ -1591,7 +1591,7 @@ class _$FinancialTransactionCopyWithImpl<$Res,
       amount: null == amount
           ? _value.amount
           : amount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       formattedAmount: null == formattedAmount
           ? _value.formattedAmount
           : formattedAmount // ignore: cast_nullable_to_non_nullable
@@ -1611,7 +1611,7 @@ class _$FinancialTransactionCopyWithImpl<$Res,
       exchangeRate: null == exchangeRate
           ? _value.exchangeRate
           : exchangeRate // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       transactionDate: null == transactionDate
           ? _value.transactionDate
           : transactionDate // ignore: cast_nullable_to_non_nullable
@@ -1628,10 +1628,10 @@ class _$FinancialTransactionCopyWithImpl<$Res,
           ? _value.formattedDueDate
           : formattedDueDate // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      description: null == description
+      description: freezed == description
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       referenceDocumentNo: freezed == referenceDocumentNo
           ? _value.referenceDocumentNo
           : referenceDocumentNo // ignore: cast_nullable_to_non_nullable
@@ -1693,29 +1693,29 @@ abstract class _$$FinancialTransactionImplCopyWith<$Res>
       @JsonKey(name: "company_id") int companyId,
       @JsonKey(name: "branch_id") int branchId,
       @JsonKey(name: "customer_id") int customerId,
-      @JsonKey(name: "cash_box_id") int cashBoxId,
-      @JsonKey(name: "referenceable_id") int referenceableId,
-      @JsonKey(name: "referenceable_type") String referenceableType,
-      @JsonKey(name: "referenceable_type_label") String referenceableTypeLabel,
+      @JsonKey(name: "cash_box_id") int? cashBoxId,
+      @JsonKey(name: "referenceable_id") int? referenceableId,
+      @JsonKey(name: "referenceable_type") String? referenceableType,
+      @JsonKey(name: "referenceable_type_label") String? referenceableTypeLabel,
       @JsonKey(name: "transaction_type") String transactionType,
       @JsonKey(name: "transaction_type_label") String transactionTypeLabel,
-      @JsonKey(name: "transaction_type_color") String transactionTypeColor,
+      @JsonKey(name: "transaction_type_color") String? transactionTypeColor,
       @JsonKey(name: "payment_method_type") String paymentMethodType,
       @JsonKey(name: "payment_method_type_label") String paymentMethodTypeLabel,
       @JsonKey(name: "payment_detailable_id") dynamic paymentDetailableId,
       @JsonKey(name: "payment_detailable_type") dynamic paymentDetailableType,
-      @JsonKey(name: "amount") int amount,
+      @JsonKey(name: "amount") num amount,
       @JsonKey(name: "formatted_amount") String formattedAmount,
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
-      @JsonKey(name: "exchange_rate") int exchangeRate,
+      @JsonKey(name: "exchange_rate") num exchangeRate,
       @JsonKey(name: "transaction_date") DateTime transactionDate,
       @JsonKey(name: "formatted_transaction_date")
       String formattedTransactionDate,
       @JsonKey(name: "due_date") dynamic dueDate,
       @JsonKey(name: "formatted_due_date") dynamic formattedDueDate,
-      @JsonKey(name: "description") String description,
+      @JsonKey(name: "description") String? description,
       @JsonKey(name: "reference_document_no") dynamic referenceDocumentNo,
       @JsonKey(name: "status") String status,
       @JsonKey(name: "status_label") String statusLabel,
@@ -1746,13 +1746,13 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
     Object? companyId = null,
     Object? branchId = null,
     Object? customerId = null,
-    Object? cashBoxId = null,
-    Object? referenceableId = null,
-    Object? referenceableType = null,
-    Object? referenceableTypeLabel = null,
+    Object? cashBoxId = freezed,
+    Object? referenceableId = freezed,
+    Object? referenceableType = freezed,
+    Object? referenceableTypeLabel = freezed,
     Object? transactionType = null,
     Object? transactionTypeLabel = null,
-    Object? transactionTypeColor = null,
+    Object? transactionTypeColor = freezed,
     Object? paymentMethodType = null,
     Object? paymentMethodTypeLabel = null,
     Object? paymentDetailableId = freezed,
@@ -1767,7 +1767,7 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
     Object? formattedTransactionDate = null,
     Object? dueDate = freezed,
     Object? formattedDueDate = freezed,
-    Object? description = null,
+    Object? description = freezed,
     Object? referenceDocumentNo = freezed,
     Object? status = null,
     Object? statusLabel = null,
@@ -1797,22 +1797,22 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
           ? _value.customerId
           : customerId // ignore: cast_nullable_to_non_nullable
               as int,
-      cashBoxId: null == cashBoxId
+      cashBoxId: freezed == cashBoxId
           ? _value.cashBoxId
           : cashBoxId // ignore: cast_nullable_to_non_nullable
-              as int,
-      referenceableId: null == referenceableId
+              as int?,
+      referenceableId: freezed == referenceableId
           ? _value.referenceableId
           : referenceableId // ignore: cast_nullable_to_non_nullable
-              as int,
-      referenceableType: null == referenceableType
+              as int?,
+      referenceableType: freezed == referenceableType
           ? _value.referenceableType
           : referenceableType // ignore: cast_nullable_to_non_nullable
-              as String,
-      referenceableTypeLabel: null == referenceableTypeLabel
+              as String?,
+      referenceableTypeLabel: freezed == referenceableTypeLabel
           ? _value.referenceableTypeLabel
           : referenceableTypeLabel // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       transactionType: null == transactionType
           ? _value.transactionType
           : transactionType // ignore: cast_nullable_to_non_nullable
@@ -1821,10 +1821,10 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
           ? _value.transactionTypeLabel
           : transactionTypeLabel // ignore: cast_nullable_to_non_nullable
               as String,
-      transactionTypeColor: null == transactionTypeColor
+      transactionTypeColor: freezed == transactionTypeColor
           ? _value.transactionTypeColor
           : transactionTypeColor // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       paymentMethodType: null == paymentMethodType
           ? _value.paymentMethodType
           : paymentMethodType // ignore: cast_nullable_to_non_nullable
@@ -1844,7 +1844,7 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
       amount: null == amount
           ? _value.amount
           : amount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       formattedAmount: null == formattedAmount
           ? _value.formattedAmount
           : formattedAmount // ignore: cast_nullable_to_non_nullable
@@ -1864,7 +1864,7 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
       exchangeRate: null == exchangeRate
           ? _value.exchangeRate
           : exchangeRate // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       transactionDate: null == transactionDate
           ? _value.transactionDate
           : transactionDate // ignore: cast_nullable_to_non_nullable
@@ -1881,10 +1881,10 @@ class __$$FinancialTransactionImplCopyWithImpl<$Res>
           ? _value.formattedDueDate
           : formattedDueDate // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      description: null == description
+      description: freezed == description
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       referenceDocumentNo: freezed == referenceDocumentNo
           ? _value.referenceDocumentNo
           : referenceDocumentNo // ignore: cast_nullable_to_non_nullable
@@ -1941,22 +1941,19 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
       @JsonKey(name: "company_id") required this.companyId,
       @JsonKey(name: "branch_id") required this.branchId,
       @JsonKey(name: "customer_id") required this.customerId,
-      @JsonKey(name: "cash_box_id") required this.cashBoxId,
-      @JsonKey(name: "referenceable_id") required this.referenceableId,
-      @JsonKey(name: "referenceable_type") required this.referenceableType,
-      @JsonKey(name: "referenceable_type_label")
-      required this.referenceableTypeLabel,
+      @JsonKey(name: "cash_box_id") this.cashBoxId,
+      @JsonKey(name: "referenceable_id") this.referenceableId,
+      @JsonKey(name: "referenceable_type") this.referenceableType,
+      @JsonKey(name: "referenceable_type_label") this.referenceableTypeLabel,
       @JsonKey(name: "transaction_type") required this.transactionType,
       @JsonKey(name: "transaction_type_label")
       required this.transactionTypeLabel,
-      @JsonKey(name: "transaction_type_color")
-      required this.transactionTypeColor,
+      @JsonKey(name: "transaction_type_color") this.transactionTypeColor,
       @JsonKey(name: "payment_method_type") required this.paymentMethodType,
       @JsonKey(name: "payment_method_type_label")
       required this.paymentMethodTypeLabel,
-      @JsonKey(name: "payment_detailable_id") required this.paymentDetailableId,
-      @JsonKey(name: "payment_detailable_type")
-      required this.paymentDetailableType,
+      @JsonKey(name: "payment_detailable_id") this.paymentDetailableId,
+      @JsonKey(name: "payment_detailable_type") this.paymentDetailableType,
       @JsonKey(name: "amount") required this.amount,
       @JsonKey(name: "formatted_amount") required this.formattedAmount,
       @JsonKey(name: "currency") required this.currency,
@@ -1966,17 +1963,16 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
       @JsonKey(name: "transaction_date") required this.transactionDate,
       @JsonKey(name: "formatted_transaction_date")
       required this.formattedTransactionDate,
-      @JsonKey(name: "due_date") required this.dueDate,
-      @JsonKey(name: "formatted_due_date") required this.formattedDueDate,
-      @JsonKey(name: "description") required this.description,
-      @JsonKey(name: "reference_document_no") required this.referenceDocumentNo,
+      @JsonKey(name: "due_date") this.dueDate,
+      @JsonKey(name: "formatted_due_date") this.formattedDueDate,
+      @JsonKey(name: "description") this.description,
+      @JsonKey(name: "reference_document_no") this.referenceDocumentNo,
       @JsonKey(name: "status") required this.status,
       @JsonKey(name: "status_label") required this.statusLabel,
       @JsonKey(name: "created_by_user_id") required this.createdByUserId,
-      @JsonKey(name: "approved_by_user_id") required this.approvedByUserId,
-      @JsonKey(name: "approval_date") required this.approvalDate,
-      @JsonKey(name: "formatted_approval_date")
-      required this.formattedApprovalDate,
+      @JsonKey(name: "approved_by_user_id") this.approvedByUserId,
+      @JsonKey(name: "approval_date") this.approvalDate,
+      @JsonKey(name: "formatted_approval_date") this.formattedApprovalDate,
       @JsonKey(name: "created_at") required this.createdAt,
       @JsonKey(name: "formatted_created_at") required this.formattedCreatedAt,
       @JsonKey(name: "updated_at") required this.updatedAt,
@@ -1999,16 +1995,16 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
   final int customerId;
   @override
   @JsonKey(name: "cash_box_id")
-  final int cashBoxId;
+  final int? cashBoxId;
   @override
   @JsonKey(name: "referenceable_id")
-  final int referenceableId;
+  final int? referenceableId;
   @override
   @JsonKey(name: "referenceable_type")
-  final String referenceableType;
+  final String? referenceableType;
   @override
   @JsonKey(name: "referenceable_type_label")
-  final String referenceableTypeLabel;
+  final String? referenceableTypeLabel;
   @override
   @JsonKey(name: "transaction_type")
   final String transactionType;
@@ -2017,7 +2013,7 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
   final String transactionTypeLabel;
   @override
   @JsonKey(name: "transaction_type_color")
-  final String transactionTypeColor;
+  final String? transactionTypeColor;
   @override
   @JsonKey(name: "payment_method_type")
   final String paymentMethodType;
@@ -2032,7 +2028,7 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
   final dynamic paymentDetailableType;
   @override
   @JsonKey(name: "amount")
-  final int amount;
+  final num amount;
   @override
   @JsonKey(name: "formatted_amount")
   final String formattedAmount;
@@ -2047,7 +2043,7 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
   final String currencySymbol;
   @override
   @JsonKey(name: "exchange_rate")
-  final int exchangeRate;
+  final num exchangeRate;
   @override
   @JsonKey(name: "transaction_date")
   final DateTime transactionDate;
@@ -2062,7 +2058,7 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
   final dynamic formattedDueDate;
   @override
   @JsonKey(name: "description")
-  final String description;
+  final String? description;
   @override
   @JsonKey(name: "reference_document_no")
   final dynamic referenceDocumentNo;
@@ -2247,49 +2243,44 @@ abstract class _FinancialTransaction implements FinancialTransaction {
       @JsonKey(name: "company_id") required final int companyId,
       @JsonKey(name: "branch_id") required final int branchId,
       @JsonKey(name: "customer_id") required final int customerId,
-      @JsonKey(name: "cash_box_id") required final int cashBoxId,
-      @JsonKey(name: "referenceable_id") required final int referenceableId,
-      @JsonKey(name: "referenceable_type")
-      required final String referenceableType,
+      @JsonKey(name: "cash_box_id") final int? cashBoxId,
+      @JsonKey(name: "referenceable_id") final int? referenceableId,
+      @JsonKey(name: "referenceable_type") final String? referenceableType,
       @JsonKey(name: "referenceable_type_label")
-      required final String referenceableTypeLabel,
+      final String? referenceableTypeLabel,
       @JsonKey(name: "transaction_type") required final String transactionType,
       @JsonKey(name: "transaction_type_label")
       required final String transactionTypeLabel,
       @JsonKey(name: "transaction_type_color")
-      required final String transactionTypeColor,
+      final String? transactionTypeColor,
       @JsonKey(name: "payment_method_type")
       required final String paymentMethodType,
       @JsonKey(name: "payment_method_type_label")
       required final String paymentMethodTypeLabel,
-      @JsonKey(name: "payment_detailable_id")
-      required final dynamic paymentDetailableId,
+      @JsonKey(name: "payment_detailable_id") final dynamic paymentDetailableId,
       @JsonKey(name: "payment_detailable_type")
-      required final dynamic paymentDetailableType,
-      @JsonKey(name: "amount") required final int amount,
+      final dynamic paymentDetailableType,
+      @JsonKey(name: "amount") required final num amount,
       @JsonKey(name: "formatted_amount") required final String formattedAmount,
       @JsonKey(name: "currency") required final String currency,
       @JsonKey(name: "currency_label") required final String currencyLabel,
       @JsonKey(name: "currency_symbol") required final String currencySymbol,
-      @JsonKey(name: "exchange_rate") required final int exchangeRate,
+      @JsonKey(name: "exchange_rate") required final num exchangeRate,
       @JsonKey(name: "transaction_date")
       required final DateTime transactionDate,
       @JsonKey(name: "formatted_transaction_date")
       required final String formattedTransactionDate,
-      @JsonKey(name: "due_date") required final dynamic dueDate,
-      @JsonKey(name: "formatted_due_date")
-      required final dynamic formattedDueDate,
-      @JsonKey(name: "description") required final String description,
-      @JsonKey(name: "reference_document_no")
-      required final dynamic referenceDocumentNo,
+      @JsonKey(name: "due_date") final dynamic dueDate,
+      @JsonKey(name: "formatted_due_date") final dynamic formattedDueDate,
+      @JsonKey(name: "description") final String? description,
+      @JsonKey(name: "reference_document_no") final dynamic referenceDocumentNo,
       @JsonKey(name: "status") required final String status,
       @JsonKey(name: "status_label") required final String statusLabel,
       @JsonKey(name: "created_by_user_id") required final int createdByUserId,
-      @JsonKey(name: "approved_by_user_id")
-      required final dynamic approvedByUserId,
-      @JsonKey(name: "approval_date") required final dynamic approvalDate,
+      @JsonKey(name: "approved_by_user_id") final dynamic approvedByUserId,
+      @JsonKey(name: "approval_date") final dynamic approvalDate,
       @JsonKey(name: "formatted_approval_date")
-      required final dynamic formattedApprovalDate,
+      final dynamic formattedApprovalDate,
       @JsonKey(name: "created_at") required final DateTime createdAt,
       @JsonKey(name: "formatted_created_at")
       required final String formattedCreatedAt,
@@ -2314,16 +2305,16 @@ abstract class _FinancialTransaction implements FinancialTransaction {
   int get customerId;
   @override
   @JsonKey(name: "cash_box_id")
-  int get cashBoxId;
+  int? get cashBoxId;
   @override
   @JsonKey(name: "referenceable_id")
-  int get referenceableId;
+  int? get referenceableId;
   @override
   @JsonKey(name: "referenceable_type")
-  String get referenceableType;
+  String? get referenceableType;
   @override
   @JsonKey(name: "referenceable_type_label")
-  String get referenceableTypeLabel;
+  String? get referenceableTypeLabel;
   @override
   @JsonKey(name: "transaction_type")
   String get transactionType;
@@ -2332,7 +2323,7 @@ abstract class _FinancialTransaction implements FinancialTransaction {
   String get transactionTypeLabel;
   @override
   @JsonKey(name: "transaction_type_color")
-  String get transactionTypeColor;
+  String? get transactionTypeColor;
   @override
   @JsonKey(name: "payment_method_type")
   String get paymentMethodType;
@@ -2347,7 +2338,7 @@ abstract class _FinancialTransaction implements FinancialTransaction {
   dynamic get paymentDetailableType;
   @override
   @JsonKey(name: "amount")
-  int get amount;
+  num get amount;
   @override
   @JsonKey(name: "formatted_amount")
   String get formattedAmount;
@@ -2362,7 +2353,7 @@ abstract class _FinancialTransaction implements FinancialTransaction {
   String get currencySymbol;
   @override
   @JsonKey(name: "exchange_rate")
-  int get exchangeRate;
+  num get exchangeRate;
   @override
   @JsonKey(name: "transaction_date")
   DateTime get transactionDate;
@@ -2377,7 +2368,7 @@ abstract class _FinancialTransaction implements FinancialTransaction {
   dynamic get formattedDueDate;
   @override
   @JsonKey(name: "description")
-  String get description;
+  String? get description;
   @override
   @JsonKey(name: "reference_document_no")
   dynamic get referenceDocumentNo;
@@ -2443,27 +2434,27 @@ mixin _$Item {
   @JsonKey(name: "variation_name")
   dynamic get variationName => throw _privateConstructorUsedError;
   @JsonKey(name: "quantity")
-  int get quantity => throw _privateConstructorUsedError;
+  num get quantity => throw _privateConstructorUsedError;
   @JsonKey(name: "unit_price")
-  int get unitPrice => throw _privateConstructorUsedError;
+  num get unitPrice => throw _privateConstructorUsedError;
   @JsonKey(name: "subtotal")
-  int get subtotal => throw _privateConstructorUsedError;
+  num get subtotal => throw _privateConstructorUsedError;
   @JsonKey(name: "discount_per_unit")
-  int get discountPerUnit => throw _privateConstructorUsedError;
+  num get discountPerUnit => throw _privateConstructorUsedError;
   @JsonKey(name: "discount_type")
   String get discountType => throw _privateConstructorUsedError;
   @JsonKey(name: "total_discount")
-  int get totalDiscount => throw _privateConstructorUsedError;
+  num get totalDiscount => throw _privateConstructorUsedError;
   @JsonKey(name: "discount_amount_exclusive")
-  int get discountAmountExclusive => throw _privateConstructorUsedError;
+  num get discountAmountExclusive => throw _privateConstructorUsedError;
   @JsonKey(name: "taxable_amount")
-  int get taxableAmount => throw _privateConstructorUsedError;
+  num get taxableAmount => throw _privateConstructorUsedError;
   @JsonKey(name: "tax_rate")
-  int get taxRate => throw _privateConstructorUsedError;
+  num get taxRate => throw _privateConstructorUsedError;
   @JsonKey(name: "tax_amount")
-  int get taxAmount => throw _privateConstructorUsedError;
+  num get taxAmount => throw _privateConstructorUsedError;
   @JsonKey(name: "total_item_price")
-  int get totalItemPrice => throw _privateConstructorUsedError;
+  num get totalItemPrice => throw _privateConstructorUsedError;
 
   /// Serializes this Item to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -2488,17 +2479,17 @@ abstract class $ItemCopyWith<$Res> {
       @JsonKey(name: "product_variation") dynamic productVariation,
       @JsonKey(name: "product_name") String productName,
       @JsonKey(name: "variation_name") dynamic variationName,
-      @JsonKey(name: "quantity") int quantity,
-      @JsonKey(name: "unit_price") int unitPrice,
-      @JsonKey(name: "subtotal") int subtotal,
-      @JsonKey(name: "discount_per_unit") int discountPerUnit,
+      @JsonKey(name: "quantity") num quantity,
+      @JsonKey(name: "unit_price") num unitPrice,
+      @JsonKey(name: "subtotal") num subtotal,
+      @JsonKey(name: "discount_per_unit") num discountPerUnit,
       @JsonKey(name: "discount_type") String discountType,
-      @JsonKey(name: "total_discount") int totalDiscount,
-      @JsonKey(name: "discount_amount_exclusive") int discountAmountExclusive,
-      @JsonKey(name: "taxable_amount") int taxableAmount,
-      @JsonKey(name: "tax_rate") int taxRate,
-      @JsonKey(name: "tax_amount") int taxAmount,
-      @JsonKey(name: "total_item_price") int totalItemPrice});
+      @JsonKey(name: "total_discount") num totalDiscount,
+      @JsonKey(name: "discount_amount_exclusive") num discountAmountExclusive,
+      @JsonKey(name: "taxable_amount") num taxableAmount,
+      @JsonKey(name: "tax_rate") num taxRate,
+      @JsonKey(name: "tax_amount") num taxAmount,
+      @JsonKey(name: "total_item_price") num totalItemPrice});
 
   $ProductCopyWith<$Res> get product;
 }
@@ -2574,19 +2565,19 @@ class _$ItemCopyWithImpl<$Res, $Val extends Item>
       quantity: null == quantity
           ? _value.quantity
           : quantity // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       unitPrice: null == unitPrice
           ? _value.unitPrice
           : unitPrice // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       subtotal: null == subtotal
           ? _value.subtotal
           : subtotal // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       discountPerUnit: null == discountPerUnit
           ? _value.discountPerUnit
           : discountPerUnit // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       discountType: null == discountType
           ? _value.discountType
           : discountType // ignore: cast_nullable_to_non_nullable
@@ -2594,27 +2585,27 @@ class _$ItemCopyWithImpl<$Res, $Val extends Item>
       totalDiscount: null == totalDiscount
           ? _value.totalDiscount
           : totalDiscount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       discountAmountExclusive: null == discountAmountExclusive
           ? _value.discountAmountExclusive
           : discountAmountExclusive // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxableAmount: null == taxableAmount
           ? _value.taxableAmount
           : taxableAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxRate: null == taxRate
           ? _value.taxRate
           : taxRate // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxAmount: null == taxAmount
           ? _value.taxAmount
           : taxAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalItemPrice: null == totalItemPrice
           ? _value.totalItemPrice
           : totalItemPrice // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
     ) as $Val);
   }
 
@@ -2645,17 +2636,17 @@ abstract class _$$ItemImplCopyWith<$Res> implements $ItemCopyWith<$Res> {
       @JsonKey(name: "product_variation") dynamic productVariation,
       @JsonKey(name: "product_name") String productName,
       @JsonKey(name: "variation_name") dynamic variationName,
-      @JsonKey(name: "quantity") int quantity,
-      @JsonKey(name: "unit_price") int unitPrice,
-      @JsonKey(name: "subtotal") int subtotal,
-      @JsonKey(name: "discount_per_unit") int discountPerUnit,
+      @JsonKey(name: "quantity") num quantity,
+      @JsonKey(name: "unit_price") num unitPrice,
+      @JsonKey(name: "subtotal") num subtotal,
+      @JsonKey(name: "discount_per_unit") num discountPerUnit,
       @JsonKey(name: "discount_type") String discountType,
-      @JsonKey(name: "total_discount") int totalDiscount,
-      @JsonKey(name: "discount_amount_exclusive") int discountAmountExclusive,
-      @JsonKey(name: "taxable_amount") int taxableAmount,
-      @JsonKey(name: "tax_rate") int taxRate,
-      @JsonKey(name: "tax_amount") int taxAmount,
-      @JsonKey(name: "total_item_price") int totalItemPrice});
+      @JsonKey(name: "total_discount") num totalDiscount,
+      @JsonKey(name: "discount_amount_exclusive") num discountAmountExclusive,
+      @JsonKey(name: "taxable_amount") num taxableAmount,
+      @JsonKey(name: "tax_rate") num taxRate,
+      @JsonKey(name: "tax_amount") num taxAmount,
+      @JsonKey(name: "total_item_price") num totalItemPrice});
 
   @override
   $ProductCopyWith<$Res> get product;
@@ -2729,19 +2720,19 @@ class __$$ItemImplCopyWithImpl<$Res>
       quantity: null == quantity
           ? _value.quantity
           : quantity // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       unitPrice: null == unitPrice
           ? _value.unitPrice
           : unitPrice // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       subtotal: null == subtotal
           ? _value.subtotal
           : subtotal // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       discountPerUnit: null == discountPerUnit
           ? _value.discountPerUnit
           : discountPerUnit // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       discountType: null == discountType
           ? _value.discountType
           : discountType // ignore: cast_nullable_to_non_nullable
@@ -2749,27 +2740,27 @@ class __$$ItemImplCopyWithImpl<$Res>
       totalDiscount: null == totalDiscount
           ? _value.totalDiscount
           : totalDiscount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       discountAmountExclusive: null == discountAmountExclusive
           ? _value.discountAmountExclusive
           : discountAmountExclusive // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxableAmount: null == taxableAmount
           ? _value.taxableAmount
           : taxableAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxRate: null == taxRate
           ? _value.taxRate
           : taxRate // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       taxAmount: null == taxAmount
           ? _value.taxAmount
           : taxAmount // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       totalItemPrice: null == totalItemPrice
           ? _value.totalItemPrice
           : totalItemPrice // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
     ));
   }
 }
@@ -2782,10 +2773,10 @@ class _$ItemImpl implements _Item {
       @JsonKey(name: "sale_id") required this.saleId,
       @JsonKey(name: "product_id") required this.productId,
       @JsonKey(name: "product") required this.product,
-      @JsonKey(name: "product_variation_id") required this.productVariationId,
-      @JsonKey(name: "product_variation") required this.productVariation,
+      @JsonKey(name: "product_variation_id") this.productVariationId,
+      @JsonKey(name: "product_variation") this.productVariation,
       @JsonKey(name: "product_name") required this.productName,
-      @JsonKey(name: "variation_name") required this.variationName,
+      @JsonKey(name: "variation_name") this.variationName,
       @JsonKey(name: "quantity") required this.quantity,
       @JsonKey(name: "unit_price") required this.unitPrice,
       @JsonKey(name: "subtotal") required this.subtotal,
@@ -2828,37 +2819,37 @@ class _$ItemImpl implements _Item {
   final dynamic variationName;
   @override
   @JsonKey(name: "quantity")
-  final int quantity;
+  final num quantity;
   @override
   @JsonKey(name: "unit_price")
-  final int unitPrice;
+  final num unitPrice;
   @override
   @JsonKey(name: "subtotal")
-  final int subtotal;
+  final num subtotal;
   @override
   @JsonKey(name: "discount_per_unit")
-  final int discountPerUnit;
+  final num discountPerUnit;
   @override
   @JsonKey(name: "discount_type")
   final String discountType;
   @override
   @JsonKey(name: "total_discount")
-  final int totalDiscount;
+  final num totalDiscount;
   @override
   @JsonKey(name: "discount_amount_exclusive")
-  final int discountAmountExclusive;
+  final num discountAmountExclusive;
   @override
   @JsonKey(name: "taxable_amount")
-  final int taxableAmount;
+  final num taxableAmount;
   @override
   @JsonKey(name: "tax_rate")
-  final int taxRate;
+  final num taxRate;
   @override
   @JsonKey(name: "tax_amount")
-  final int taxAmount;
+  final num taxAmount;
   @override
   @JsonKey(name: "total_item_price")
-  final int totalItemPrice;
+  final num totalItemPrice;
 
   @override
   String toString() {
@@ -2954,25 +2945,23 @@ abstract class _Item implements Item {
       @JsonKey(name: "sale_id") required final int saleId,
       @JsonKey(name: "product_id") required final int productId,
       @JsonKey(name: "product") required final Product product,
-      @JsonKey(name: "product_variation_id")
-      required final dynamic productVariationId,
-      @JsonKey(name: "product_variation")
-      required final dynamic productVariation,
+      @JsonKey(name: "product_variation_id") final dynamic productVariationId,
+      @JsonKey(name: "product_variation") final dynamic productVariation,
       @JsonKey(name: "product_name") required final String productName,
-      @JsonKey(name: "variation_name") required final dynamic variationName,
-      @JsonKey(name: "quantity") required final int quantity,
-      @JsonKey(name: "unit_price") required final int unitPrice,
-      @JsonKey(name: "subtotal") required final int subtotal,
-      @JsonKey(name: "discount_per_unit") required final int discountPerUnit,
+      @JsonKey(name: "variation_name") final dynamic variationName,
+      @JsonKey(name: "quantity") required final num quantity,
+      @JsonKey(name: "unit_price") required final num unitPrice,
+      @JsonKey(name: "subtotal") required final num subtotal,
+      @JsonKey(name: "discount_per_unit") required final num discountPerUnit,
       @JsonKey(name: "discount_type") required final String discountType,
-      @JsonKey(name: "total_discount") required final int totalDiscount,
+      @JsonKey(name: "total_discount") required final num totalDiscount,
       @JsonKey(name: "discount_amount_exclusive")
-      required final int discountAmountExclusive,
-      @JsonKey(name: "taxable_amount") required final int taxableAmount,
-      @JsonKey(name: "tax_rate") required final int taxRate,
-      @JsonKey(name: "tax_amount") required final int taxAmount,
+      required final num discountAmountExclusive,
+      @JsonKey(name: "taxable_amount") required final num taxableAmount,
+      @JsonKey(name: "tax_rate") required final num taxRate,
+      @JsonKey(name: "tax_amount") required final num taxAmount,
       @JsonKey(name: "total_item_price")
-      required final int totalItemPrice}) = _$ItemImpl;
+      required final num totalItemPrice}) = _$ItemImpl;
 
   factory _Item.fromJson(Map<String, dynamic> json) = _$ItemImpl.fromJson;
 
@@ -3002,37 +2991,37 @@ abstract class _Item implements Item {
   dynamic get variationName;
   @override
   @JsonKey(name: "quantity")
-  int get quantity;
+  num get quantity;
   @override
   @JsonKey(name: "unit_price")
-  int get unitPrice;
+  num get unitPrice;
   @override
   @JsonKey(name: "subtotal")
-  int get subtotal;
+  num get subtotal;
   @override
   @JsonKey(name: "discount_per_unit")
-  int get discountPerUnit;
+  num get discountPerUnit;
   @override
   @JsonKey(name: "discount_type")
   String get discountType;
   @override
   @JsonKey(name: "total_discount")
-  int get totalDiscount;
+  num get totalDiscount;
   @override
   @JsonKey(name: "discount_amount_exclusive")
-  int get discountAmountExclusive;
+  num get discountAmountExclusive;
   @override
   @JsonKey(name: "taxable_amount")
-  int get taxableAmount;
+  num get taxableAmount;
   @override
   @JsonKey(name: "tax_rate")
-  int get taxRate;
+  num get taxRate;
   @override
   @JsonKey(name: "tax_amount")
-  int get taxAmount;
+  num get taxAmount;
   @override
   @JsonKey(name: "total_item_price")
-  int get totalItemPrice;
+  num get totalItemPrice;
 
   /// Create a copy of Item
   /// with the given fields replaced by the non-null parameter values.
@@ -3059,7 +3048,7 @@ mixin _$Product {
   @JsonKey(name: "is_weighted")
   bool get isWeighted => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_selling_price")
-  int get retailSellingPrice => throw _privateConstructorUsedError;
+  num get retailSellingPrice => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_tax_rate")
   String get retailTaxRate => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_tax_rate_label")
@@ -3093,7 +3082,7 @@ abstract class $ProductCopyWith<$Res> {
       @JsonKey(name: "sku") String? sku,
       @JsonKey(name: "barcode") String barcode,
       @JsonKey(name: "is_weighted") bool isWeighted,
-      @JsonKey(name: "retail_selling_price") int retailSellingPrice,
+      @JsonKey(name: "retail_selling_price") num retailSellingPrice,
       @JsonKey(name: "retail_tax_rate") String retailTaxRate,
       @JsonKey(name: "retail_tax_rate_label") String retailTaxRateLabel,
       @JsonKey(name: "retail_currency") String retailCurrency,
@@ -3154,7 +3143,7 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
       retailSellingPrice: null == retailSellingPrice
           ? _value.retailSellingPrice
           : retailSellingPrice // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       retailTaxRate: null == retailTaxRate
           ? _value.retailTaxRate
           : retailTaxRate // ignore: cast_nullable_to_non_nullable
@@ -3196,7 +3185,7 @@ abstract class _$$ProductImplCopyWith<$Res> implements $ProductCopyWith<$Res> {
       @JsonKey(name: "sku") String? sku,
       @JsonKey(name: "barcode") String barcode,
       @JsonKey(name: "is_weighted") bool isWeighted,
-      @JsonKey(name: "retail_selling_price") int retailSellingPrice,
+      @JsonKey(name: "retail_selling_price") num retailSellingPrice,
       @JsonKey(name: "retail_tax_rate") String retailTaxRate,
       @JsonKey(name: "retail_tax_rate_label") String retailTaxRateLabel,
       @JsonKey(name: "retail_currency") String retailCurrency,
@@ -3255,7 +3244,7 @@ class __$$ProductImplCopyWithImpl<$Res>
       retailSellingPrice: null == retailSellingPrice
           ? _value.retailSellingPrice
           : retailSellingPrice // ignore: cast_nullable_to_non_nullable
-              as int,
+              as num,
       retailTaxRate: null == retailTaxRate
           ? _value.retailTaxRate
           : retailTaxRate // ignore: cast_nullable_to_non_nullable
@@ -3290,7 +3279,7 @@ class _$ProductImpl implements _Product {
   const _$ProductImpl(
       {@JsonKey(name: "id") required this.id,
       @JsonKey(name: "name") required this.name,
-      @JsonKey(name: "sku") required this.sku,
+      @JsonKey(name: "sku") this.sku,
       @JsonKey(name: "barcode") required this.barcode,
       @JsonKey(name: "is_weighted") required this.isWeighted,
       @JsonKey(name: "retail_selling_price") required this.retailSellingPrice,
@@ -3321,7 +3310,7 @@ class _$ProductImpl implements _Product {
   final bool isWeighted;
   @override
   @JsonKey(name: "retail_selling_price")
-  final int retailSellingPrice;
+  final num retailSellingPrice;
   @override
   @JsonKey(name: "retail_tax_rate")
   final String retailTaxRate;
@@ -3410,11 +3399,11 @@ abstract class _Product implements Product {
   const factory _Product(
       {@JsonKey(name: "id") required final int id,
       @JsonKey(name: "name") required final String name,
-      @JsonKey(name: "sku") required final String? sku,
+      @JsonKey(name: "sku") final String? sku,
       @JsonKey(name: "barcode") required final String barcode,
       @JsonKey(name: "is_weighted") required final bool isWeighted,
       @JsonKey(name: "retail_selling_price")
-      required final int retailSellingPrice,
+      required final num retailSellingPrice,
       @JsonKey(name: "retail_tax_rate") required final String retailTaxRate,
       @JsonKey(name: "retail_tax_rate_label")
       required final String retailTaxRateLabel,
@@ -3444,7 +3433,7 @@ abstract class _Product implements Product {
   bool get isWeighted;
   @override
   @JsonKey(name: "retail_selling_price")
-  int get retailSellingPrice;
+  num get retailSellingPrice;
   @override
   @JsonKey(name: "retail_tax_rate")
   String get retailTaxRate;

@@ -121,13 +121,14 @@ class _SidebarState extends State<Sidebar> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // MENÜ Başlığı
-          const Text(
+          Text(
             'MENÜ',
-            style: TextStyle(
+            style: const TextStyle(
+              fontFamily: 'Inter',
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: Colors.black87,
-              letterSpacing: 0.5,
+              letterSpacing: 0.0001,
             ),
           ),
           // Sağ butonlar
@@ -260,12 +261,14 @@ class _SidebarState extends State<Sidebar> {
                     colorFilter: const ColorFilter.mode(Color(0xFF2E7D32), BlendMode.srcIn),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Şube Seçimi',
-                    style: TextStyle(
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87,
+                      letterSpacing: 0.0001,
                     ),
                   ),
                 ],
@@ -300,8 +303,10 @@ class _SidebarState extends State<Sidebar> {
                         child: Text(
                           _selectedBranch,
                           style: const TextStyle(
+                            fontFamily: 'Inter',
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
+                            letterSpacing: 0.0001,
                             color: Colors.black87,
                           ),
                         ),
@@ -392,8 +397,10 @@ class _SidebarState extends State<Sidebar> {
               child: Text(
                 title,
                 style: TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.0001,
                   color: isSelected
                       ? const Color(0xFF2E7D32)
                       : Colors.black87,
@@ -553,8 +560,10 @@ class _SidebarState extends State<Sidebar> {
                   child: Text(
                     title,
                     style: TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: 0.0001,
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: isExpanded
                           ? const Color(0xFF2E7D32)
                           : Colors.black87,
@@ -633,6 +642,7 @@ class _SidebarState extends State<Sidebar> {
                                     child: Text(
                                       subItem,
                                       style: const TextStyle(
+                                        fontFamily: 'Inter',
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
                                         color: Colors.black87,

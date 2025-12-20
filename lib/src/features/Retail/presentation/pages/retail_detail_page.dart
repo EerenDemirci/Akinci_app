@@ -154,6 +154,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
             SizedBox(height: AppDimensions.spacingS),
@@ -162,6 +164,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.textTertiary,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
               textAlign: TextAlign.center,
             ),
@@ -215,6 +219,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.black,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
             Text(
@@ -222,6 +228,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               style: TextStyle(
                 fontSize: 12.sp,
                 color: AppColors.black.withOpacity(0.8),
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
           ],
@@ -278,6 +286,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                         fontSize: 24.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.black,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ),
@@ -293,6 +303,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                       SizedBox(height: 4.h),
@@ -301,6 +313,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: AppColors.textSecondary,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ],
@@ -331,6 +345,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: AppColors.textSecondary,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   SizedBox(height: 8.h),
@@ -340,6 +356,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                       fontSize: 32.sp,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                   Text(
@@ -348,6 +366,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                       fontSize: 12.sp,
                       color: AppColors.success,
                       fontWeight: FontWeight.w500,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -402,6 +422,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               fontSize: 12.sp,
               fontWeight: FontWeight.w600,
               color: badgeColor,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
         ],
@@ -454,6 +476,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               fontSize: 16.sp,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
           ),
           Text(
@@ -461,6 +485,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
             style: TextStyle(
               fontSize: 11.sp,
               color: AppColors.textSecondary,
+              fontFamily: 'Inter',
+              letterSpacing: -0.2,
             ),
             textAlign: TextAlign.center,
           ),
@@ -489,6 +515,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
                 GestureDetector(
@@ -508,6 +536,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                             fontSize: 12.sp,
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         SizedBox(width: 4.w),
@@ -562,7 +592,7 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                   child: Center(
                     child: Text(
                       '📦', // Default icon since API doesn't provide image
-                      style: TextStyle(fontSize: 24.sp),
+                      style: TextStyle(fontSize: 24.sp, fontFamily: 'Inter', letterSpacing: -0.2),
                     ),
                   ),
                 ),
@@ -579,6 +609,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                       SizedBox(height: 2.h),
@@ -588,6 +620,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: AppColors.textSecondary,
+                            fontFamily: 'Inter',
+                            letterSpacing: -0.2,
                           ),
                         ),
                         SizedBox(height: 4.h),
@@ -603,6 +637,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                               fontSize: 10.sp,
                               color: AppColors.info,
                               fontWeight: FontWeight.w500,
+                              fontFamily: 'Inter',
+                              letterSpacing: -0.2,
                             ),
                           ),
                         ),
@@ -621,6 +657,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.2,
                       ),
                     ),
                     SizedBox(height: 2.h),
@@ -636,6 +674,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                           fontSize: 12.sp,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
+                          fontFamily: 'Inter',
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -676,6 +716,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
             fontSize: 14.sp,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
         Text(
@@ -683,6 +725,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           style: TextStyle(
             fontSize: 10.sp,
             color: AppColors.textSecondary,
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
           ),
         ),
       ],
@@ -706,6 +750,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
             SizedBox(height: 16.h),
@@ -741,6 +787,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColors.success,
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ],
@@ -779,6 +827,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.textSecondary,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
                 Text(
@@ -787,6 +837,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textPrimary,
+                    fontFamily: 'Inter',
+                    letterSpacing: -0.2,
                   ),
                 ),
               ],
@@ -811,7 +863,13 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           children: [
             Icon(Icons.print, color: AppColors.white),
             SizedBox(width: 12.w),
-            Text('Fiş yazdırılıyor...'),
+            Text(
+              'Fiş yazdırılıyor...',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ],
         ),
         backgroundColor: AppColors.success,
@@ -829,7 +887,13 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           children: [
             Icon(Icons.share, color: AppColors.white),
             SizedBox(width: 12.w),
-            Text('${saleDetail.saleNumber} satış bilgileri paylaşılıyor...'),
+            Text(
+              '${saleDetail.saleNumber} satış bilgileri paylaşılıyor...',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ],
         ),
         backgroundColor: AppColors.info,
@@ -870,6 +934,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
               ),
             ),
             SizedBox(height: 20.h),
@@ -904,6 +970,8 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
           fontSize: 16.sp,
           fontWeight: FontWeight.w500,
           color: isDestructive ? AppColors.error : AppColors.textPrimary,
+          fontFamily: 'Inter',
+          letterSpacing: -0.2,
         ),
       ),
       onTap: () {
@@ -917,7 +985,13 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
   void _createInvoice() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Fatura oluşturuluyor...'),
+        content: Text(
+          'Fatura oluşturuluyor...',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+          ),
+        ),
         backgroundColor: AppColors.info,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
@@ -938,12 +1012,30 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-        title: Text('Satışı İptal Et'),
-        content: Text('Bu satışı iptal etmek istediğinizden emin misiniz?'),
+        title: Text(
+          'Satışı İptal Et',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+          ),
+        ),
+        content: Text(
+          'Bu satışı iptal etmek istediğinizden emin misiniz?',
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Vazgeç'),
+            child: Text(
+              'Vazgeç',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ),
           FilledButton(
             onPressed: () {
@@ -951,7 +1043,13 @@ class _RetailDetailPageState extends State<RetailDetailPage> with TickerProvider
               // Cancel logic
             },
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text('İptal Et'),
+            child: Text(
+              'İptal Et',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                letterSpacing: -0.2,
+              ),
+            ),
           ),
         ],
       ),
