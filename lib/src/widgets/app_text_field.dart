@@ -28,7 +28,7 @@ class AppTextField extends StatefulWidget {
   final bool enabled;
 
   const AppTextField({
-    Key? key,
+    super.key,
     this.label,
     this.hint,
     this.controller,
@@ -51,7 +51,7 @@ class AppTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autovalidateMode = AutovalidateMode.onUserInteraction,
     this.enabled = true,
-  }) : super(key: key);
+  });
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();

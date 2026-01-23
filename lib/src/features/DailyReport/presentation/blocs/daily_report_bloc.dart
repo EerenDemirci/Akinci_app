@@ -13,7 +13,7 @@ part 'daily_report_bloc.freezed.dart';
 
 // DailyReport sayfası cache mekanizması - Her filtreleme için ayrı cache
 class _DailyReportCache {
-  static Map<String, DailyReportState> _cachedStateMap = {};
+  static final Map<String, DailyReportState> _cachedStateMap = {};
   static bool _isLoading = false;
 
   // Cache key oluştur (filtreleme parametrelerinden)

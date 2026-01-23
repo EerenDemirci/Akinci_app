@@ -21,8 +21,8 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool _isDarkMode = false;
-  bool _isNotificationsEnabled = true;
+  final bool _isDarkMode = false;
+  final bool _isNotificationsEnabled = true;
 
   // Renk temaları
   static const Color _systemColor = Color(0xFF2196F3); // Mavi
@@ -89,9 +89,9 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(width: 12),
           Text(
-            title,
+        title,
             style: TextStyle(
-              fontSize: 16,
+          fontSize: 16,
               fontWeight: FontWeight.w700,
               color: Colors.grey[800],
               fontFamily: 'Inter',
@@ -220,11 +220,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Container(
                   width: 36,
                   height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+          decoration: BoxDecoration(
+            color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
+            boxShadow: [
+              BoxShadow(
                         color: Colors.black.withOpacity(0.05),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
@@ -253,19 +253,19 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         _buildSettingsCard(
-          children: [
+            children: [
             _buildSettingsTile(
               icon: Icons.cloud_sync_rounded,
               iconColor: _systemColor,
               title: 'Otomatik Senkronizasyon',
               subtitle: 'Veriler otomatik olarak senkronize edilir',
-              trailing: Switch(
-                value: true,
-                onChanged: (value) {
+                trailing: Switch(
+                  value: true,
+                  onChanged: (value) {
                   _showComingSoonToast('Otomatik Senkronizasyon');
-                },
+                  },
                 activeColor: _securityColor,
-              ),
+                ),
               onTap: () => _showComingSoonToast('Otomatik Senkronizasyon'),
             ),
             _buildSettingsTile(
@@ -282,8 +282,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Icon(Icons.delete_outline_rounded, size: 20, color: Colors.red[400]),
               ),
               onTap: () {
-                _showConfirmationDialog(
-                  'Önbelleği Temizle',
+                    _showConfirmationDialog(
+                      'Önbelleği Temizle',
                   'Önbelleği temizlemek istediğinize emin misiniz? Bu işlem tüm geçici verileri silecektir.',
                   onConfirm: () {
                     // Cache temizleme işlemi
@@ -310,8 +310,8 @@ class _SettingsPageState extends State<SettingsPage> {
               trailing: Icon(Icons.chevron_right_rounded, color: Colors.grey[400], size: 24),
               onTap: () => _showComingSoonToast('Güncelleme Kontrolü'),
               showDivider: false,
-            ),
-          ],
+              ),
+            ],
         ),
       ],
     );
@@ -323,22 +323,22 @@ class _SettingsPageState extends State<SettingsPage> {
       children: [
         _buildSectionHeader('Görünüm', Icons.palette_rounded, _appearanceColor),
         _buildSettingsCard(
-          children: [
+            children: [
             _buildSettingsTile(
               icon: _isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
               iconColor: _appearanceColor,
               title: 'Karanlık Mod',
-              trailing: Switch(
-                value: _isDarkMode,
-                onChanged: (value) {
+                trailing: Switch(
+                  value: _isDarkMode,
+                  onChanged: (value) {
                   _showComingSoonToast('Karanlık Mod');
-                },
+                  },
                 activeColor: _securityColor,
               ),
               onTap: () => _showComingSoonToast('Karanlık Mod'),
               showDivider: false,
-            ),
-          ],
+              ),
+            ],
         ),
       ],
     );
@@ -350,19 +350,19 @@ class _SettingsPageState extends State<SettingsPage> {
       children: [
         _buildSectionHeader('Bildirimler', Icons.notifications_rounded, _notificationColor),
         _buildSettingsCard(
-          children: [
+            children: [
             _buildSettingsTile(
               icon: Icons.notifications_active_rounded,
               iconColor: _notificationColor,
               title: 'Bildirimler',
               subtitle: 'Uygulama bildirimlerini yönet',
-              trailing: Switch(
-                value: _isNotificationsEnabled,
-                onChanged: (value) {
+                trailing: Switch(
+                  value: _isNotificationsEnabled,
+                  onChanged: (value) {
                   _showComingSoonToast('Bildirim Ayarları');
-                },
+                  },
                 activeColor: _securityColor,
-              ),
+                ),
               onTap: () => _showComingSoonToast('Bildirim Ayarları'),
               showDivider: _isNotificationsEnabled,
             ),
@@ -381,7 +381,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => _showComingSoonToast('E-posta Bildirimleri'),
                 showDivider: false,
               ),
-          ],
+            ],
         ),
       ],
     );
@@ -400,9 +400,9 @@ class _SettingsPageState extends State<SettingsPage> {
               title: 'Sürüm',
               trailing: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
+          decoration: BoxDecoration(
                   color: _aboutColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '1.0.0',
@@ -413,9 +413,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     fontFamily: 'Inter',
                     letterSpacing: -0.2,
                   ),
-                ),
               ),
-            ),
+              ),
+          ),
             _buildSettingsTile(
               icon: Icons.privacy_tip_rounded,
               iconColor: _aboutColor,
@@ -436,7 +436,7 @@ class _SettingsPageState extends State<SettingsPage> {
               title: 'Kullanıcı Sözleşmesi',
               trailing: Icon(Icons.chevron_right_rounded, color: Colors.grey[400], size: 24),
               onTap: () => _launchUrl('https://www.easytradetr.com/user-agreement'),
-            ),
+              ),
             _buildSettingsTile(
               icon: Icons.support_agent_rounded,
               iconColor: _aboutColor,
@@ -444,8 +444,8 @@ class _SettingsPageState extends State<SettingsPage> {
               trailing: Icon(Icons.chevron_right_rounded, color: Colors.grey[400], size: 24),
               onTap: () => _launchUrl('https://www.easytradetr.com/contact'),
               showDivider: false,
-            ),
-          ],
+              ),
+            ],
         ),
       ],
     );
@@ -474,73 +474,73 @@ class _SettingsPageState extends State<SettingsPage> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            _showConfirmationDialog(
-              'Çıkış Yap',
-              'Hesabınızdan çıkış yapmak istediğinize emin misiniz?',
-              onConfirm: () async {
-                // Dialog'un kapanmasını bekle
-                await Future.delayed(const Duration(milliseconds: 100));
+        onTap: () {
+          _showConfirmationDialog(
+            'Çıkış Yap',
+            'Hesabınızdan çıkış yapmak istediğinize emin misiniz?',
+            onConfirm: () async {
+              // Dialog'un kapanmasını bekle
+              await Future.delayed(const Duration(milliseconds: 100));
+              
+              final authService = AuthService();
+              await authService.logout();
+              
+              // TÜM cache'leri temizle (güvenlik için - farklı kullanıcı verileri görünmemeli)
+              CustomerSelectionSheet.clearCustomerCache();
+              GetListHandler.clearProductCache();
+              ProductSelectionSheet.clearProductCache();
+              HomeBloc.clearCache();
+              AccountingBloc.clearCache();
+              DailyReportBloc.clearCache();
+              
+              await Config.storage.deleteAll();
+              
+              // Root navigator kullanarak login sayfasına yönlendir
+              // ShellRoute içinden çıkmak için root navigator gerekli
+              final navService = NavigationService();
+              
+              // Root navigator key üzerinden yönlendirme yap
+              if (navService.navigatorKey.currentContext != null) {
+                final rootContext = navService.navigatorKey.currentContext!;
+                final router = GoRouter.of(rootContext);
                 
-                final authService = AuthService();
-                await authService.logout();
+                // Tüm navigasyon stack'ini temizle ve login sayfasına git
+                router.go('/login');
                 
-                // TÜM cache'leri temizle (güvenlik için - farklı kullanıcı verileri görünmemeli)
-                CustomerSelectionSheet.clearCustomerCache();
-                GetListHandler.clearProductCache();
-                ProductSelectionSheet.clearProductCache();
-                HomeBloc.clearCache();
-                AccountingBloc.clearCache();
-                DailyReportBloc.clearCache();
-                
-                await Config.storage.deleteAll();
-                
-                // Root navigator kullanarak login sayfasına yönlendir
-                // ShellRoute içinden çıkmak için root navigator gerekli
-                final navService = NavigationService();
-                
-                // Root navigator key üzerinden yönlendirme yap
-                if (navService.navigatorKey.currentContext != null) {
-                  final rootContext = navService.navigatorKey.currentContext!;
-                  final router = GoRouter.of(rootContext);
-                  
-                  // Tüm navigasyon stack'ini temizle ve login sayfasına git
-                  router.go('/login');
-                  
-                  // Router'ın refresh edilmesini sağla
-                  if (rootContext.mounted) {
-                    router.refresh();
-                  }
-                } else {
-                  // Fallback: WidgetsBinding kullanarak root context'e eriş
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    final navService2 = NavigationService();
-                    if (navService2.navigatorKey.currentContext != null) {
-                      final rootContext = navService2.navigatorKey.currentContext!;
-                      GoRouter.of(rootContext).go('/login');
-                    }
-                  });
+                // Router'ın refresh edilmesini sağla
+                if (rootContext.mounted) {
+                  router.refresh();
                 }
-              },
-            );
-          },
+              } else {
+                // Fallback: WidgetsBinding kullanarak root context'e eriş
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  final navService2 = NavigationService();
+                  if (navService2.navigatorKey.currentContext != null) {
+                    final rootContext = navService2.navigatorKey.currentContext!;
+                    GoRouter.of(rootContext).go('/login');
+                  }
+                });
+              }
+            },
+          );
+        },
           child: const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.logout_rounded, color: Colors.white, size: 22),
               SizedBox(width: 10),
-              Text(
-                'Çıkış Yap',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
+            Text(
+              'Çıkış Yap',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Inter',
                   letterSpacing: -0.2,
                 ),
               ),
             ],
-          ),
+            ),
         ),
       ),
     );

@@ -1,6 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:synclist/src/core/graphql/scheme.graphql.dart';
-import 'package:flutter/material.dart';
 
 class Product {
   final String id;

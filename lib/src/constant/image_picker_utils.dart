@@ -61,7 +61,7 @@ class ImagePickerUtils {
     BuildContext? context,
   }) async {
     try {
-      final List<XFile>? images = await _picker.pickMultiImage(
+      final List<XFile> images = await _picker.pickMultiImage(
         imageQuality: imageQuality ?? 80,
       );
 

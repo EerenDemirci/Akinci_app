@@ -19,7 +19,7 @@ class AppErrorWidget extends StatelessWidget {
   final EdgeInsets? padding;
 
   const AppErrorWidget({
-    Key? key,
+    super.key,
     required this.title,
     this.message,
     this.type = ErrorType.general,
@@ -33,7 +33,7 @@ class AppErrorWidget extends StatelessWidget {
     this.titleStyle,
     this.messageStyle,
     this.padding,
-  }) : super(key: key);
+  });
 
   // Factory constructors for common error types
   factory AppErrorWidget.network({

@@ -24,7 +24,7 @@ class _SidebarState extends State<Sidebar> {
   bool _isRaporlarExpanded = false;
 
   // MOCK DATA - Seçili şube
-  String _selectedBranch = 'Ana Şube - Merkez';
+  final String _selectedBranch = 'Ana Şube - Merkez';
 
   @override
   Widget build(BuildContext context) {
@@ -660,7 +660,7 @@ class _SidebarState extends State<Sidebar> {
                           ),
                         ),
                       );
-                    }).toList(),
+                    }),
                   ],
                 )
               : const SizedBox.shrink(),

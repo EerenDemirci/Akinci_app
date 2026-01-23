@@ -171,13 +171,13 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -187,18 +187,18 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
           // Geri Butonu
           GestureDetector(
             onTap: () => context.pop(),
-            child: const Icon(Icons.arrow_back, color: Colors.black87),
+            child: const Icon(Icons.arrow_back, color: Colors.black87, size: 24),
           ),
           const SizedBox(width: 16),
           // Başlık
           const Text(
-            'İşlem Detayı',
+            'İşlem Detayları',
             style: TextStyle(
               fontFamily: 'Inter',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
               color: Colors.black87,
-              letterSpacing: -0.2,
+              letterSpacing: -0.5,
             ),
           ),
         ],
@@ -237,15 +237,15 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
                     _transactionDetail!['due_date'] as String?;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -362,13 +362,14 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
           label,
           style: TextStyle(
             fontFamily: 'Inter',
-            fontSize: 12,
-            color: Colors.grey[400],
-            fontWeight: FontWeight.w500,
-            letterSpacing: -0.2,
+            fontSize: 11,
+            color: Colors.grey[500],
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+            height: 1.2,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         value,
       ],
     );
@@ -376,19 +377,19 @@ class _FinancialTransactionDetailPageState extends State<FinancialTransactionDet
 
   Widget _buildTag(String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         text,
         style: const TextStyle(
           fontFamily: 'Inter',
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
           color: Colors.white,
-          letterSpacing: -0.2,
+          letterSpacing: 0.2,
         ),
       ),
     );

@@ -30,8 +30,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:toastification/toastification.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:url_launcher/url_launcher.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart'; // Firebase devre dışı
 
 import 'src/config/theme/app_theme.dart';
 import 'src/core/models/user_permissions_bloc.dart';
@@ -114,13 +113,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   // Handle notification taps when app is in background or terminated
   Future<void> _setupInteractedMessage() async {
-    // Get any messages which caused the application to open from
-    // a terminated state.
-    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-
-    if (initialMessage != null) {
-      _handleMessage(initialMessage);
-    }
+    // Firebase Messaging devre dışı
+    // try {
+    //   // Get any messages which caused the application to open from
+    //   // a terminated state.
+    //   RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    //   if (initialMessage != null) {
+    //     _handleMessage(initialMessage);
+    //   }
+    // } catch (e) {
+    //   debugPrint('Firebase Messaging başlatılamadı: $e');
+    // }
+    
     _appLinks.uriLinkStream.listen((uri) {
       // örnek: https://synclist.app/detail?id=42
       final id = uri.queryParameters['id'];
@@ -129,27 +133,31 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       }
     });
 
-    // Also handle any interaction when the app is in the background via a
-    // Stream listener
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
+    // Firebase Messaging devre dışı
+    // try {
+    //   FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
+    // } catch (e) {
+    //   debugPrint('Firebase Messaging listener kurulamadı: $e');
+    // }
   }
 
-  void _handleMessage(RemoteMessage message) {
-    if (message.data['isExternal'] == "false") {
-      if (message.data['viewName'] == "DreamDetail") {
-        // Navigate to dream detail page with the provided id
-        widget.routerConfig.push('/dream-detail/${message.data['relatedId']}', extra: message.data['relatedId']);
-      } else if (message.data['viewName'] == "/symbol-detail") {
-        widget.routerConfig.push('${message.data['viewName']}/${message.data['relatedId']}', extra: true);
-      } else {
-        widget.routerConfig.push('${message.data['viewName']}', extra: true);
-      }
-    } else {
-      // Handle external URLs
-      final Uri url = Uri.parse(message.data['url']);
-      launchUrl(url, mode: LaunchMode.externalApplication);
-    }
-  }
+  // Firebase Messaging devre dışı
+  // void _handleMessage(RemoteMessage message) {
+  //   if (message.data['isExternal'] == "false") {
+  //     if (message.data['viewName'] == "DreamDetail") {
+  //       // Navigate to dream detail page with the provided id
+  //       widget.routerConfig.push('/dream-detail/${message.data['relatedId']}', extra: message.data['relatedId']);
+  //     } else if (message.data['viewName'] == "/symbol-detail") {
+  //       widget.routerConfig.push('${message.data['viewName']}/${message.data['relatedId']}', extra: true);
+  //     } else {
+  //       widget.routerConfig.push('${message.data['viewName']}', extra: true);
+  //     }
+  //   } else {
+  //     // Handle external URLs
+  //     final Uri url = Uri.parse(message.data['url']);
+  //     launchUrl(url, mode: LaunchMode.externalApplication);
+  //   }
+  // }
 
   ThemeMode _themeModeFromAdaptive(AdaptiveThemeMode mode) {
     switch (mode) {

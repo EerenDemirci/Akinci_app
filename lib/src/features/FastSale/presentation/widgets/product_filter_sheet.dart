@@ -19,7 +19,7 @@ class ProductFilterSheet extends StatefulWidget {
 }
 
 class _ProductFilterSheetState extends State<ProductFilterSheet> {
-  Map<String, dynamic> _selectedFilters = {};
+  final Map<String, dynamic> _selectedFilters = {};
 
   @override
   void initState() {

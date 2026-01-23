@@ -23,9 +23,12 @@ class ListActiveEodModel with _$ListActiveEodModel {
     @JsonKey(name: "opened_by_user_id") required int openedByUserId,
     @JsonKey(name: "opened_by_user_name") required String openedByUserName,
     @JsonKey(name: "closed_by_user_id") required dynamic closedByUserId,
+    @JsonKey(name: "closed_by_user_name") dynamic closedByUserName,
     @JsonKey(name: "session_date") required DateTime sessionDate,
     @JsonKey(name: "opened_at") required DateTime openedAt,
     @JsonKey(name: "closed_at") required dynamic closedAt,
+    @JsonKey(name: "opened_at_display") String? openedAtDisplay,
+    @JsonKey(name: "closed_at_display") dynamic closedAtDisplay,
     @JsonKey(name: "status") required String status,
     @JsonKey(name: "status_label") required String statusLabel,
     @JsonKey(name: "opening_balance") required String openingBalance,
@@ -36,7 +39,7 @@ class ListActiveEodModel with _$ListActiveEodModel {
     @JsonKey(name: "calculated_cash_refunds") required String calculatedCashRefunds,
     @JsonKey(name: "calculated_card_refunds") required String calculatedCardRefunds,
     @JsonKey(name: "calculated_total_refunds") required String calculatedTotalRefunds,
-    @JsonKey(name: "expected_closing_balance") required double expectedClosingBalance,
+    @JsonKey(name: "expected_closing_balance") @Default(0.0) double expectedClosingBalance,
     @JsonKey(name: "actual_closing_balance") required dynamic actualClosingBalance,
     @JsonKey(name: "discrepancy_amount") required dynamic discrepancyAmount,
     @JsonKey(name: "total_transactions_count") required int totalTransactionsCount,
@@ -47,6 +50,8 @@ class ListActiveEodModel with _$ListActiveEodModel {
     @JsonKey(name: "currency_symbol") required String currencySymbol,
     @JsonKey(name: "created_at") required DateTime createdAt,
     @JsonKey(name: "updated_at") required DateTime updatedAt,
+    @JsonKey(name: "sales") dynamic sales,
+    @JsonKey(name: "reportDownloadUrl") String? reportDownloadUrl,
   }) = _ListActiveEodModel;
 
   factory ListActiveEodModel.fromJson(Map<String, dynamic> json) => _$ListActiveEodModelFromJson(json);
@@ -78,8 +83,8 @@ class Company with _$Company {
     @JsonKey(name: "trade_name") required dynamic tradeName,
     @JsonKey(name: "tax_number") required dynamic taxNumber,
     @JsonKey(name: "tax_office") required dynamic taxOffice,
-    @JsonKey(name: "phone") required String phone,
-    @JsonKey(name: "email") required String email,
+    @JsonKey(name: "phone") String? phone,
+    @JsonKey(name: "email") String? email,
     @JsonKey(name: "address") required dynamic address,
     @JsonKey(name: "is_active") required dynamic isActive,
   }) = _Company;

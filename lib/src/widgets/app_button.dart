@@ -23,7 +23,7 @@ class AppButton extends StatelessWidget {
   final double? fontSize;
   final FontWeight? fontWeight;
   const AppButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.type = AppButtonType.primary,
@@ -40,7 +40,7 @@ class AppButton extends StatelessWidget {
     this.textStyle,
     this.fontSize,
     this.fontWeight,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

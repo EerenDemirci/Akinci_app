@@ -76,8 +76,8 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   bool _sendNotificationOnCriticalBalance = true;
 
   // MOCK DATA - Hesaplar ve Yetkiler form verileri
-  List<BankAccountData> _bankAccounts = [];
-  List<AuthorizedPersonData> _authorizedPersons = [];
+  final List<BankAccountData> _bankAccounts = [];
+  final List<AuthorizedPersonData> _authorizedPersons = [];
   
   // MOCK DATA - Para Birimleri
   final List<String> _currencies = ['Türk Lirası', 'USD', 'EUR', 'GBP'];
@@ -85,6 +85,35 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   // Değişiklik takibi için initial değerler
   Map<String, dynamic> _initialFormValues = {};
   bool _isFormDirty = false;
+
+  // ScaffoldMessenger ile güvenli SnackBar göster
+  void _showSnackBar(String message, {Color? backgroundColor}) {
+    try {
+      if (mounted && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              message,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                color: Colors.white,
+                fontWeight: FontWeight.w500,
+                letterSpacing: -0.2,
+              ),
+            ),
+            backgroundColor: backgroundColor ?? Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      // ScaffoldMessenger bulunamazsa hata mesajını logla
+      debugPrint('⚠️ ScaffoldMessenger hatası: $e');
+      // Alternatif olarak dialog gösterebiliriz
+      if (mounted && context.mounted) {
+        _showErrorDialog(message);
+      }
+    }
+  }
 
   // Form değerlerini karşılaştır ve dirty durumunu güncelle
   void _checkFormDirty() {
@@ -824,21 +853,17 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         });
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result?.message ?? 'Müşteri bilgileri yüklenemedi'),
+          _showSnackBar(
+            result?.message ?? 'Müşteri bilgileri yüklenemedi',
               backgroundColor: Colors.red,
-            ),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Hata: $e'),
+        _showSnackBar(
+          'Hata: $e',
             backgroundColor: Colors.red,
-          ),
         );
       }
     } finally {
@@ -1167,19 +1192,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
         if (mounted) {
           if (widget.customerId != null) {
             // Düzenleme modu - başarı mesajı göster ve geri dön
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
+            _showSnackBar(
                   'Müşteri başarıyla güncellendi',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.2,
-                  ),
-                ),
                 backgroundColor: Colors.green,
-              ),
             );
             // Geri dön
             if (context.canPop()) {
@@ -1189,19 +1204,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
             // Ekleme modu - formu sıfırla
             _resetForm();
             
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
+            _showSnackBar(
                   'Müşteri başarıyla oluşturuldu',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.2,
-                  ),
-                ),
                 backgroundColor: Colors.green,
-              ),
             );
           }
         }

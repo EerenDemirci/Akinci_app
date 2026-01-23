@@ -145,7 +145,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                     (b) => b.id == selectedBranchId,
                     orElse: () => null,
                   )?.name ?? 'Tümü',
-            items: ['Tümü', ...branches.map((b) => b.name).toList()],
+            items: ['Tümü', ...branches.map((b) => b.name)],
             onChanged: (value) {
               if (value == null || value == 'Tümü') {
                 context.read<DailyReportBloc>().add(DailyReportEvent.filterByBranch(null));
@@ -198,7 +198,7 @@ class _DailyReportPageState extends State<DailyReportPage> {
                     (c) => c.id == selectedCashBoxId,
                     orElse: () => null,
                   )?.name ?? 'Tümü',
-            items: ['Tümü', ...cashBoxes.map((c) => c.name).toList()],
+            items: ['Tümü', ...cashBoxes.map((c) => c.name)],
             onChanged: (value) {
               if (value == null || value == 'Tümü') {
                 context.read<DailyReportBloc>().add(DailyReportEvent.filterByCashBox(null));
@@ -970,7 +970,7 @@ class MultiLineChartPainter extends CustomPainter {
     }
     
     // Veri içeriği değiştiğinde yeniden çiz - daha hızlı karşılaştırma
-    if (salesData.length > 0 && oldDelegate.salesData.length > 0) {
+    if (salesData.isNotEmpty && oldDelegate.salesData.isNotEmpty) {
       final salesChanged = salesData.any((e) => 
         !oldDelegate.salesData.any((old) => 
           old['value'] == e['value'] && old['day'] == e['day']
@@ -979,7 +979,7 @@ class MultiLineChartPainter extends CustomPainter {
       if (salesChanged) return true;
     }
     
-    if (returnsData.length > 0 && oldDelegate.returnsData.length > 0) {
+    if (returnsData.isNotEmpty && oldDelegate.returnsData.isNotEmpty) {
       final returnsChanged = returnsData.any((e) => 
         !oldDelegate.returnsData.any((old) => 
           old['value'] == e['value'] && old['day'] == e['day']
@@ -988,7 +988,7 @@ class MultiLineChartPainter extends CustomPainter {
       if (returnsChanged) return true;
     }
     
-    if (netData.length > 0 && oldDelegate.netData.length > 0) {
+    if (netData.isNotEmpty && oldDelegate.netData.isNotEmpty) {
       final netChanged = netData.any((e) => 
         !oldDelegate.netData.any((old) => 
           old['value'] == e['value'] && old['day'] == e['day']

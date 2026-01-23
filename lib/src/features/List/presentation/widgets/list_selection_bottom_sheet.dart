@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../gen/easy_localization_generator.dart';
-import 'list_move_bottom_sheet.dart';
 import 'list_copy_bottom_sheet.dart';
 
 class ListSelectionBottomSheet extends StatelessWidget {

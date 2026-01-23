@@ -659,7 +659,7 @@ class _CartPageState extends State<CartPage> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '${_cartDiscount.toStringAsFixed(2)}',
+                            _cartDiscount.toStringAsFixed(2),
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -751,20 +751,20 @@ class _CartPageState extends State<CartPage> {
                 }
               },
               child: Container(
-                margin: const EdgeInsets.all(16),
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2E7D32),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2E7D32).withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+              margin: const EdgeInsets.all(16),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2E7D32),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2E7D32).withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
                 child: Center(
                   child: Text(
                     'Ödemeye Geç',
@@ -1030,21 +1030,21 @@ class _CartPageState extends State<CartPage> {
                   // Klavyeyi kapat
                   FocusScope.of(context).unfocus();
                 },
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Header
-                      _buildPaymentHeader(dialogContext, setModalState),
-                      // Payment Summary
-                      _buildPaymentSummary(),
-                      // Partial Payment Toggle
-                      _buildPartialPaymentToggle(setModalState),
-                      // Payment Methods
-                      _buildPaymentMethods(setModalState),
-                      // Action Buttons
-                      _buildPaymentActionButtons(dialogContext, setModalState),
-                    ],
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Header
+                    _buildPaymentHeader(dialogContext, setModalState),
+                    // Payment Summary
+                    _buildPaymentSummary(),
+                    // Partial Payment Toggle
+                    _buildPartialPaymentToggle(setModalState),
+                    // Payment Methods
+                    _buildPaymentMethods(setModalState),
+                    // Action Buttons
+                    _buildPaymentActionButtons(dialogContext, setModalState),
+                  ],
                   ),
                 ),
               ),

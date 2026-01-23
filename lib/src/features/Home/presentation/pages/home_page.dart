@@ -211,14 +211,25 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       amounts.add((data['amount'] as num).toDouble());
     }
     
-    // Max değeri hesapla (grafik için)
-    final maxAmount = amounts.isNotEmpty 
-        ? amounts.reduce((a, b) => a > b ? a : b) * 1.2 // %20 padding
-        : 100000.0;
+    // Max değeri hesapla (grafik için) - 0 veri geldiğinde grafiğin kaybolmaması için taban değer ver
+    double baseMax = amounts.isNotEmpty
+        ? amounts.reduce((a, b) => a > b ? a : b)
+        : 0.0;
+    if (baseMax <= 0) {
+      baseMax = 1000; // boş/0 veri durumunda minimum yükseklik
+    }
+    final maxAmount = baseMax * 1.3; // %30 padding üstte
+
+    // Interval değerini hesapla
+    double interval = maxAmount / 4;
+    if (interval < 100) interval = 100.0; // En az 100 birimlik adımlar
+
+    // Para birimi sembolü
+    final currencySymbol = state.currency == 'TRY' ? '₺' : state.currency == 'USD' ? '\$' : state.currency == 'EUR' ? '€' : '₺';
 
     return Container(
-      height: 200,
-      padding: const EdgeInsets.fromLTRB(16, 30, 30, 16),
+      height: 220,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -232,7 +243,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       ),
       child: LineChart(
         LineChartData(
-          gridData: FlGridData(show: false),
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: interval,
+            getDrawingHorizontalLine: (value) {
+              return FlLine(
+                color: Colors.grey.withOpacity(0.15),
+                strokeWidth: 1,
+              );
+            },
+          ),
           titlesData: FlTitlesData(
             show: true,
             rightTitles: const AxisTitles(
@@ -244,31 +265,33 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 25,
+                reservedSize: 32,
                 interval: 1,
                 getTitlesWidget: (value, meta) {
                   final index = value.toInt();
                   if (index >= 0 && index < lastThreeMonths.length) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: index == 2 // Son ay (şu anki ay)
-                            ? const Color(0xFF2E7D32)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        lastThreeMonths[index],
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          height: 1.5,
-                          letterSpacing: 0.3,
-                          color: index == 2 ? Colors.white : Colors.grey[600],
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: index == 2 // Son ay (şu anki ay)
+                              ? const Color(0xFF2E7D32)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          lastThreeMonths[index],
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            letterSpacing: 0.2,
+                            color: index == 2 ? Colors.white : Colors.grey[600],
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     );
@@ -280,20 +303,30 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                interval: maxAmount / 4, // 4 eşit aralık
-                reservedSize: 70,
+                interval: interval,
+                reservedSize: 50,
                 getTitlesWidget: (value, meta) {
+                  if (value == 0) return const SizedBox.shrink();
                   final amount = value.toInt();
-                  final currencySymbol = state.currency == 'TRY' ? '₺' : state.currency == 'USD' ? '\$' : state.currency == 'EUR' ? '€' : '₺';
-                  return Text(
-                    '$currencySymbol${amount.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      height: 1.5,
-                      letterSpacing: 0.3,
-                      color: Colors.grey[600],
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
+                  String formattedAmount;
+                  if (amount >= 1000000) {
+                    formattedAmount = '${(amount / 1000000).toStringAsFixed(1)}M';
+                  } else if (amount >= 1000) {
+                    formattedAmount = '${(amount / 1000).toStringAsFixed(0)}K';
+                  } else {
+                    formattedAmount = amount.toString();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Text(
+                      '$currencySymbol$formattedAmount',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: Colors.grey[600],
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.right,
                     ),
                   );
                 },
@@ -313,14 +346,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 FlSpot(2, amounts.length > 2 ? amounts[2] : 0), // Şu anki ay
               ],
               isCurved: true,
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF2E7D32).withOpacity(0.3),
-                  const Color(0xFF2E7D32).withOpacity(0.1),
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
+              color: const Color(0xFF2E7D32),
               barWidth: 3,
               isStrokeCapRound: true,
               dotData: FlDotData(
@@ -642,7 +668,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ],
           ),
         );
-        }).toList(),
+        }),
         // "Daha Fazla" butonu (5'ten fazla satış varsa)
         if (sales.length > 5)
           Padding(

@@ -474,7 +474,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
   }
 
   String _formatCurrency(double amount) {
-    return '₺${amount.toStringAsFixed(2).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
+    return '${amount.toStringAsFixed(2).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')} ₺';
   }
 
   @override
@@ -584,14 +584,6 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
               child: Row(
                 children: [
                   _buildActionButton(
-                    label: 'Müşteri Sil',
-                    color: Colors.red,
-                    onTap: () {
-                      _showDeleteCustomerDialog();
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  _buildActionButton(
                     label: 'Müşteri Düzenle',
                     color: Colors.white,
                     textColor: Colors.grey[700]!,
@@ -608,7 +600,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: const Color(0xFF2E7D32),
                           width: 1,
@@ -627,6 +619,14 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                         ),
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildActionButton(
+                    label: 'Müşteri Sil',
+                    color: Colors.red,
+                    onTap: () {
+                      _showDeleteCustomerDialog();
+                    },
                   ),
                 ],
               ),
@@ -913,7 +913,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   Widget _buildBalanceCard() {
     final balance = _getBalance();
-    final isDebt = balance < 0;
+    final isDebt = balance > 0;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -1206,7 +1206,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
 
   Widget _buildTransactionHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.grey[100],
         borderRadius: BorderRadius.circular(12),
@@ -1214,49 +1214,57 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
       child: const Row(
         children: [
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Text(
-              'İşlem Numarası',
+              'İşlem Tarihi',
               style: TextStyle(
                 fontFamily: 'Inter',
                 letterSpacing: -0.2,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
               ),
             ),
           ),
+          SizedBox(width: 8),
           Expanded(
+            flex: 2,
             child: Text(
               'Durum',
               style: TextStyle(
                 fontFamily: 'Inter',
                 letterSpacing: -0.2,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
               ),
+              textAlign: TextAlign.center,
             ),
           ),
+          SizedBox(width: 8),
           Expanded(
+            flex: 2,
             child: Text(
-              'Ödeme Yöntemi',
+              'Ödeme',
               style: TextStyle(
                 fontFamily: 'Inter',
                 letterSpacing: -0.2,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
               ),
+              textAlign: TextAlign.center,
             ),
           ),
+          SizedBox(width: 8),
           Expanded(
+            flex: 2,
             child: Text(
               'Tutar',
               style: TextStyle(
                 fontFamily: 'Inter',
                 letterSpacing: -0.2,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: Colors.black87,
               ),
@@ -1271,6 +1279,10 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
   Widget _buildTransactionItem(Map<String, dynamic> transaction) {
     final transactionType = transaction['type'] as String?;
     final transactionNumber = transaction['transaction_number'] ?? transaction['sale_number'] ?? '';
+    final transactionDate = transaction['date'];
+    final formattedDate = transactionDate != null
+        ? DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(transactionDate.toString()))
+        : '-';
     final status = transaction['status'] ?? 'completed';
     final statusLabel = status == 'completed' ? 'Tamamlandı' : status == 'pending' ? 'Beklemede' : status.toString();
     final paymentMethod = transaction['payment_method'] ??
@@ -1297,7 +1309,7 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -1312,19 +1324,33 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
         child: Row(
           children: [
             Expanded(
-              flex: 2,
+              flex: 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    transactionNumber.toString(),
+                    formattedDate,
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       letterSpacing: -0.2,
-                      fontSize: 14,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '#${transactionNumber.toString()}',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      letterSpacing: -0.2,
+                      fontSize: 10,
+                      color: Colors.grey[500],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   if (transactionType == 'financial_transaction' && transaction['transaction_type_label'] != null)
                     Text(
@@ -1332,63 +1358,77 @@ class _CustomerDetailPageState extends State<CustomerDetailPage> {
                       style: TextStyle(
                         fontFamily: 'Inter',
                         letterSpacing: -0.2,
-                        fontSize: 11,
-                        color: Colors.grey[600],
+                        fontSize: 9,
+                        color: Colors.grey[500],
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             Expanded(
+              flex: 2,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
                   color: status == 'completed' ? Colors.green[100] : Colors.orange[100],
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   statusLabel,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     letterSpacing: -0.2,
-                    fontSize: 11,
+                    fontSize: 9,
                     fontWeight: FontWeight.w600,
                     color: status == 'completed' ? Colors.green[700] : Colors.orange[700],
                   ),
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             Expanded(
+              flex: 2,
               child: Text(
                 paymentMethod.toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Inter',
                   letterSpacing: -0.2,
-                  fontSize: 12,
-                  color: Colors.black87,
+                  fontSize: 10,
+                  color: Colors.grey[700],
                 ),
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: 8),
             Expanded(
+              flex: 2,
               child: Text(
                 _formatCurrency(amountValue.abs()),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   letterSpacing: -0.2,
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: isPositive ? const Color(0xFF2E7D32) : Colors.red,
                 ),
                 textAlign: TextAlign.right,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             Icon(
               Icons.chevron_right,
               color: Colors.grey[400],
-              size: 20,
+              size: 16,
             ),
           ],
         ),

@@ -413,14 +413,17 @@ class $AssetsLogoGen {
   AssetGenImage get appstore => const AssetGenImage('assets/logo/appstore.png');
 
   /// File path: assets/logo/logo.jpg
-  AssetGenImage get logo => const AssetGenImage('assets/logo/logo.jpg');
+  AssetGenImage get logoJpg => const AssetGenImage('assets/logo/logo.jpg');
+
+  /// File path: assets/logo/logo.png
+  AssetGenImage get logoPng => const AssetGenImage('assets/logo/logo.png');
 
   /// File path: assets/logo/playstore.png
   AssetGenImage get playstore =>
       const AssetGenImage('assets/logo/playstore.png');
 
   /// List of all assets
-  List<AssetGenImage> get values => [appstore, logo, playstore];
+  List<AssetGenImage> get values => [appstore, logoJpg, logoPng, playstore];
 }
 
 class $AssetsTranslationsGen {

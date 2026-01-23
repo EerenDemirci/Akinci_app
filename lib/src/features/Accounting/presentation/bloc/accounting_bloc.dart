@@ -8,7 +8,7 @@ part 'accounting_state.dart';
 
 // Accounting sayfası cache mekanizması - Her filtreleme için ayrı cache
 class _AccountingCache {
-  static Map<String, AccountingLoaded> _cachedDataMap = {};
+  static final Map<String, AccountingLoaded> _cachedDataMap = {};
   static bool _isLoading = false;
 
   // Cache key oluştur (startDate ve endDate'den)
@@ -16,7 +16,7 @@ class _AccountingCache {
     // Sadece tarih kısmını kullan (saat kısmını yok say)
     final startKey = '${startDate.year}-${startDate.month}-${startDate.day}';
     final endKey = '${endDate.year}-${endDate.month}-${endDate.day}';
-    return '${startKey}_${endKey}';
+    return '${startKey}_$endKey';
   }
 
   static AccountingLoaded? getCachedData(DateTime startDate, DateTime endDate) {

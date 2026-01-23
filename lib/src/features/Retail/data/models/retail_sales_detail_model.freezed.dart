@@ -533,13 +533,13 @@ class _$RetailSalesDetailModelImpl implements _RetailSalesDetailModel {
       @JsonKey(name: "sale_number") required this.saleNumber,
       @JsonKey(name: "sale_date") required this.saleDate,
       @JsonKey(name: "formatted_sale_date") required this.formattedSaleDate,
-      @JsonKey(name: "subtotal_amount") required this.subtotalAmount,
+      @JsonKey(name: "subtotal_amount") this.subtotalAmount = 0,
       @JsonKey(name: "total_discount_exclusive")
-      required this.totalDiscountExclusive,
+      this.totalDiscountExclusive = 0,
       @JsonKey(name: "total_discount_inclusive")
-      required this.totalDiscountInclusive,
-      @JsonKey(name: "tax_amount") required this.taxAmount,
-      @JsonKey(name: "total_amount") required this.totalAmount,
+      this.totalDiscountInclusive = 0,
+      @JsonKey(name: "tax_amount") this.taxAmount = 0,
+      @JsonKey(name: "total_amount") this.totalAmount = 0,
       @JsonKey(name: "currency") required this.currency,
       @JsonKey(name: "currency_label") required this.currencyLabel,
       @JsonKey(name: "currency_symbol") required this.currencySymbol,
@@ -783,13 +783,13 @@ abstract class _RetailSalesDetailModel implements RetailSalesDetailModel {
       @JsonKey(name: "sale_date") required final DateTime saleDate,
       @JsonKey(name: "formatted_sale_date")
       required final String formattedSaleDate,
-      @JsonKey(name: "subtotal_amount") required final num subtotalAmount,
+      @JsonKey(name: "subtotal_amount") final num subtotalAmount,
       @JsonKey(name: "total_discount_exclusive")
-      required final num totalDiscountExclusive,
+      final num totalDiscountExclusive,
       @JsonKey(name: "total_discount_inclusive")
-      required final num totalDiscountInclusive,
-      @JsonKey(name: "tax_amount") required final num taxAmount,
-      @JsonKey(name: "total_amount") required final num totalAmount,
+      final num totalDiscountInclusive,
+      @JsonKey(name: "tax_amount") final num taxAmount,
+      @JsonKey(name: "total_amount") final num totalAmount,
       @JsonKey(name: "currency") required final String currency,
       @JsonKey(name: "currency_label") required final String currencyLabel,
       @JsonKey(name: "currency_symbol") required final String currencySymbol,
@@ -912,13 +912,13 @@ mixin _$Customer {
   @JsonKey(name: "id")
   int get id => throw _privateConstructorUsedError;
   @JsonKey(name: "name")
-  String get name => throw _privateConstructorUsedError;
+  String? get name => throw _privateConstructorUsedError;
   @JsonKey(name: "trade_name")
   dynamic get tradeName => throw _privateConstructorUsedError;
   @JsonKey(name: "first_name")
-  String get firstName => throw _privateConstructorUsedError;
+  String? get firstName => throw _privateConstructorUsedError;
   @JsonKey(name: "last_name")
-  String get lastName => throw _privateConstructorUsedError;
+  String? get lastName => throw _privateConstructorUsedError;
   @JsonKey(name: "phone")
   dynamic get phone => throw _privateConstructorUsedError;
   @JsonKey(name: "type")
@@ -933,6 +933,8 @@ mixin _$Customer {
   dynamic get taxOrIdentityNumber => throw _privateConstructorUsedError;
   @JsonKey(name: "email")
   dynamic get email => throw _privateConstructorUsedError;
+  @JsonKey(name: "address")
+  dynamic get address => throw _privateConstructorUsedError;
 
   /// Serializes this Customer to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -951,17 +953,18 @@ abstract class $CustomerCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: "id") int id,
-      @JsonKey(name: "name") String name,
+      @JsonKey(name: "name") String? name,
       @JsonKey(name: "trade_name") dynamic tradeName,
-      @JsonKey(name: "first_name") String firstName,
-      @JsonKey(name: "last_name") String lastName,
+      @JsonKey(name: "first_name") String? firstName,
+      @JsonKey(name: "last_name") String? lastName,
       @JsonKey(name: "phone") dynamic phone,
       @JsonKey(name: "type") String type,
       @JsonKey(name: "type_label") String typeLabel,
       @JsonKey(name: "is_default_retail_customer") bool isDefaultRetailCustomer,
       @JsonKey(name: "full_name") String fullName,
       @JsonKey(name: "tax_or_identity_number") dynamic taxOrIdentityNumber,
-      @JsonKey(name: "email") dynamic email});
+      @JsonKey(name: "email") dynamic email,
+      @JsonKey(name: "address") dynamic address});
 }
 
 /// @nodoc
@@ -980,10 +983,10 @@ class _$CustomerCopyWithImpl<$Res, $Val extends Customer>
   @override
   $Res call({
     Object? id = null,
-    Object? name = null,
+    Object? name = freezed,
     Object? tradeName = freezed,
-    Object? firstName = null,
-    Object? lastName = null,
+    Object? firstName = freezed,
+    Object? lastName = freezed,
     Object? phone = freezed,
     Object? type = null,
     Object? typeLabel = null,
@@ -991,28 +994,29 @@ class _$CustomerCopyWithImpl<$Res, $Val extends Customer>
     Object? fullName = null,
     Object? taxOrIdentityNumber = freezed,
     Object? email = freezed,
+    Object? address = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
-      name: null == name
+      name: freezed == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       tradeName: freezed == tradeName
           ? _value.tradeName
           : tradeName // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      firstName: null == firstName
+      firstName: freezed == firstName
           ? _value.firstName
           : firstName // ignore: cast_nullable_to_non_nullable
-              as String,
-      lastName: null == lastName
+              as String?,
+      lastName: freezed == lastName
           ? _value.lastName
           : lastName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       phone: freezed == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
@@ -1041,6 +1045,10 @@ class _$CustomerCopyWithImpl<$Res, $Val extends Customer>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as dynamic,
+      address: freezed == address
+          ? _value.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as dynamic,
     ) as $Val);
   }
 }
@@ -1055,17 +1063,18 @@ abstract class _$$CustomerImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: "id") int id,
-      @JsonKey(name: "name") String name,
+      @JsonKey(name: "name") String? name,
       @JsonKey(name: "trade_name") dynamic tradeName,
-      @JsonKey(name: "first_name") String firstName,
-      @JsonKey(name: "last_name") String lastName,
+      @JsonKey(name: "first_name") String? firstName,
+      @JsonKey(name: "last_name") String? lastName,
       @JsonKey(name: "phone") dynamic phone,
       @JsonKey(name: "type") String type,
       @JsonKey(name: "type_label") String typeLabel,
       @JsonKey(name: "is_default_retail_customer") bool isDefaultRetailCustomer,
       @JsonKey(name: "full_name") String fullName,
       @JsonKey(name: "tax_or_identity_number") dynamic taxOrIdentityNumber,
-      @JsonKey(name: "email") dynamic email});
+      @JsonKey(name: "email") dynamic email,
+      @JsonKey(name: "address") dynamic address});
 }
 
 /// @nodoc
@@ -1082,10 +1091,10 @@ class __$$CustomerImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = null,
-    Object? name = null,
+    Object? name = freezed,
     Object? tradeName = freezed,
-    Object? firstName = null,
-    Object? lastName = null,
+    Object? firstName = freezed,
+    Object? lastName = freezed,
     Object? phone = freezed,
     Object? type = null,
     Object? typeLabel = null,
@@ -1093,28 +1102,29 @@ class __$$CustomerImplCopyWithImpl<$Res>
     Object? fullName = null,
     Object? taxOrIdentityNumber = freezed,
     Object? email = freezed,
+    Object? address = freezed,
   }) {
     return _then(_$CustomerImpl(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
               as int,
-      name: null == name
+      name: freezed == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       tradeName: freezed == tradeName
           ? _value.tradeName
           : tradeName // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      firstName: null == firstName
+      firstName: freezed == firstName
           ? _value.firstName
           : firstName // ignore: cast_nullable_to_non_nullable
-              as String,
-      lastName: null == lastName
+              as String?,
+      lastName: freezed == lastName
           ? _value.lastName
           : lastName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       phone: freezed == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
@@ -1143,6 +1153,10 @@ class __$$CustomerImplCopyWithImpl<$Res>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as dynamic,
+      address: freezed == address
+          ? _value.address
+          : address // ignore: cast_nullable_to_non_nullable
+              as dynamic,
     ));
   }
 }
@@ -1152,10 +1166,10 @@ class __$$CustomerImplCopyWithImpl<$Res>
 class _$CustomerImpl implements _Customer {
   const _$CustomerImpl(
       {@JsonKey(name: "id") required this.id,
-      @JsonKey(name: "name") required this.name,
+      @JsonKey(name: "name") this.name,
       @JsonKey(name: "trade_name") required this.tradeName,
-      @JsonKey(name: "first_name") required this.firstName,
-      @JsonKey(name: "last_name") required this.lastName,
+      @JsonKey(name: "first_name") this.firstName,
+      @JsonKey(name: "last_name") this.lastName,
       @JsonKey(name: "phone") required this.phone,
       @JsonKey(name: "type") required this.type,
       @JsonKey(name: "type_label") required this.typeLabel,
@@ -1164,7 +1178,8 @@ class _$CustomerImpl implements _Customer {
       @JsonKey(name: "full_name") required this.fullName,
       @JsonKey(name: "tax_or_identity_number")
       required this.taxOrIdentityNumber,
-      @JsonKey(name: "email") required this.email});
+      @JsonKey(name: "email") required this.email,
+      @JsonKey(name: "address") this.address});
 
   factory _$CustomerImpl.fromJson(Map<String, dynamic> json) =>
       _$$CustomerImplFromJson(json);
@@ -1174,16 +1189,16 @@ class _$CustomerImpl implements _Customer {
   final int id;
   @override
   @JsonKey(name: "name")
-  final String name;
+  final String? name;
   @override
   @JsonKey(name: "trade_name")
   final dynamic tradeName;
   @override
   @JsonKey(name: "first_name")
-  final String firstName;
+  final String? firstName;
   @override
   @JsonKey(name: "last_name")
-  final String lastName;
+  final String? lastName;
   @override
   @JsonKey(name: "phone")
   final dynamic phone;
@@ -1205,10 +1220,13 @@ class _$CustomerImpl implements _Customer {
   @override
   @JsonKey(name: "email")
   final dynamic email;
+  @override
+  @JsonKey(name: "address")
+  final dynamic address;
 
   @override
   String toString() {
-    return 'Customer(id: $id, name: $name, tradeName: $tradeName, firstName: $firstName, lastName: $lastName, phone: $phone, type: $type, typeLabel: $typeLabel, isDefaultRetailCustomer: $isDefaultRetailCustomer, fullName: $fullName, taxOrIdentityNumber: $taxOrIdentityNumber, email: $email)';
+    return 'Customer(id: $id, name: $name, tradeName: $tradeName, firstName: $firstName, lastName: $lastName, phone: $phone, type: $type, typeLabel: $typeLabel, isDefaultRetailCustomer: $isDefaultRetailCustomer, fullName: $fullName, taxOrIdentityNumber: $taxOrIdentityNumber, email: $email, address: $address)';
   }
 
   @override
@@ -1234,7 +1252,8 @@ class _$CustomerImpl implements _Customer {
                 other.fullName == fullName) &&
             const DeepCollectionEquality()
                 .equals(other.taxOrIdentityNumber, taxOrIdentityNumber) &&
-            const DeepCollectionEquality().equals(other.email, email));
+            const DeepCollectionEquality().equals(other.email, email) &&
+            const DeepCollectionEquality().equals(other.address, address));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1252,7 +1271,8 @@ class _$CustomerImpl implements _Customer {
       isDefaultRetailCustomer,
       fullName,
       const DeepCollectionEquality().hash(taxOrIdentityNumber),
-      const DeepCollectionEquality().hash(email));
+      const DeepCollectionEquality().hash(email),
+      const DeepCollectionEquality().hash(address));
 
   /// Create a copy of Customer
   /// with the given fields replaced by the non-null parameter values.
@@ -1273,10 +1293,10 @@ class _$CustomerImpl implements _Customer {
 abstract class _Customer implements Customer {
   const factory _Customer(
       {@JsonKey(name: "id") required final int id,
-      @JsonKey(name: "name") required final String name,
+      @JsonKey(name: "name") final String? name,
       @JsonKey(name: "trade_name") required final dynamic tradeName,
-      @JsonKey(name: "first_name") required final String firstName,
-      @JsonKey(name: "last_name") required final String lastName,
+      @JsonKey(name: "first_name") final String? firstName,
+      @JsonKey(name: "last_name") final String? lastName,
       @JsonKey(name: "phone") required final dynamic phone,
       @JsonKey(name: "type") required final String type,
       @JsonKey(name: "type_label") required final String typeLabel,
@@ -1285,7 +1305,8 @@ abstract class _Customer implements Customer {
       @JsonKey(name: "full_name") required final String fullName,
       @JsonKey(name: "tax_or_identity_number")
       required final dynamic taxOrIdentityNumber,
-      @JsonKey(name: "email") required final dynamic email}) = _$CustomerImpl;
+      @JsonKey(name: "email") required final dynamic email,
+      @JsonKey(name: "address") final dynamic address}) = _$CustomerImpl;
 
   factory _Customer.fromJson(Map<String, dynamic> json) =
       _$CustomerImpl.fromJson;
@@ -1295,16 +1316,16 @@ abstract class _Customer implements Customer {
   int get id;
   @override
   @JsonKey(name: "name")
-  String get name;
+  String? get name;
   @override
   @JsonKey(name: "trade_name")
   dynamic get tradeName;
   @override
   @JsonKey(name: "first_name")
-  String get firstName;
+  String? get firstName;
   @override
   @JsonKey(name: "last_name")
-  String get lastName;
+  String? get lastName;
   @override
   @JsonKey(name: "phone")
   dynamic get phone;
@@ -1326,6 +1347,9 @@ abstract class _Customer implements Customer {
   @override
   @JsonKey(name: "email")
   dynamic get email;
+  @override
+  @JsonKey(name: "address")
+  dynamic get address;
 
   /// Create a copy of Customer
   /// with the given fields replaced by the non-null parameter values.
@@ -1954,12 +1978,12 @@ class _$FinancialTransactionImpl implements _FinancialTransaction {
       required this.paymentMethodTypeLabel,
       @JsonKey(name: "payment_detailable_id") this.paymentDetailableId,
       @JsonKey(name: "payment_detailable_type") this.paymentDetailableType,
-      @JsonKey(name: "amount") required this.amount,
+      @JsonKey(name: "amount") this.amount = 0,
       @JsonKey(name: "formatted_amount") required this.formattedAmount,
       @JsonKey(name: "currency") required this.currency,
       @JsonKey(name: "currency_label") required this.currencyLabel,
       @JsonKey(name: "currency_symbol") required this.currencySymbol,
-      @JsonKey(name: "exchange_rate") required this.exchangeRate,
+      @JsonKey(name: "exchange_rate") this.exchangeRate = 1,
       @JsonKey(name: "transaction_date") required this.transactionDate,
       @JsonKey(name: "formatted_transaction_date")
       required this.formattedTransactionDate,
@@ -2260,12 +2284,12 @@ abstract class _FinancialTransaction implements FinancialTransaction {
       @JsonKey(name: "payment_detailable_id") final dynamic paymentDetailableId,
       @JsonKey(name: "payment_detailable_type")
       final dynamic paymentDetailableType,
-      @JsonKey(name: "amount") required final num amount,
+      @JsonKey(name: "amount") final num amount,
       @JsonKey(name: "formatted_amount") required final String formattedAmount,
       @JsonKey(name: "currency") required final String currency,
       @JsonKey(name: "currency_label") required final String currencyLabel,
       @JsonKey(name: "currency_symbol") required final String currencySymbol,
-      @JsonKey(name: "exchange_rate") required final num exchangeRate,
+      @JsonKey(name: "exchange_rate") final num exchangeRate,
       @JsonKey(name: "transaction_date")
       required final DateTime transactionDate,
       @JsonKey(name: "formatted_transaction_date")
@@ -2777,18 +2801,18 @@ class _$ItemImpl implements _Item {
       @JsonKey(name: "product_variation") this.productVariation,
       @JsonKey(name: "product_name") required this.productName,
       @JsonKey(name: "variation_name") this.variationName,
-      @JsonKey(name: "quantity") required this.quantity,
-      @JsonKey(name: "unit_price") required this.unitPrice,
-      @JsonKey(name: "subtotal") required this.subtotal,
-      @JsonKey(name: "discount_per_unit") required this.discountPerUnit,
+      @JsonKey(name: "quantity") this.quantity = 0,
+      @JsonKey(name: "unit_price") this.unitPrice = 0,
+      @JsonKey(name: "subtotal") this.subtotal = 0,
+      @JsonKey(name: "discount_per_unit") this.discountPerUnit = 0,
       @JsonKey(name: "discount_type") required this.discountType,
-      @JsonKey(name: "total_discount") required this.totalDiscount,
+      @JsonKey(name: "total_discount") this.totalDiscount = 0,
       @JsonKey(name: "discount_amount_exclusive")
-      required this.discountAmountExclusive,
-      @JsonKey(name: "taxable_amount") required this.taxableAmount,
-      @JsonKey(name: "tax_rate") required this.taxRate,
-      @JsonKey(name: "tax_amount") required this.taxAmount,
-      @JsonKey(name: "total_item_price") required this.totalItemPrice});
+      this.discountAmountExclusive = 0,
+      @JsonKey(name: "taxable_amount") this.taxableAmount = 0,
+      @JsonKey(name: "tax_rate") this.taxRate = 0,
+      @JsonKey(name: "tax_amount") this.taxAmount = 0,
+      @JsonKey(name: "total_item_price") this.totalItemPrice = 0});
 
   factory _$ItemImpl.fromJson(Map<String, dynamic> json) =>
       _$$ItemImplFromJson(json);
@@ -2949,19 +2973,19 @@ abstract class _Item implements Item {
       @JsonKey(name: "product_variation") final dynamic productVariation,
       @JsonKey(name: "product_name") required final String productName,
       @JsonKey(name: "variation_name") final dynamic variationName,
-      @JsonKey(name: "quantity") required final num quantity,
-      @JsonKey(name: "unit_price") required final num unitPrice,
-      @JsonKey(name: "subtotal") required final num subtotal,
-      @JsonKey(name: "discount_per_unit") required final num discountPerUnit,
+      @JsonKey(name: "quantity") final num quantity,
+      @JsonKey(name: "unit_price") final num unitPrice,
+      @JsonKey(name: "subtotal") final num subtotal,
+      @JsonKey(name: "discount_per_unit") final num discountPerUnit,
       @JsonKey(name: "discount_type") required final String discountType,
-      @JsonKey(name: "total_discount") required final num totalDiscount,
+      @JsonKey(name: "total_discount") final num totalDiscount,
       @JsonKey(name: "discount_amount_exclusive")
-      required final num discountAmountExclusive,
-      @JsonKey(name: "taxable_amount") required final num taxableAmount,
-      @JsonKey(name: "tax_rate") required final num taxRate,
-      @JsonKey(name: "tax_amount") required final num taxAmount,
+      final num discountAmountExclusive,
+      @JsonKey(name: "taxable_amount") final num taxableAmount,
+      @JsonKey(name: "tax_rate") final num taxRate,
+      @JsonKey(name: "tax_amount") final num taxAmount,
       @JsonKey(name: "total_item_price")
-      required final num totalItemPrice}) = _$ItemImpl;
+      final num totalItemPrice}) = _$ItemImpl;
 
   factory _Item.fromJson(Map<String, dynamic> json) = _$ItemImpl.fromJson;
 
@@ -3044,13 +3068,15 @@ mixin _$Product {
   @JsonKey(name: "sku")
   String? get sku => throw _privateConstructorUsedError;
   @JsonKey(name: "barcode")
-  String get barcode => throw _privateConstructorUsedError;
+  String? get barcode => throw _privateConstructorUsedError;
   @JsonKey(name: "is_weighted")
   bool get isWeighted => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_selling_price")
   num get retailSellingPrice => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_tax_rate")
   String get retailTaxRate => throw _privateConstructorUsedError;
+  @JsonKey(name: "retail_tax_rate_value")
+  num get retailTaxRateValue => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_tax_rate_label")
   String get retailTaxRateLabel => throw _privateConstructorUsedError;
   @JsonKey(name: "retail_currency")
@@ -3080,10 +3106,11 @@ abstract class $ProductCopyWith<$Res> {
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "name") String name,
       @JsonKey(name: "sku") String? sku,
-      @JsonKey(name: "barcode") String barcode,
+      @JsonKey(name: "barcode") String? barcode,
       @JsonKey(name: "is_weighted") bool isWeighted,
       @JsonKey(name: "retail_selling_price") num retailSellingPrice,
       @JsonKey(name: "retail_tax_rate") String retailTaxRate,
+      @JsonKey(name: "retail_tax_rate_value") num retailTaxRateValue,
       @JsonKey(name: "retail_tax_rate_label") String retailTaxRateLabel,
       @JsonKey(name: "retail_currency") String retailCurrency,
       @JsonKey(name: "retail_currency_label") String retailCurrencyLabel,
@@ -3109,10 +3136,11 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
     Object? id = null,
     Object? name = null,
     Object? sku = freezed,
-    Object? barcode = null,
+    Object? barcode = freezed,
     Object? isWeighted = null,
     Object? retailSellingPrice = null,
     Object? retailTaxRate = null,
+    Object? retailTaxRateValue = null,
     Object? retailTaxRateLabel = null,
     Object? retailCurrency = null,
     Object? retailCurrencyLabel = null,
@@ -3132,10 +3160,10 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
           ? _value.sku
           : sku // ignore: cast_nullable_to_non_nullable
               as String?,
-      barcode: null == barcode
+      barcode: freezed == barcode
           ? _value.barcode
           : barcode // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       isWeighted: null == isWeighted
           ? _value.isWeighted
           : isWeighted // ignore: cast_nullable_to_non_nullable
@@ -3148,6 +3176,10 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
           ? _value.retailTaxRate
           : retailTaxRate // ignore: cast_nullable_to_non_nullable
               as String,
+      retailTaxRateValue: null == retailTaxRateValue
+          ? _value.retailTaxRateValue
+          : retailTaxRateValue // ignore: cast_nullable_to_non_nullable
+              as num,
       retailTaxRateLabel: null == retailTaxRateLabel
           ? _value.retailTaxRateLabel
           : retailTaxRateLabel // ignore: cast_nullable_to_non_nullable
@@ -3183,10 +3215,11 @@ abstract class _$$ProductImplCopyWith<$Res> implements $ProductCopyWith<$Res> {
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "name") String name,
       @JsonKey(name: "sku") String? sku,
-      @JsonKey(name: "barcode") String barcode,
+      @JsonKey(name: "barcode") String? barcode,
       @JsonKey(name: "is_weighted") bool isWeighted,
       @JsonKey(name: "retail_selling_price") num retailSellingPrice,
       @JsonKey(name: "retail_tax_rate") String retailTaxRate,
+      @JsonKey(name: "retail_tax_rate_value") num retailTaxRateValue,
       @JsonKey(name: "retail_tax_rate_label") String retailTaxRateLabel,
       @JsonKey(name: "retail_currency") String retailCurrency,
       @JsonKey(name: "retail_currency_label") String retailCurrencyLabel,
@@ -3210,10 +3243,11 @@ class __$$ProductImplCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? sku = freezed,
-    Object? barcode = null,
+    Object? barcode = freezed,
     Object? isWeighted = null,
     Object? retailSellingPrice = null,
     Object? retailTaxRate = null,
+    Object? retailTaxRateValue = null,
     Object? retailTaxRateLabel = null,
     Object? retailCurrency = null,
     Object? retailCurrencyLabel = null,
@@ -3233,10 +3267,10 @@ class __$$ProductImplCopyWithImpl<$Res>
           ? _value.sku
           : sku // ignore: cast_nullable_to_non_nullable
               as String?,
-      barcode: null == barcode
+      barcode: freezed == barcode
           ? _value.barcode
           : barcode // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       isWeighted: null == isWeighted
           ? _value.isWeighted
           : isWeighted // ignore: cast_nullable_to_non_nullable
@@ -3249,6 +3283,10 @@ class __$$ProductImplCopyWithImpl<$Res>
           ? _value.retailTaxRate
           : retailTaxRate // ignore: cast_nullable_to_non_nullable
               as String,
+      retailTaxRateValue: null == retailTaxRateValue
+          ? _value.retailTaxRateValue
+          : retailTaxRateValue // ignore: cast_nullable_to_non_nullable
+              as num,
       retailTaxRateLabel: null == retailTaxRateLabel
           ? _value.retailTaxRateLabel
           : retailTaxRateLabel // ignore: cast_nullable_to_non_nullable
@@ -3280,10 +3318,11 @@ class _$ProductImpl implements _Product {
       {@JsonKey(name: "id") required this.id,
       @JsonKey(name: "name") required this.name,
       @JsonKey(name: "sku") this.sku,
-      @JsonKey(name: "barcode") required this.barcode,
+      @JsonKey(name: "barcode") this.barcode,
       @JsonKey(name: "is_weighted") required this.isWeighted,
-      @JsonKey(name: "retail_selling_price") required this.retailSellingPrice,
+      @JsonKey(name: "retail_selling_price") this.retailSellingPrice = 0,
       @JsonKey(name: "retail_tax_rate") required this.retailTaxRate,
+      @JsonKey(name: "retail_tax_rate_value") this.retailTaxRateValue = 0,
       @JsonKey(name: "retail_tax_rate_label") required this.retailTaxRateLabel,
       @JsonKey(name: "retail_currency") required this.retailCurrency,
       @JsonKey(name: "retail_currency_label") required this.retailCurrencyLabel,
@@ -3304,7 +3343,7 @@ class _$ProductImpl implements _Product {
   final String? sku;
   @override
   @JsonKey(name: "barcode")
-  final String barcode;
+  final String? barcode;
   @override
   @JsonKey(name: "is_weighted")
   final bool isWeighted;
@@ -3314,6 +3353,9 @@ class _$ProductImpl implements _Product {
   @override
   @JsonKey(name: "retail_tax_rate")
   final String retailTaxRate;
+  @override
+  @JsonKey(name: "retail_tax_rate_value")
+  final num retailTaxRateValue;
   @override
   @JsonKey(name: "retail_tax_rate_label")
   final String retailTaxRateLabel;
@@ -3332,7 +3374,7 @@ class _$ProductImpl implements _Product {
 
   @override
   String toString() {
-    return 'Product(id: $id, name: $name, sku: $sku, barcode: $barcode, isWeighted: $isWeighted, retailSellingPrice: $retailSellingPrice, retailTaxRate: $retailTaxRate, retailTaxRateLabel: $retailTaxRateLabel, retailCurrency: $retailCurrency, retailCurrencyLabel: $retailCurrencyLabel, unitCode: $unitCode, unitLabel: $unitLabel)';
+    return 'Product(id: $id, name: $name, sku: $sku, barcode: $barcode, isWeighted: $isWeighted, retailSellingPrice: $retailSellingPrice, retailTaxRate: $retailTaxRate, retailTaxRateValue: $retailTaxRateValue, retailTaxRateLabel: $retailTaxRateLabel, retailCurrency: $retailCurrency, retailCurrencyLabel: $retailCurrencyLabel, unitCode: $unitCode, unitLabel: $unitLabel)';
   }
 
   @override
@@ -3350,6 +3392,8 @@ class _$ProductImpl implements _Product {
                 other.retailSellingPrice == retailSellingPrice) &&
             (identical(other.retailTaxRate, retailTaxRate) ||
                 other.retailTaxRate == retailTaxRate) &&
+            (identical(other.retailTaxRateValue, retailTaxRateValue) ||
+                other.retailTaxRateValue == retailTaxRateValue) &&
             (identical(other.retailTaxRateLabel, retailTaxRateLabel) ||
                 other.retailTaxRateLabel == retailTaxRateLabel) &&
             (identical(other.retailCurrency, retailCurrency) ||
@@ -3373,6 +3417,7 @@ class _$ProductImpl implements _Product {
       isWeighted,
       retailSellingPrice,
       retailTaxRate,
+      retailTaxRateValue,
       retailTaxRateLabel,
       retailCurrency,
       retailCurrencyLabel,
@@ -3400,11 +3445,11 @@ abstract class _Product implements Product {
       {@JsonKey(name: "id") required final int id,
       @JsonKey(name: "name") required final String name,
       @JsonKey(name: "sku") final String? sku,
-      @JsonKey(name: "barcode") required final String barcode,
+      @JsonKey(name: "barcode") final String? barcode,
       @JsonKey(name: "is_weighted") required final bool isWeighted,
-      @JsonKey(name: "retail_selling_price")
-      required final num retailSellingPrice,
+      @JsonKey(name: "retail_selling_price") final num retailSellingPrice,
       @JsonKey(name: "retail_tax_rate") required final String retailTaxRate,
+      @JsonKey(name: "retail_tax_rate_value") final num retailTaxRateValue,
       @JsonKey(name: "retail_tax_rate_label")
       required final String retailTaxRateLabel,
       @JsonKey(name: "retail_currency") required final String retailCurrency,
@@ -3427,7 +3472,7 @@ abstract class _Product implements Product {
   String? get sku;
   @override
   @JsonKey(name: "barcode")
-  String get barcode;
+  String? get barcode;
   @override
   @JsonKey(name: "is_weighted")
   bool get isWeighted;
@@ -3437,6 +3482,9 @@ abstract class _Product implements Product {
   @override
   @JsonKey(name: "retail_tax_rate")
   String get retailTaxRate;
+  @override
+  @JsonKey(name: "retail_tax_rate_value")
+  num get retailTaxRateValue;
   @override
   @JsonKey(name: "retail_tax_rate_label")
   String get retailTaxRateLabel;
@@ -3676,9 +3724,9 @@ mixin _$RetailSalesDetailModelUser {
   @JsonKey(name: "email")
   String get email => throw _privateConstructorUsedError;
   @JsonKey(name: "phone_number")
-  String get phoneNumber => throw _privateConstructorUsedError;
+  String? get phoneNumber => throw _privateConstructorUsedError;
   @JsonKey(name: "avatar_url")
-  String get avatarUrl => throw _privateConstructorUsedError;
+  String? get avatarUrl => throw _privateConstructorUsedError;
   @JsonKey(name: "email_verified_at")
   dynamic get emailVerifiedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "roles")
@@ -3711,8 +3759,8 @@ abstract class $RetailSalesDetailModelUserCopyWith<$Res> {
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
-      @JsonKey(name: "phone_number") String phoneNumber,
-      @JsonKey(name: "avatar_url") String avatarUrl,
+      @JsonKey(name: "phone_number") String? phoneNumber,
+      @JsonKey(name: "avatar_url") String? avatarUrl,
       @JsonKey(name: "email_verified_at") dynamic emailVerifiedAt,
       @JsonKey(name: "roles") List<String> roles,
       @JsonKey(name: "created_at") DateTime createdAt,
@@ -3741,8 +3789,8 @@ class _$RetailSalesDetailModelUserCopyWithImpl<$Res,
     Object? id = null,
     Object? name = null,
     Object? email = null,
-    Object? phoneNumber = null,
-    Object? avatarUrl = null,
+    Object? phoneNumber = freezed,
+    Object? avatarUrl = freezed,
     Object? emailVerifiedAt = freezed,
     Object? roles = null,
     Object? createdAt = null,
@@ -3762,14 +3810,14 @@ class _$RetailSalesDetailModelUserCopyWithImpl<$Res,
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      phoneNumber: null == phoneNumber
+      phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      avatarUrl: null == avatarUrl
+              as String?,
+      avatarUrl: freezed == avatarUrl
           ? _value.avatarUrl
           : avatarUrl // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       emailVerifiedAt: freezed == emailVerifiedAt
           ? _value.emailVerifiedAt
           : emailVerifiedAt // ignore: cast_nullable_to_non_nullable
@@ -3817,8 +3865,8 @@ abstract class _$$RetailSalesDetailModelUserImplCopyWith<$Res>
       {@JsonKey(name: "id") int id,
       @JsonKey(name: "name") String name,
       @JsonKey(name: "email") String email,
-      @JsonKey(name: "phone_number") String phoneNumber,
-      @JsonKey(name: "avatar_url") String avatarUrl,
+      @JsonKey(name: "phone_number") String? phoneNumber,
+      @JsonKey(name: "avatar_url") String? avatarUrl,
       @JsonKey(name: "email_verified_at") dynamic emailVerifiedAt,
       @JsonKey(name: "roles") List<String> roles,
       @JsonKey(name: "created_at") DateTime createdAt,
@@ -3847,8 +3895,8 @@ class __$$RetailSalesDetailModelUserImplCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? email = null,
-    Object? phoneNumber = null,
-    Object? avatarUrl = null,
+    Object? phoneNumber = freezed,
+    Object? avatarUrl = freezed,
     Object? emailVerifiedAt = freezed,
     Object? roles = null,
     Object? createdAt = null,
@@ -3868,14 +3916,14 @@ class __$$RetailSalesDetailModelUserImplCopyWithImpl<$Res>
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
               as String,
-      phoneNumber: null == phoneNumber
+      phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      avatarUrl: null == avatarUrl
+              as String?,
+      avatarUrl: freezed == avatarUrl
           ? _value.avatarUrl
           : avatarUrl // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       emailVerifiedAt: freezed == emailVerifiedAt
           ? _value.emailVerifiedAt
           : emailVerifiedAt // ignore: cast_nullable_to_non_nullable
@@ -3907,8 +3955,8 @@ class _$RetailSalesDetailModelUserImpl implements _RetailSalesDetailModelUser {
       {@JsonKey(name: "id") required this.id,
       @JsonKey(name: "name") required this.name,
       @JsonKey(name: "email") required this.email,
-      @JsonKey(name: "phone_number") required this.phoneNumber,
-      @JsonKey(name: "avatar_url") required this.avatarUrl,
+      @JsonKey(name: "phone_number") this.phoneNumber,
+      @JsonKey(name: "avatar_url") this.avatarUrl,
       @JsonKey(name: "email_verified_at") required this.emailVerifiedAt,
       @JsonKey(name: "roles") required final List<String> roles,
       @JsonKey(name: "created_at") required this.createdAt,
@@ -3931,10 +3979,10 @@ class _$RetailSalesDetailModelUserImpl implements _RetailSalesDetailModelUser {
   final String email;
   @override
   @JsonKey(name: "phone_number")
-  final String phoneNumber;
+  final String? phoneNumber;
   @override
   @JsonKey(name: "avatar_url")
-  final String avatarUrl;
+  final String? avatarUrl;
   @override
   @JsonKey(name: "email_verified_at")
   final dynamic emailVerifiedAt;
@@ -4022,8 +4070,8 @@ abstract class _RetailSalesDetailModelUser
           {@JsonKey(name: "id") required final int id,
           @JsonKey(name: "name") required final String name,
           @JsonKey(name: "email") required final String email,
-          @JsonKey(name: "phone_number") required final String phoneNumber,
-          @JsonKey(name: "avatar_url") required final String avatarUrl,
+          @JsonKey(name: "phone_number") final String? phoneNumber,
+          @JsonKey(name: "avatar_url") final String? avatarUrl,
           @JsonKey(name: "email_verified_at")
           required final dynamic emailVerifiedAt,
           @JsonKey(name: "roles") required final List<String> roles,
@@ -4046,10 +4094,10 @@ abstract class _RetailSalesDetailModelUser
   String get email;
   @override
   @JsonKey(name: "phone_number")
-  String get phoneNumber;
+  String? get phoneNumber;
   @override
   @JsonKey(name: "avatar_url")
-  String get avatarUrl;
+  String? get avatarUrl;
   @override
   @JsonKey(name: "email_verified_at")
   dynamic get emailVerifiedAt;
@@ -4091,9 +4139,9 @@ mixin _$Company {
   @JsonKey(name: "tax_office")
   dynamic get taxOffice => throw _privateConstructorUsedError;
   @JsonKey(name: "phone")
-  String get phone => throw _privateConstructorUsedError;
+  String? get phone => throw _privateConstructorUsedError;
   @JsonKey(name: "email")
-  String get email => throw _privateConstructorUsedError;
+  String? get email => throw _privateConstructorUsedError;
   @JsonKey(name: "address")
   dynamic get address => throw _privateConstructorUsedError;
   @JsonKey(name: "is_active")
@@ -4119,8 +4167,8 @@ abstract class $CompanyCopyWith<$Res> {
       @JsonKey(name: "trade_name") dynamic tradeName,
       @JsonKey(name: "tax_number") dynamic taxNumber,
       @JsonKey(name: "tax_office") dynamic taxOffice,
-      @JsonKey(name: "phone") String phone,
-      @JsonKey(name: "email") String email,
+      @JsonKey(name: "phone") String? phone,
+      @JsonKey(name: "email") String? email,
       @JsonKey(name: "address") dynamic address,
       @JsonKey(name: "is_active") dynamic isActive});
 }
@@ -4145,8 +4193,8 @@ class _$CompanyCopyWithImpl<$Res, $Val extends Company>
     Object? tradeName = freezed,
     Object? taxNumber = freezed,
     Object? taxOffice = freezed,
-    Object? phone = null,
-    Object? email = null,
+    Object? phone = freezed,
+    Object? email = freezed,
     Object? address = freezed,
     Object? isActive = freezed,
   }) {
@@ -4171,14 +4219,14 @@ class _$CompanyCopyWithImpl<$Res, $Val extends Company>
           ? _value.taxOffice
           : taxOffice // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      phone: null == phone
+      phone: freezed == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
-              as String,
-      email: null == email
+              as String?,
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -4204,8 +4252,8 @@ abstract class _$$CompanyImplCopyWith<$Res> implements $CompanyCopyWith<$Res> {
       @JsonKey(name: "trade_name") dynamic tradeName,
       @JsonKey(name: "tax_number") dynamic taxNumber,
       @JsonKey(name: "tax_office") dynamic taxOffice,
-      @JsonKey(name: "phone") String phone,
-      @JsonKey(name: "email") String email,
+      @JsonKey(name: "phone") String? phone,
+      @JsonKey(name: "email") String? email,
       @JsonKey(name: "address") dynamic address,
       @JsonKey(name: "is_active") dynamic isActive});
 }
@@ -4228,8 +4276,8 @@ class __$$CompanyImplCopyWithImpl<$Res>
     Object? tradeName = freezed,
     Object? taxNumber = freezed,
     Object? taxOffice = freezed,
-    Object? phone = null,
-    Object? email = null,
+    Object? phone = freezed,
+    Object? email = freezed,
     Object? address = freezed,
     Object? isActive = freezed,
   }) {
@@ -4254,14 +4302,14 @@ class __$$CompanyImplCopyWithImpl<$Res>
           ? _value.taxOffice
           : taxOffice // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      phone: null == phone
+      phone: freezed == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
-              as String,
-      email: null == email
+              as String?,
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -4283,8 +4331,8 @@ class _$CompanyImpl implements _Company {
       @JsonKey(name: "trade_name") required this.tradeName,
       @JsonKey(name: "tax_number") required this.taxNumber,
       @JsonKey(name: "tax_office") required this.taxOffice,
-      @JsonKey(name: "phone") required this.phone,
-      @JsonKey(name: "email") required this.email,
+      @JsonKey(name: "phone") this.phone,
+      @JsonKey(name: "email") this.email,
       @JsonKey(name: "address") required this.address,
       @JsonKey(name: "is_active") required this.isActive});
 
@@ -4308,10 +4356,10 @@ class _$CompanyImpl implements _Company {
   final dynamic taxOffice;
   @override
   @JsonKey(name: "phone")
-  final String phone;
+  final String? phone;
   @override
   @JsonKey(name: "email")
-  final String email;
+  final String? email;
   @override
   @JsonKey(name: "address")
   final dynamic address;
@@ -4377,8 +4425,8 @@ abstract class _Company implements Company {
           @JsonKey(name: "trade_name") required final dynamic tradeName,
           @JsonKey(name: "tax_number") required final dynamic taxNumber,
           @JsonKey(name: "tax_office") required final dynamic taxOffice,
-          @JsonKey(name: "phone") required final String phone,
-          @JsonKey(name: "email") required final String email,
+          @JsonKey(name: "phone") final String? phone,
+          @JsonKey(name: "email") final String? email,
           @JsonKey(name: "address") required final dynamic address,
           @JsonKey(name: "is_active") required final dynamic isActive}) =
       _$CompanyImpl;
@@ -4402,10 +4450,10 @@ abstract class _Company implements Company {
   dynamic get taxOffice;
   @override
   @JsonKey(name: "phone")
-  String get phone;
+  String? get phone;
   @override
   @JsonKey(name: "email")
-  String get email;
+  String? get email;
   @override
   @JsonKey(name: "address")
   dynamic get address;

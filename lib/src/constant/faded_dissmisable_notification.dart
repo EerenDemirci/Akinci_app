@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:toastification/toastification.dart';
 
 class FadeDismissible extends StatefulWidget {
-  const FadeDismissible({
+  const FadeDismissible({super.key, 
     required this.item,
     required this.pauseOnHover,
     this.onDismissed,

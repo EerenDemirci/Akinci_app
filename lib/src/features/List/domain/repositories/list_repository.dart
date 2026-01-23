@@ -182,16 +182,16 @@ class ListRepository extends IListRepository {
 
       print('📡 API call completed');
       print('   ✅ Has result: ${result != null}');
-      print('   ❌ Has exception: ${result?.hasException}');
+      print('   ❌ Has exception: ${result.hasException}');
 
-      if (result?.hasException == true) {
-        print('   🔴 Exception details: ${result?.exception}');
-        print('   🔴 GraphQL errors: ${result?.exception?.graphqlErrors}');
-        print('   🔴 Link exception: ${result?.exception?.linkException}');
+      if (result.hasException == true) {
+        print('   🔴 Exception details: ${result.exception}');
+        print('   🔴 GraphQL errors: ${result.exception?.graphqlErrors}');
+        print('   🔴 Link exception: ${result.exception?.linkException}');
       }
 
-      if (result?.data != null) {
-        print('   📊 Response data: ${result?.data}');
+      if (result.data != null) {
+        print('   📊 Response data: ${result.data}');
       }
 
       return result;
@@ -216,16 +216,16 @@ class ListRepository extends IListRepository {
 
       print('📡 Multi copy API call completed');
       print('   ✅ Has result: ${result != null}');
-      print('   ❌ Has exception: ${result?.hasException}');
+      print('   ❌ Has exception: ${result.hasException}');
 
-      if (result?.hasException == true) {
-        print('   🔴 Exception details: ${result?.exception}');
-        print('   🔴 GraphQL errors: ${result?.exception?.graphqlErrors}');
-        print('   🔴 Link exception: ${result?.exception?.linkException}');
+      if (result.hasException == true) {
+        print('   🔴 Exception details: ${result.exception}');
+        print('   🔴 GraphQL errors: ${result.exception?.graphqlErrors}');
+        print('   🔴 Link exception: ${result.exception?.linkException}');
       }
 
-      if (result?.data != null) {
-        print('   📊 Response data: ${result?.data}');
+      if (result.data != null) {
+        print('   📊 Response data: ${result.data}');
       }
 
       return result;

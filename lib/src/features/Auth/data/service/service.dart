@@ -1,9 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:cloudflare_turnstile/cloudflare_turnstile.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:synclist/src/core/graphql/authgraphql/mobile_register.graphql.dart';
 import 'package:synclist/src/core/graphql/authgraphql/mobile_reset_password.graphql.dart';
 import 'package:synclist/src/core/graphql/authgraphql/mobile_send_otp_for_reset_password.graphql.dart';
@@ -20,15 +18,12 @@ import 'package:synclist/src/features/Auth/data/models/login_response_model.dart
 import 'package:dio/dio.dart';
 import 'package:synclist/src/features/Auth/data/models/sign_up_model.dart';
 import 'package:synclist/src/features/Auth/data/service/cf_turnstile_service.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart'; // Firebase devre dışı
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+// import 'package:firebase_auth/firebase_auth.dart'; // Firebase devre dışı
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
@@ -176,6 +171,13 @@ class AuthService {
   }
 
   Future<QueryResult<Mutation_MobileSocialLogin>?> loginWithGoogle(BuildContext context) async {
+    // Firebase devre dışı - Google Sign In kullanılamıyor
+    if (kDebugMode) {
+      print('Google Sign In devre dışı - Firebase gerekli');
+    }
+    return null;
+    
+    /* Firebase devre dışı - Kod yorum satırına alındı
     try {
       // Google Sign In with web client ID
       final GoogleSignIn googleSignIn = GoogleSignIn(
@@ -248,7 +250,17 @@ class AuthService {
 
       // ignore: use_build_context_synchronously
 
-      final token = await FirebaseMessaging.instance.getToken();
+      // Firebase Messaging token'ı al - Firebase initialize edilmemişse null döndür
+      String? token;
+      try {
+        token = await FirebaseMessaging.instance.getToken();
+      } catch (e) {
+        if (kDebugMode) {
+          print('Firebase Messaging token alınamadı: $e');
+        }
+        token = null;
+      }
+      
       final packageInfo = await PackageInfo.fromPlatform();
       final majorVersion = double.parse(packageInfo.version.split('.')[0]);
       final deviceInfoHelper = DeviceInfoHelper();
@@ -332,9 +344,17 @@ class AuthService {
       }
       return null;
     }
+    */
   }
 
   Future<QueryResult<Mutation_MobileSocialLogin>?> loginWithApple(BuildContext context) async {
+    // Firebase devre dışı - Apple Sign In kullanılamıyor
+    if (kDebugMode) {
+      print('Apple Sign In devre dışı - Firebase gerekli');
+    }
+    return null;
+    
+    /* Firebase devre dışı - Kod yorum satırına alındı
     try {
       // Start the Apple Sign In flow
       final rawNonce = generateNonce();
@@ -401,8 +421,17 @@ class AuthService {
         print('Firebase ID token obtained: ${idToken != null}');
       }
 
-      final token =
-          Platform.isIOS ? await FirebaseMessaging.instance.getToken() : await FirebaseMessaging.instance.getToken();
+      // Firebase Messaging token'ı al - Firebase initialize edilmemişse null döndür
+      String? token;
+      try {
+        token = await FirebaseMessaging.instance.getToken();
+      } catch (e) {
+        if (kDebugMode) {
+          print('Firebase Messaging token alınamadı: $e');
+        }
+        token = null;
+      }
+      
       final packageInfo = await PackageInfo.fromPlatform();
       final majorVersion = double.parse(packageInfo.version.split('.')[0]);
       final deviceInfoHelper = DeviceInfoHelper();
@@ -478,6 +507,7 @@ class AuthService {
       }
       return null;
     }
+    */
   }
 
   /// REST API ile şifre sıfırlama e-postası gönderir
@@ -663,7 +693,7 @@ class AuthService {
         };
       }
     } on DioException catch (e) {
-      if (kDebugMode) {
+        if (kDebugMode) {
         print("🔴 [AuthService] DioException: ${e.message}");
         print("🔴 [AuthService] Response: ${e.response?.data}");
       }
@@ -871,6 +901,75 @@ class AuthService {
       }
       // Hata olsa bile logout işlemini devam ettir
       return false;
+    }
+  }
+
+  /// Tüm cihazlardan çıkış yapar
+  Future<Map<String, dynamic>?> logoutAll() async {
+    // Token refresh'i durdur
+    TokenRefreshManager.instance.stopRefresh();
+    
+    try {
+      final result = await RestApiService.instance.dio.post('/auth/logout-all');
+      if (result.statusCode == 200) {
+        if (kDebugMode) {
+          print('Logout All başarılı: ${result.data}');
+        }
+        return {
+          'success': result.data['success'] ?? true,
+          'message': result.data['message'] ?? 'Tüm cihazlardan başarıyla çıkış yapıldı.',
+          'data': result.data['data'],
+        };
+      } else {
+        if (kDebugMode) {
+          print('Logout All hatası: ${result.statusCode}');
+        }
+        return {
+          'success': false,
+          'message': result.data['message'] ?? 'Çıkış yapılırken bir hata oluştu.',
+        };
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("🔥 Logout All HATA: $e");
+      }
+      return {
+        'success': false,
+        'message': 'Çıkış yapılırken bir hata oluştu.',
+      };
+    }
+  }
+
+  /// Kullanıcının tüm token'larını getirir
+  Future<Map<String, dynamic>?> getTokens() async {
+    try {
+      final result = await RestApiService.instance.dio.get('/auth/tokens');
+      if (result.statusCode == 200) {
+        if (kDebugMode) {
+          print('Tokens başarıyla alındı: ${result.data}');
+        }
+        return {
+          'success': result.data['success'] ?? true,
+          'message': result.data['message'] ?? 'Token\'lar başarıyla getirildi.',
+          'data': result.data['data'],
+        };
+      } else {
+        if (kDebugMode) {
+          print('Tokens hatası: ${result.statusCode}');
+        }
+        return {
+          'success': false,
+          'message': result.data['message'] ?? 'Token\'lar getirilirken bir hata oluştu.',
+        };
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("🔥 Get Tokens HATA: $e");
+      }
+      return {
+        'success': false,
+        'message': 'Token\'lar getirilirken bir hata oluştu.',
+      };
     }
   }
 }

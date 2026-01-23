@@ -25,7 +25,7 @@ class AppDialog extends StatelessWidget {
   final bool scrollable;
 
   const AppDialog({
-    Key? key,
+    super.key,
     required this.title,
     this.message,
     this.type = DialogType.custom,
@@ -45,7 +45,7 @@ class AppDialog extends StatelessWidget {
     this.iconColor,
     this.maxWidth = 400.0,
     this.scrollable = false,
-  }) : super(key: key);
+  });
 
   // Static method to show the dialog
   static Future<T?> show<T>({

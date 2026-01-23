@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:convert';
 import '../../../FastSale/presentation/widgets/customer_selection_sheet.dart';
 import '../widgets/product_selection_sheet.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -48,25 +50,145 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
   final List<String> _units = ['Adet', 'Kg', 'Litre', 'M²', 'M³'];
   final List<int> _vatRates = [0, 1, 10, 20];
 
-  // MOCK DATA - Fatura Detayları
-  String _invoiceDate = '02 Ekim 2025';
-  String _invoiceTime = '20:34';
-  String _dueDate = '02 Ekim 2025';
+  // Fatura Detayları - Cihazın o anlık tarih ve saatiyle başlatılacak
+  late String _invoiceDate;
+  late String _invoiceTime;
+  late String _dueDate;
   String _orderNumber = '';
   String _orderDate = '';
   final List<String> _waybillReferences = [];
   String? _description;
   String? _balanceInfo;
 
+  // Miktar input controller'ları - her satır için ayrı controller
+  final Map<int, TextEditingController> _quantityControllers = {};
+  final Map<int, TextEditingController> _unitPriceControllers = {};
+  // Focus node'lar - unfocus olduğunda kontrol için
+  final Map<int, FocusNode> _quantityFocusNodes = {};
+  final Map<int, FocusNode> _unitPriceFocusNodes = {};
+  // Default değerler - unfocus olduğunda geri dönmek için
+  final Map<int, int> _defaultQuantities = {};
+  final Map<int, double> _defaultUnitPrices = {};
+  // Miktar validasyon hataları
+  final Map<int, String?> _quantityErrors = {};
+  // Birim fiyat validasyon hataları
+  final Map<int, String?> _unitPriceErrors = {};
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    
+    // Cihazın o anlık tarih ve saatini al
+    final now = DateTime.now();
+    _invoiceDate = '${now.day} ${_getMonthName(now.month)} ${now.year}';
+    _invoiceTime = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    _dueDate = '${now.day} ${_getMonthName(now.month)} ${now.year}';
+    
+    // İlk satır için controller ve focus node oluştur - default değerlerle başlat
+    _setupRowControllers(0);
+  }
+  
+  void _setupRowControllers(int index) {
+    // Controller'ları oluştur
+    if (!_quantityControllers.containsKey(index)) {
+      _quantityControllers[index] = TextEditingController(text: _invoiceItems[index].quantity.toString());
+    }
+    if (!_unitPriceControllers.containsKey(index)) {
+      _unitPriceControllers[index] = TextEditingController(text: _invoiceItems[index].unitPrice.toStringAsFixed(0));
+    }
+    
+    // Default değerleri kaydet
+    _defaultQuantities[index] = _invoiceItems[index].quantity;
+    _defaultUnitPrices[index] = _invoiceItems[index].unitPrice;
+    
+    // Focus node'ları oluştur ve listener ekle (sadece bir kez)
+    if (!_quantityFocusNodes.containsKey(index)) {
+      _quantityFocusNodes[index] = FocusNode();
+      _quantityFocusNodes[index]!.addListener(() {
+        print('🔍 [MİKTAR FOCUS DEĞİŞİMİ] Satır: $index, HasFocus: ${_quantityFocusNodes[index]!.hasFocus}');
+        if (!_quantityFocusNodes[index]!.hasFocus) {
+          final controller = _quantityControllers[index];
+          if (controller != null) {
+            final currentText = controller.text.trim();
+            print('   📝 Controller text: "$currentText" (isEmpty: ${currentText.isEmpty})');
+            if (currentText.isEmpty) {
+              final defaultQuantity = _defaultQuantities[index] ?? 1;
+              print('🔄 [MİKTAR UNFOCUS] Satır: $index -> Boş bırakıldı, default değere dönülüyor: $defaultQuantity');
+              controller.text = defaultQuantity.toString();
+              if (mounted) {
+                setState(() {
+                  _invoiceItems[index].quantity = defaultQuantity;
+                  _quantityErrors[index] = null;
+                });
+                print('   ✅ Miktar default değere döndürüldü: $defaultQuantity (Controller: ${controller.text})');
+              }
+            } else {
+              print('🔄 [MİKTAR UNFOCUS] Satır: $index -> Değer korunuyor: $currentText');
+            }
+          } else {
+            print('   ⚠️ Controller bulunamadı!');
+          }
+        }
+      });
+      print('   📌 Miktar FocusNode listener eklendi: Satır $index');
+    }
+    
+    if (!_unitPriceFocusNodes.containsKey(index)) {
+      _unitPriceFocusNodes[index] = FocusNode();
+      _unitPriceFocusNodes[index]!.addListener(() {
+        print('🔍 [BİRİM FİYAT FOCUS DEĞİŞİMİ] Satır: $index, HasFocus: ${_unitPriceFocusNodes[index]!.hasFocus}');
+        if (!_unitPriceFocusNodes[index]!.hasFocus) {
+          final controller = _unitPriceControllers[index];
+          if (controller != null) {
+            final currentText = controller.text.trim();
+            print('   📝 Controller text: "$currentText" (isEmpty: ${currentText.isEmpty})');
+            if (currentText.isEmpty) {
+              final defaultUnitPrice = _defaultUnitPrices[index] ?? 0.0;
+              print('🔄 [BİRİM FİYAT UNFOCUS] Satır: $index -> Boş bırakıldı, default değere dönülüyor: $defaultUnitPrice');
+              controller.text = defaultUnitPrice.toStringAsFixed(0);
+              if (mounted) {
+                setState(() {
+                  _invoiceItems[index].unitPrice = defaultUnitPrice;
+                  _unitPriceErrors[index] = null;
+                });
+                print('   ✅ Birim fiyat default değere döndürüldü: $defaultUnitPrice (Controller: ${controller.text})');
+              }
+            } else {
+              print('🔄 [BİRİM FİYAT UNFOCUS] Satır: $index -> Değer korunuyor: $currentText');
+            }
+          } else {
+            print('   ⚠️ Controller bulunamadı!');
+          }
+        }
+      });
+      print('   📌 Birim Fiyat FocusNode listener eklendi: Satır $index');
+    }
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    // Tüm controller'ları temizle
+    for (var controller in _quantityControllers.values) {
+      controller.dispose();
+    }
+    for (var controller in _unitPriceControllers.values) {
+      controller.dispose();
+    }
+    // Tüm focus node'ları temizle
+    for (var focusNode in _quantityFocusNodes.values) {
+      focusNode.dispose();
+    }
+    for (var focusNode in _unitPriceFocusNodes.values) {
+      focusNode.dispose();
+    }
+    _quantityControllers.clear();
+    _unitPriceControllers.clear();
+    _quantityFocusNodes.clear();
+    _unitPriceFocusNodes.clear();
+    _defaultQuantities.clear();
+    _defaultUnitPrices.clear();
     super.dispose();
   }
 
@@ -132,6 +254,13 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
         child: ProductSelectionSheet(
           onProductSelected: (product) {
             if (product != null) {
+              print('🛒 [ÜRÜN SEÇİLDİ] Satır: $index');
+              print('   Ürün ID: ${product.id}');
+              print('   Ürün Adı: ${product.name}');
+              print('   Birim Fiyat: ${product.retailSellingPrice}');
+              print('   KDV Oranı: ${product.retailTaxRate?.percentage}');
+              print('   Birim: ${product.unitCode?.label}');
+              
               setState(() {
                 final item = _invoiceItems[index];
                 // Ürün bilgilerini doldur
@@ -139,8 +268,10 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                 item.productId = product.id;
                 
                 // Fiyat bilgisi varsa birim fiyatı ayarla
+                double defaultUnitPrice = 0.0;
                 if (product.retailSellingPrice != null) {
-                  item.unitPrice = product.retailSellingPrice!.toDouble();
+                  defaultUnitPrice = product.retailSellingPrice!.toDouble();
+                  item.unitPrice = defaultUnitPrice;
                 }
                 
                 // KDV oranı varsa ayarla
@@ -156,6 +287,49 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
                     item.unit = unitLabel;
                   }
                 }
+                
+                // Default değerleri güncelle
+                _defaultQuantities[index] = item.quantity;
+                _defaultUnitPrices[index] = defaultUnitPrice;
+                
+                // Controller'ları ürünün default değerleriyle güncelle
+                // Eğer kullanıcı daha önce değer girmişse, o değer korunur
+                // Sadece controller boşsa veya default değerle aynıysa güncelle
+                final oldQuantityText = _quantityControllers[index]?.text;
+                final oldUnitPriceText = _unitPriceControllers[index]?.text;
+                
+                if (!_quantityControllers.containsKey(index)) {
+                  _quantityControllers[index] = TextEditingController(text: item.quantity.toString());
+                  print('   ✅ Miktar Controller oluşturuldu: ${item.quantity}');
+                } else if (_quantityControllers[index]!.text.isEmpty || 
+                           _quantityControllers[index]!.text == '1') {
+                  // Controller varsa ama boşsa veya default değerse, güncelle
+                  _quantityControllers[index]!.text = item.quantity.toString();
+                  print('   ✅ Miktar Controller güncellendi: $oldQuantityText -> ${item.quantity}');
+                } else {
+                  print('   ⚠️ Miktar Controller korundu (kullanıcı değiştirmiş): ${_quantityControllers[index]!.text}');
+                }
+                
+                if (!_unitPriceControllers.containsKey(index)) {
+                  _unitPriceControllers[index] = TextEditingController(text: defaultUnitPrice.toStringAsFixed(0));
+                  print('   ✅ Birim Fiyat Controller oluşturuldu: ${defaultUnitPrice.toStringAsFixed(0)}');
+                } else if (_unitPriceControllers[index]!.text.isEmpty || 
+                           _unitPriceControllers[index]!.text == '0') {
+                  // Controller varsa ama boşsa veya default değerse, güncelle
+                  _unitPriceControllers[index]!.text = defaultUnitPrice.toStringAsFixed(0);
+                  print('   ✅ Birim Fiyat Controller güncellendi: $oldUnitPriceText -> ${defaultUnitPrice.toStringAsFixed(0)}');
+                } else {
+                  print('   ⚠️ Birim Fiyat Controller korundu (kullanıcı değiştirmiş): ${_unitPriceControllers[index]!.text}');
+                }
+                
+                print('   📊 Kaydedilen Değerler:');
+                print('      - Miktar: ${item.quantity}');
+                print('      - Birim Fiyat: ${item.unitPrice}');
+                print('      - KDV: ${item.vatRate}%');
+                print('      - Birim: ${item.unit}');
+                print('      - Default Miktar: ${_defaultQuantities[index]}');
+                print('      - Default Birim Fiyat: ${_defaultUnitPrices[index]}');
+                print('   ✅ Ürün seçimi tamamlandı!\n');
               });
             }
           },
@@ -166,20 +340,53 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
 
   void _addNewRow() {
     setState(() {
-      _invoiceItems.add(InvoiceItem(
+      final newIndex = _invoiceItems.length;
+      final newItem = InvoiceItem(
         productName: null,
         quantity: 1,
         unit: 'Adet',
         unitPrice: 0.0,
         vatRate: 20,
-      ));
+      );
+      _invoiceItems.add(newItem);
+      
+      // Yeni satır için controller ve focus node oluştur
+      _setupRowControllers(newIndex);
+      
+      print('➕ [YENİ SATIR EKLENDİ] Satır: $newIndex');
+      print('   Miktar: ${newItem.quantity}');
+      print('   Birim Fiyat: ${newItem.unitPrice}');
+      print('   Birim: ${newItem.unit}');
+      print('   KDV: ${newItem.vatRate}%');
+      print('   Default Miktar: ${_defaultQuantities[newIndex]}');
+      print('   Default Birim Fiyat: ${_defaultUnitPrices[newIndex]}\n');
     });
   }
 
   void _removeRow(int index) {
     if (_invoiceItems.length > 1) {
       setState(() {
+        // Controller ve focus node'ları temizle
+        _quantityControllers[index]?.dispose();
+        _unitPriceControllers[index]?.dispose();
+        _quantityFocusNodes[index]?.dispose();
+        _unitPriceFocusNodes[index]?.dispose();
+        _quantityControllers.remove(index);
+        _unitPriceControllers.remove(index);
+        _quantityFocusNodes.remove(index);
+        _unitPriceFocusNodes.remove(index);
+        _defaultQuantities.remove(index);
+        _defaultUnitPrices.remove(index);
+        
         _invoiceItems.removeAt(index);
+        
+        // Controller indexlerini yeniden düzenle (silinen satırdan sonraki tüm indexler 1 azalıyor)
+        final keysToUpdate = _quantityControllers.keys.where((key) => key > index).toList()..sort();
+        for (var oldKey in keysToUpdate) {
+          final newKey = oldKey - 1;
+          _quantityControllers[newKey] = _quantityControllers.remove(oldKey)!;
+          _unitPriceControllers[newKey] = _unitPriceControllers.remove(oldKey)!;
+        }
       });
     }
   }
@@ -1818,14 +2025,10 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             children: [
               // Miktar
               Expanded(
-                child: _buildInputField(
+                child: _buildQuantityInputField(
+                  index: index,
                   label: 'Miktar',
-                  value: item.quantity.toString(),
-                  onChanged: (value) {
-                    setState(() {
-                      _invoiceItems[index].quantity = int.tryParse(value) ?? 1;
-                    });
-                  },
+                  value: item.quantity,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1851,14 +2054,10 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             children: [
               // Birim Fiyat
               Expanded(
-                child: _buildInputField(
+                child: _buildUnitPriceInputField(
+                  index: index,
                   label: 'Birim Fiyat',
-                  value: item.unitPrice.toStringAsFixed(0),
-                  onChanged: (value) {
-                    setState(() {
-                      _invoiceItems[index].unitPrice = double.tryParse(value) ?? 0.0;
-                    });
-                  },
+                  value: item.unitPrice,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1908,6 +2107,222 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildQuantityInputField({
+    required int index,
+    required String label,
+    required int value,
+  }) {
+    // Controller ve focus node'ları _setupRowControllers'da oluşturuluyor
+    // Burada sadece var olduklarından emin ol
+    if (!_quantityControllers.containsKey(index)) {
+      _setupRowControllers(index);
+    }
+    
+    final controller = _quantityControllers[index]!;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: TextField(
+                controller: controller,
+                focusNode: _quantityFocusNodes[index],
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+                onChanged: (text) {
+                  // Controller'ı hiç güncelleme - kullanıcı ne yazarsa yazsın, o kalır
+                  // Sadece state'i güncelle
+                  if (text.isEmpty) {
+                    // Boş bırakıldığında state'te 1 yap (hesaplamalar için)
+                    // Ama controller'da boş kalır, kullanıcı yazmaya devam edebilir
+                    setState(() {
+                      _invoiceItems[index].quantity = 1;
+                      _quantityErrors[index] = 'Miktar giriniz';
+                    });
+                    print('✏️ [MİKTAR DEĞİŞTİRİLDİ] Satır: $index -> Boş (default: 1)');
+                  } else {
+                    final parsedValue = int.tryParse(text);
+                    if (parsedValue != null) {
+                      final oldValue = _invoiceItems[index].quantity;
+                      setState(() {
+                        _invoiceItems[index].quantity = parsedValue > 0 ? parsedValue : 1;
+                        _quantityErrors[index] = null;
+                      });
+                      print('✏️ [MİKTAR DEĞİŞTİRİLDİ] Satır: $index -> $oldValue -> ${_invoiceItems[index].quantity} (Controller: $text)');
+                    }
+                  }
+                },
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            if (_quantityErrors[index] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, left: 4),
+                child: Text(
+                  _quantityErrors[index]!,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    color: Colors.red,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUnitPriceInputField({
+    required int index,
+    required String label,
+    required double value,
+  }) {
+    // Controller ve focus node'ları _setupRowControllers'da oluşturuluyor
+    // Burada sadece var olduklarından emin ol
+    if (!_unitPriceControllers.containsKey(index)) {
+      _setupRowControllers(index);
+    }
+    
+    final controller = _unitPriceControllers[index]!;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            letterSpacing: -0.2,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: TextField(
+                controller: controller,
+                focusNode: _unitPriceFocusNodes[index],
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                ],
+                onChanged: (text) {
+                  // Controller'ı hiç güncelleme - kullanıcı ne yazarsa yazsın, o kalır
+                  // Sadece state'i güncelle
+                  if (text.isEmpty) {
+                    // Boş bırakıldığında state'te 0 yap (hesaplamalar için)
+                    // Ama controller'da boş kalır, kullanıcı yazmaya devam edebilir
+                    setState(() {
+                      _invoiceItems[index].unitPrice = 0.0;
+                      _unitPriceErrors[index] = 'Birim fiyat giriniz';
+                    });
+                    print('✏️ [BİRİM FİYAT DEĞİŞTİRİLDİ] Satır: $index -> Boş (default: 0.0)');
+                  } else {
+                    final parsedValue = double.tryParse(text);
+                    if (parsedValue != null) {
+                      final oldValue = _invoiceItems[index].unitPrice;
+                      setState(() {
+                        _invoiceItems[index].unitPrice = parsedValue >= 0 ? parsedValue : 0.0;
+                        _unitPriceErrors[index] = null;
+                      });
+                      print('✏️ [BİRİM FİYAT DEĞİŞTİRİLDİ] Satır: $index -> $oldValue -> ${_invoiceItems[index].unitPrice} (Controller: $text)');
+                    }
+                  }
+                },
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  letterSpacing: -0.2,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            if (_unitPriceErrors[index] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, left: 4),
+                child: Text(
+                  _unitPriceErrors[index]!,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    color: Colors.red,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -2060,7 +2475,7 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
       }
 
       // Birim kodlarını map et (unit -> unit_code)
-      String _getUnitCode(String unit) {
+      String getUnitCode(String unit) {
         const unitMap = {
           'Adet': 'C62',
           'Kg': 'KGM',
@@ -2075,14 +2490,20 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
       final customerId = int.tryParse(_selectedCustomerId ?? '') ?? 0;
       final customerData = <String, dynamic>{
         'id': customerId,
+        'is_new': false,
       };
+      
+      // Müşteri adı - önce _selectedCustomerName'den, yoksa detail'den
+      if (_selectedCustomerName != null && _selectedCustomerName!.isNotEmpty) {
+        customerData['name'] = _selectedCustomerName!;
+      }
       
       // Eğer müşteri detayları varsa, diğer alanları da ekle
       if (_selectedCustomerDetail != null) {
         final detail = _selectedCustomerDetail!;
         
-        // Müşteri adı
-        if (detail['name'] != null) {
+        // Müşteri adı (eğer _selectedCustomerName yoksa)
+        if (!customerData.containsKey('name') && detail['name'] != null) {
           customerData['name'] = detail['name'].toString();
         }
         
@@ -2106,49 +2527,132 @@ class _NewInvoicePageState extends State<NewInvoicePage> with SingleTickerProvid
             // Eğer farklı bir format varsa, varsayılan olarak corporate yap
             customerData['customer_type'] = 'corporate';
           }
+        } else {
+          // Type yoksa varsayılan olarak corporate
+          customerData['customer_type'] = 'corporate';
         }
         
         // Takma ad (alias)
         if (detail['alias'] != null) {
           customerData['alias'] = detail['alias'].toString();
         }
-        
-        // is_new: Mevcut müşteri olduğu için false
-        customerData['is_new'] = false;
       } else {
-        // Detay yoksa sadece id ile gönder, is_new false
-        customerData['is_new'] = false;
+        // Detay yoksa varsayılan customer_type ekle
+        customerData['customer_type'] = 'corporate';
       }
 
       // API'ye gönderilecek veri - API dokümantasyonuna göre düzenlendi
-      final invoiceData = {
-        'customer': customerData,
-        'details': {
-          'direction': direction,
-          'invoice_type': type,
-          'profile': 'EARSIVFATURA', // Geçerli profil değerleri: TEMELFATURA, TICARIFATURA, EARSIVFATURA, IHRACAT, YOLCUBERABERFATURA, OZELFATURA, KAMU
-          'invoice_date': DateFormat('yyyy-MM-dd').format(invoiceDateTime),
-          'issue_time': DateFormat('HH:mm').format(invoiceDateTimeWithTime),
-          'due_date': DateFormat('yyyy-MM-dd').format(dueDateTime),
-          'currency': currencyCode,
-          'exchange_rate': 1.0, // TRY için 1.0, diğer para birimleri için güncel kur
-          if (_description != null && _description!.isNotEmpty) 'notes': [_description!],
-        },
-        'lines': validItems.map((item) {
-          return {
-            if (item.productId != null) 'product_id': item.productId,
-            'name': item.productName ?? '', // Ürün adı zorunlu
-            'quantity': item.quantity.toDouble(), // number olarak gönderilmeli
-            'unit_code': _getUnitCode(item.unit), // unit_code zorunlu
-            'unit_price': item.unitPrice,
-            'tax_rate': item.vatRate.toDouble(), // number olarak gönderilmeli
-          };
-        }).toList(),
-        if (_orderNumber.isNotEmpty || _orderDate.isNotEmpty) 'meta': {
-          if (_orderNumber.isNotEmpty) 'original_invoice_number': _orderNumber,
-          if (_orderDate.isNotEmpty) 'original_invoice_issue_date': _orderDate,
-        },
+      final detailsData = <String, dynamic>{
+        'direction': direction, // 'incoming' veya 'outgoing' - required
+        'invoice_type': type, // 'ALIS', 'SATIS', 'IADE', vb. - required
+        'profile': 'EARSIVFATURA', // Geçerli profil değerleri: TEMELFATURA, TICARIFATURA, EARSIVFATURA, IHRACAT, YOLCUBERABERFATURA, OZELFATURA, KAMU - required
+        'invoice_date': DateFormat('yyyy-MM-dd').format(invoiceDateTime), // required - date format (yyyy-MM-dd)
+        'issue_time': DateFormat('HH:mm').format(invoiceDateTimeWithTime), // required - time format (HH:mm)
+        'currency': currencyCode, // 'TRY', 'USD', 'EUR', 'GBP' - required
+        'exchange_rate': currencyCode == 'TRY' ? 1.0 : 1.0, // >= 0.0001 - required (TRY için 1.0, diğer para birimleri için güncel kur gerekli)
       };
+      
+      // due_date optional - sadece doluysa gönder
+      if (_dueDate.isNotEmpty) {
+        detailsData['due_date'] = DateFormat('yyyy-MM-dd').format(dueDateTime);
+      }
+      
+      // notes optional
+      if (_description != null && _description!.isNotEmpty) {
+        detailsData['notes'] = [_description!];
+      }
+      
+      final linesData = validItems.map((item) {
+        // Ürün adı kontrolü - <= 255 characters
+        final productName = (item.productName ?? '').length > 255 
+            ? (item.productName ?? '').substring(0, 255) 
+            : (item.productName ?? '');
+        
+        // Quantity kontrolü - >= 0.001 (biz integer kullandığımız için minimum 1)
+        final quantity = item.quantity > 0 ? item.quantity.toDouble() : 1.0;
+        
+        // Unit price kontrolü - >= 0
+        final unitPrice = item.unitPrice >= 0 ? item.unitPrice : 0.0;
+        
+        // Tax rate kontrolü - >= 0, <= 100
+        final taxRate = item.vatRate.clamp(0, 100).toDouble();
+        
+        final lineData = <String, dynamic>{
+          'name': productName, // required - string, <= 255 characters
+          'quantity': quantity, // required - number, >= 0.001
+          'unit_code': getUnitCode(item.unit), // required - string (C62, KGM, LTR, vb.)
+          'unit_price': unitPrice, // required - number, >= 0
+          'tax_rate': taxRate, // required - number, >= 0, <= 100
+        };
+        
+        // product_id optional
+        if (item.productId != null) {
+          lineData['product_id'] = item.productId;
+        }
+        
+        return lineData;
+      }).toList();
+      
+      final invoiceData = <String, dynamic>{
+        'customer': customerData,
+        'details': detailsData,
+        'lines': linesData,
+      };
+      
+      // meta optional
+      if (_orderNumber.isNotEmpty || _orderDate.isNotEmpty) {
+        final metaData = <String, dynamic>{};
+        if (_orderNumber.isNotEmpty) {
+          metaData['original_invoice_number'] = _orderNumber.length > 16 
+              ? _orderNumber.substring(0, 16) 
+              : _orderNumber;
+        }
+        if (_orderDate.isNotEmpty) {
+          metaData['original_invoice_issue_date'] = _orderDate;
+        }
+        invoiceData['meta'] = metaData;
+      }
+      
+      // DETAYLI DEBUG LOGLARI
+      print('\n🔍 ========== FATURA OLUŞTURMA DEBUG ==========');
+      print('📋 Customer Data:');
+      print('   ID: ${customerData['id']}');
+      print('   is_new: ${customerData['is_new']}');
+      print('   name: ${customerData['name'] ?? 'YOK'}');
+      print('   tax_number: ${customerData['tax_number'] ?? 'YOK'}');
+      print('   email: ${customerData['email'] ?? 'YOK'}');
+      print('   customer_type: ${customerData['customer_type'] ?? 'YOK'}');
+      print('   alias: ${customerData['alias'] ?? 'YOK'}');
+      
+      print('\n📋 Details Data:');
+      detailsData.forEach((key, value) {
+        print('   $key: $value (${value.runtimeType})');
+      });
+      
+      print('\n📋 Lines Data (${linesData.length} adet):');
+      for (int i = 0; i < linesData.length; i++) {
+        print('   Line ${i + 1}:');
+        linesData[i].forEach((key, value) {
+          print('      $key: $value (${value.runtimeType})');
+        });
+      }
+      
+      if (invoiceData.containsKey('meta')) {
+        print('\n📋 Meta Data:');
+        invoiceData['meta'].forEach((key, value) {
+          print('   $key: $value');
+        });
+      }
+      
+      print('\n📤 JSON Format:');
+      try {
+        final jsonString = jsonEncode(invoiceData);
+        print('   ${jsonString.substring(0, jsonString.length > 500 ? 500 : jsonString.length)}${jsonString.length > 500 ? '...' : ''}');
+      } catch (e) {
+        print('   ❌ JSON encode hatası: $e');
+      }
+      
+      print('===============================================\n');
 
       final result = await _repository.createInvoice(invoiceData);
 

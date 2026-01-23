@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../config/theme/colors.dart';
-import '../../../../constant/app_dimensions.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});

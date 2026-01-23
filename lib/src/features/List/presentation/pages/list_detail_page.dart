@@ -99,7 +99,7 @@ class _ListDetailPageState extends State<ListDetailPage> {
   bool _isCompletedExpanded = false;
 
   // Socket related variables
-  bool _isSocketConnected = false;
+  final bool _isSocketConnected = false;
   StreamSubscription<QueryResult<Subscription_GetListItemUpdates>>? _socketSubscription;
 
   @override
@@ -144,7 +144,7 @@ class _ListDetailPageState extends State<ListDetailPage> {
             addedBy: websocketData.created_by != null
                 ? '${websocketData.created_by.firstname} ${websocketData.created_by.lastname}'.trim()
                 : null,
-            addedByAvatar: websocketData.created_by?.avatar,
+            addedByAvatar: websocketData.created_by.avatar,
             isCompleted: websocketData.is_purchased,
             price: websocketData.purchase_unit_price,
             attachment: Input_ListItemAttachmentInput(
@@ -867,7 +867,7 @@ class _ListDetailPageState extends State<ListDetailPage> {
     final bool isListEmpty = _searchQuery.isEmpty && _items.isEmpty;
 
     if (isListEmpty) {
-      return Container(
+      return SizedBox(
         height: MediaQuery.of(context).size.height * 0.7,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

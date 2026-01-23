@@ -30,11 +30,11 @@ class PermissionWidgetExample extends StatelessWidget {
             // Example 1: Button that requires permission 1000
             PermissionWidget(
               permissions: const [1000],
+              fallback: const Text('You do not have permission to see this button'),
               child: ElevatedButton(
                 onPressed: () {},
                 child: const Text('Button with Permission 1000'),
               ),
-              fallback: const Text('You do not have permission to see this button'),
             ),
 
             const SizedBox(height: 16),
@@ -43,8 +43,8 @@ class PermissionWidgetExample extends StatelessWidget {
             // This will not be visible since the user doesn't have permission 1001
             PermissionWidget(
               permissions: const [1001],
-              child: const Text('This text requires permission 1001'),
               fallback: const Text('You need permission 1001 to see the content'),
+              child: const Text('This text requires permission 1001'),
             ),
 
             const SizedBox(height: 16),

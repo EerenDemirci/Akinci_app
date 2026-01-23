@@ -19,6 +19,10 @@ class InvoicePurchaseModel {
   final InvoiceRoutes routes;
   final InvoiceCan can;
   final List<InvoiceItem> items;
+  final List<InvoiceMovement> movements;
+  final List<InvoiceResponse> responses;
+  final bool isImported;
+  final dynamic meta;
   final String formattedCreatedAt;
   final String formattedUpdatedAt;
 
@@ -41,6 +45,10 @@ class InvoicePurchaseModel {
     required this.routes,
     required this.can,
     required this.items,
+    required this.movements,
+    required this.responses,
+    required this.isImported,
+    required this.meta,
     required this.formattedCreatedAt,
     required this.formattedUpdatedAt,
   });
@@ -113,6 +121,22 @@ class InvoicePurchaseModel {
           return null;
         }
       }).whereType<InvoiceItem>().toList() ?? [],
+      movements: (json['movements'] as List<dynamic>?)?.map((item) {
+        try {
+          return InvoiceMovement.fromJson(item as Map<String, dynamic>);
+        } catch (e) {
+          return null;
+        }
+      }).whereType<InvoiceMovement>().toList() ?? [],
+      responses: (json['responses'] as List<dynamic>?)?.map((item) {
+        try {
+          return InvoiceResponse.fromJson(item as Map<String, dynamic>);
+        } catch (e) {
+          return null;
+        }
+      }).whereType<InvoiceResponse>().toList() ?? [],
+      isImported: json['is_imported'] as bool? ?? false,
+      meta: json['meta'],
       formattedCreatedAt: json['formatted_created_at'] as String? ?? '',
       formattedUpdatedAt: json['formatted_updated_at'] as String? ?? '',
     );
@@ -124,22 +148,40 @@ class InvoiceItem {
   final String productName;
   final double quantity;
   final String unitLabel;
+  final String? unitCode;
   final double unitPrice;
   final double subtotal;
   final double discountAmount;
   final double taxAmount;
   final double totalItemPrice;
+  final double taxExclusiveAmount;
+  final double taxInclusiveAmount;
+  final String? description;
+  final String? note;
+  final String? orderReference;
+  final String? deliveryNoteReference;
+  final List<InvoiceTaxBreakdown> taxBreakdowns;
+  final InvoiceProduct? product;
 
   InvoiceItem({
     required this.id,
     required this.productName,
     required this.quantity,
     required this.unitLabel,
+    this.unitCode,
     required this.unitPrice,
     required this.subtotal,
     required this.discountAmount,
     required this.taxAmount,
     required this.totalItemPrice,
+    required this.taxExclusiveAmount,
+    required this.taxInclusiveAmount,
+    this.description,
+    this.note,
+    this.orderReference,
+    this.deliveryNoteReference,
+    required this.taxBreakdowns,
+    this.product,
   });
 
   factory InvoiceItem.fromJson(Map<String, dynamic> json) {
@@ -150,9 +192,11 @@ class InvoiceItem {
     
     // Unit objesi: {code: PA, label: Paket}
     String unitLabel = 'Adet';
+    String? unitCode;
     if (json['unit'] != null && json['unit'] is Map) {
       final unit = json['unit'] as Map<String, dynamic>;
       unitLabel = unit['label'] as String? ?? 'Adet';
+      unitCode = unit['code'] as String?;
     } else if (json['unit_label'] != null) {
       unitLabel = json['unit_label'] as String;
     }
@@ -195,16 +239,50 @@ class InvoiceItem {
     // Total: line_extension_amount + tax_amount (veya tax_inclusive_amount kullanılabilir)
     final totalItemPrice = subtotal + taxAmount;
     
+    // Tax breakdowns
+    final List<InvoiceTaxBreakdown> taxBreakdowns = [];
+    if (json['tax_breakdowns'] != null && json['tax_breakdowns'] is List) {
+      final taxBreakdownsList = json['tax_breakdowns'] as List;
+      for (final breakdown in taxBreakdownsList) {
+        if (breakdown is Map) {
+          try {
+            taxBreakdowns.add(InvoiceTaxBreakdown.fromJson(breakdown as Map<String, dynamic>));
+          } catch (e) {
+            // Skip invalid breakdown
+          }
+        }
+      }
+    }
+    
+    // Product
+    InvoiceProduct? product;
+    if (json['product'] != null && json['product'] is Map) {
+      try {
+        product = InvoiceProduct.fromJson(json['product'] as Map<String, dynamic>);
+      } catch (e) {
+        // Skip invalid product
+      }
+    }
+    
     return InvoiceItem(
       id: (json['id'] as num?)?.toInt() ?? 0,
       productName: productName,
       quantity: (json['quantity'] as num?)?.toDouble() ?? 0.0,
       unitLabel: unitLabel,
+      unitCode: unitCode,
       unitPrice: (json['unit_price'] as num?)?.toDouble() ?? 0.0,
       subtotal: subtotal,
       discountAmount: discountAmount,
       taxAmount: taxAmount,
       totalItemPrice: totalItemPrice,
+      taxExclusiveAmount: (json['tax_exclusive_amount'] as num?)?.toDouble() ?? subtotal,
+      taxInclusiveAmount: (json['tax_inclusive_amount'] as num?)?.toDouble() ?? totalItemPrice,
+      description: json['description'] as String?,
+      note: json['note'] as String?,
+      orderReference: json['order_reference'] as String?,
+      deliveryNoteReference: json['delivery_note_reference'] as String?,
+      taxBreakdowns: taxBreakdowns,
+      product: product,
     );
   }
 }
@@ -433,6 +511,157 @@ class InvoiceCan {
       import: json['import'] as bool? ?? false,
       download: json['download'] as bool? ?? false,
       sendMail: json['send_mail'] as bool? ?? false,
+    );
+  }
+}
+
+class InvoiceMovement {
+  final int id;
+  final InvoiceMovementType type;
+  final String description;
+  final String createdAt;
+  final InvoiceMovementUser? user;
+
+  InvoiceMovement({
+    required this.id,
+    required this.type,
+    required this.description,
+    required this.createdAt,
+    this.user,
+  });
+
+  factory InvoiceMovement.fromJson(Map<String, dynamic> json) {
+    return InvoiceMovement(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      type: json['type'] != null && json['type'] is Map<String, dynamic>
+          ? InvoiceMovementType.fromJson(json['type'] as Map<String, dynamic>)
+          : InvoiceMovementType(value: '', label: ''),
+      description: json['description'] as String? ?? '',
+      createdAt: json['created_at'] as String? ?? '',
+      user: json['user'] != null && json['user'] is Map<String, dynamic>
+          ? InvoiceMovementUser.fromJson(json['user'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+}
+
+class InvoiceMovementType {
+  final String value;
+  final String label;
+
+  InvoiceMovementType({required this.value, required this.label});
+
+  factory InvoiceMovementType.fromJson(Map<String, dynamic> json) {
+    return InvoiceMovementType(
+      value: json['value'] as String? ?? '',
+      label: json['label'] as String? ?? '',
+    );
+  }
+}
+
+class InvoiceMovementUser {
+  final int id;
+  final String name;
+
+  InvoiceMovementUser({required this.id, required this.name});
+
+  factory InvoiceMovementUser.fromJson(Map<String, dynamic> json) {
+    return InvoiceMovementUser(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name'] as String? ?? '',
+    );
+  }
+}
+
+class InvoiceResponse {
+  final int id;
+  final String? integratorUuid;
+  final String status;
+  final String? gibStatusCode;
+  final String? gibStatusDescription;
+  final String? responseCode;
+  final String? responseDescription;
+  final String createdAt;
+  final dynamic rawResponse;
+
+  InvoiceResponse({
+    required this.id,
+    this.integratorUuid,
+    required this.status,
+    this.gibStatusCode,
+    this.gibStatusDescription,
+    this.responseCode,
+    this.responseDescription,
+    required this.createdAt,
+    this.rawResponse,
+  });
+
+  factory InvoiceResponse.fromJson(Map<String, dynamic> json) {
+    return InvoiceResponse(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      integratorUuid: json['integrator_uuid'] as String?,
+      status: json['status'] as String? ?? '',
+      gibStatusCode: json['gib_status_code'] as String?,
+      gibStatusDescription: json['gib_status_description'] as String?,
+      responseCode: json['response_code'] as String?,
+      responseDescription: json['response_description'] as String?,
+      createdAt: json['created_at'] as String? ?? '',
+      rawResponse: json['raw_response'],
+    );
+  }
+}
+
+class InvoiceTaxBreakdown {
+  final int id;
+  final String type;
+  final String code;
+  final double rate;
+  final double amount;
+  final double baseAmount;
+
+  InvoiceTaxBreakdown({
+    required this.id,
+    required this.type,
+    required this.code,
+    required this.rate,
+    required this.amount,
+    required this.baseAmount,
+  });
+
+  factory InvoiceTaxBreakdown.fromJson(Map<String, dynamic> json) {
+    return InvoiceTaxBreakdown(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      type: json['type'] as String? ?? '',
+      code: json['code'] as String? ?? '',
+      rate: (json['rate'] as num?)?.toDouble() ?? 0.0,
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      baseAmount: (json['base_amount'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+class InvoiceProduct {
+  final int id;
+  final String? code;
+  final String name;
+  final String? barcode;
+  final String? gtipCode;
+
+  InvoiceProduct({
+    required this.id,
+    this.code,
+    required this.name,
+    this.barcode,
+    this.gtipCode,
+  });
+
+  factory InvoiceProduct.fromJson(Map<String, dynamic> json) {
+    return InvoiceProduct(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      code: json['code'] as String?,
+      name: json['name'] as String? ?? '',
+      barcode: json['barcode'] as String?,
+      gtipCode: json['gtip_code'] as String?,
     );
   }
 }

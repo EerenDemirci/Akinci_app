@@ -147,9 +147,9 @@ class _LoginPageState extends State<LoginPage> {
             end: Alignment.bottomCenter,
             colors: [
               Colors.white,
-              const Color.fromRGBO(128, 249, 136, 0.12),
-              const Color.fromRGBO(255, 244, 26, 0.10),
-              const Color.fromRGBO(128, 249, 136, 0.08),
+              const Color.fromRGBO(215, 39, 27, 0.12),
+              const Color.fromRGBO(215, 39, 27, 0.08),
+              const Color.fromRGBO(215, 39, 27, 0.10),
               Colors.white,
             ],
             stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
@@ -157,7 +157,7 @@ class _LoginPageState extends State<LoginPage> {
         ),
         child: Stack(
         children: [
-            /// Arka plan blur yeşil daire
+            /// Arka plan blur kırmızı daire
           Positioned(
               left: -size.width * 0.3,
               top: size.height * 0.3,
@@ -165,7 +165,7 @@ class _LoginPageState extends State<LoginPage> {
                 width: size.width * 1.3,
                 height: size.height * 0.6,
               decoration: BoxDecoration(
-                  color: const Color.fromRGBO(128, 249, 136, 0.12),
+                  color: const Color.fromRGBO(215, 39, 27, 0.12),
                   borderRadius: BorderRadius.circular(size.width),
               ),
               child: BackdropFilter(
@@ -174,7 +174,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-            /// Arka plan blur sarı daire
+            /// Arka plan blur açık kırmızı daire
           Positioned(
               right: -size.width * 0.4,
               top: size.height * 0.15,
@@ -182,7 +182,7 @@ class _LoginPageState extends State<LoginPage> {
                 width: size.width * 1.2,
                 height: size.height * 0.6,
               decoration: BoxDecoration(
-                  color: const Color.fromRGBO(255, 244, 26, 0.10),
+                  color: const Color.fromRGBO(215, 39, 27, 0.10),
                   borderRadius: BorderRadius.circular(size.width),
               ),
               child: BackdropFilter(
@@ -211,15 +211,15 @@ class _LoginPageState extends State<LoginPage> {
                         fontWeight: FontWeight.w700,
                       ),
                       children: [
-                        TextSpan(text: 'Easytrade hesabın ile giriş yap hemen başla '),
-                        TextSpan(text: '!', style: TextStyle(color: Color(0xFF16A34A))),
+                        TextSpan(text: 'Akıncı Mobil hesabın ile giriş yap hemen başla '),
+                        TextSpan(text: '!', style: TextStyle(color: Color.fromRGBO(215, 39, 27, 1.0))),
                       ],
                     ),
                   ),
                   const SizedBox(height: 50),
                   /// Email input
                   const Text(
-                    "Email adresi",
+                    "E-Posta Adresi",
                     style: TextStyle(
                       fontSize: 14,
                       fontFamily: 'Dm Sans',
@@ -234,7 +234,7 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
                       filled: true,
-                      fillColor: const Color(0xFF2E7D32),
+                      fillColor: const Color.fromRGBO(215, 39, 27, 1.0),
                       hintText: "example@mail.com",
                       hintStyle: const TextStyle(color: Color.fromARGB(179, 255, 255, 255)),
                       enabledBorder: OutlineInputBorder(
@@ -271,7 +271,7 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
                       filled: true,
-                      fillColor: const Color(0xFF2E7D32),
+                      fillColor: const Color.fromRGBO(215, 39, 27, 1.0),
                       hintText: "********",
                       hintStyle: const TextStyle(color: Colors.white70),
                       suffixIcon: IconButton(
@@ -326,7 +326,7 @@ class _LoginPageState extends State<LoginPage> {
                         },
                         child: const Text(
                           "Parolamı Unuttum",
-                          style: TextStyle(color: Color(0xFF2E7D32), fontFamily: 'Dm Sans'),
+                          style: TextStyle(color: Color.fromRGBO(215, 39, 27, 1.0), fontFamily: 'Dm Sans'),
                         ),
                       ),
                     ],
@@ -339,7 +339,7 @@ class _LoginPageState extends State<LoginPage> {
                       height: 54,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2E7D32),
+                          backgroundColor: const Color.fromRGBO(215, 39, 27, 1.0),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(46),
                           ),
@@ -421,7 +421,7 @@ class _AnimatedRoundCheckboxState extends State<_AnimatedRoundCheckbox>
   @override
   Widget build(BuildContext context) {
     const double size = 24;
-    const Color activeColor = Color(0xFF2E7D32);
+    const Color activeColor = Color.fromRGBO(215, 39, 27, 1.0);
     final Color effectiveBorderColor = widget.value ? activeColor : Colors.black;
     return GestureDetector(
       onTap: () => widget.onChanged(!widget.value),

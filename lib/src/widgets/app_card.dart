@@ -19,7 +19,7 @@ class AppCard extends StatelessWidget {
   final double? height;
 
   const AppCard({
-    Key? key,
+    super.key,
     required this.child,
     this.backgroundColor,
     this.padding,
@@ -35,7 +35,7 @@ class AppCard extends StatelessWidget {
     this.clipBehavior = Clip.none,
     this.width,
     this.height,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

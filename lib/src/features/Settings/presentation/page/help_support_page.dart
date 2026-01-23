@@ -6,7 +6,7 @@ import 'package:toastification/toastification.dart';
 import '../../../../widgets/permission_widget.dart';
 
 class HelpSupportPage extends StatelessWidget {
-  const HelpSupportPage({Key? key}) : super(key: key);
+  const HelpSupportPage({super.key});
 
   @override
   Widget build(BuildContext context) {

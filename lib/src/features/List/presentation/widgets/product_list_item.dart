@@ -644,7 +644,7 @@ class ProductListItem extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8.r),
                                 child: product.imageUrl != null
                                     ? Image.network(
-                                        '${product.imageUrl!}',
+                                        product.imageUrl!,
                                         fit: BoxFit.cover,
                                         errorBuilder: (context, error, stackTrace) => Icon(
                                           Icons.image_not_supported_outlined,

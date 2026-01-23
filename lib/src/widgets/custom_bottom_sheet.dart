@@ -25,7 +25,7 @@ class CustomBottomSheet extends StatelessWidget {
   final Color? barrierColor;
 
   const CustomBottomSheet({
-    Key? key,
+    super.key,
     this.title,
     this.content,
     this.actions,
@@ -47,7 +47,7 @@ class CustomBottomSheet extends StatelessWidget {
     this.showFooterDivider = true,
     this.elevation = 8.0,
     this.barrierColor,
-  }) : super(key: key);
+  });
 
   // Static method to show the bottom sheet
   static Future<T?> show<T>({

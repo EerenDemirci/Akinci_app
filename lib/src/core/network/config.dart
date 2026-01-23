@@ -1,4 +1,4 @@
-import 'package:synclist/src/core/helpers/crashlytic_helper.dart';
+// import 'package:synclist/src/core/helpers/crashlytic_helper.dart'; // Firebase devre dışı
 import 'package:synclist/src/core/services/navigaton_services.dart';
 import 'package:synclist/src/features/Auth/data/service/service.dart';
 import 'package:flutter/foundation.dart';
@@ -19,9 +19,9 @@ class Config {
     storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
   ));
 
-  static String wsUrl = dotenv.get('WS_URL');
-  static String apiUrl = dotenv.get('API_URL');
-  static String fileUrl = dotenv.get('FILE_URL');
+  static String wsUrl = dotenv.env['WS_URL'] ?? '';
+  static String apiUrl = dotenv.env['API_URL'] ?? '';
+  static String fileUrl = dotenv.env['FILE_URL'] ?? '';
   static String appVersion = '';
   static double appBuildNumber = 0;
 
@@ -59,10 +59,15 @@ class Config {
               autoReconnect: true,
               onConnectionLost: (code, reason) {
                 debugPrint('Connection lost: $code, reason: $reason');
-                CrashlyticsHelper.logError(
-                  'Connection lost: $code, reason: $reason',
-                  null,
-                );
+                // Firebase devre dışı - CrashlyticsHelper kullanılamıyor
+                // try {
+                //   CrashlyticsHelper.logError(
+                //     'Connection lost: $code, reason: $reason',
+                //     null,
+                //   );
+                // } catch (e) {
+                //   debugPrint('CrashlyticsHelper error: $e');
+                // }
                 return null;
               },
             ),
@@ -104,10 +109,15 @@ class Config {
               },
         onConnectionLost: (code, reason) {
           debugPrint('Connection lost: $code, reason: $reason');
-          CrashlyticsHelper.logError(
-            'Connection lost: $code, reason: $reason',
-            null,
-          );
+          // Firebase devre dışı - CrashlyticsHelper kullanılamıyor
+          // try {
+          //   CrashlyticsHelper.logError(
+          //     'Connection lost: $code, reason: $reason',
+          //     null,
+          //   );
+          // } catch (e) {
+          //   debugPrint('CrashlyticsHelper error: $e');
+          // }
           return null;
         },
       ),
@@ -117,7 +127,7 @@ class Config {
         ? null
         : AuthLink(
             headerKey: 'authorization',
-            getToken: () async => 'Bearer ${token}',
+            getToken: () async => 'Bearer $token',
           );
     final graphqlUrl = apiUrl.endsWith('/graphql') ? apiUrl : '$apiUrl/graphql';
     final httpLink = HttpLink(
@@ -174,10 +184,15 @@ class Config {
             // token yenileme başlatılır ve sonuç beklenmeden login'e yönlendirilir)
             _handleGraphQLUnauthenticated();
           }
-          CrashlyticsHelper.logError(
-            'GraphQL error: ${error.message}',
-            null,
-          );
+          // Firebase devre dışı - CrashlyticsHelper kullanılamıyor
+          // try {
+          //   CrashlyticsHelper.logError(
+          //     'GraphQL error: ${error.message}',
+          //     null,
+          //   );
+          // } catch (e) {
+          //   debugPrint('CrashlyticsHelper error: $e');
+          // }
         }
       }
       return stream(request);

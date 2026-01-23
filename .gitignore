@@ -3,7 +3,6 @@
 *.log
 *.pyc
 *.swp
-.DS_Store
 .atom/
 .build/
 .buildlog/
@@ -12,16 +11,33 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE - IntelliJ
 *.iml
 *.ipr
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# IDE - VS Code
+.vscode/
+*.code-workspace
+.cursor/
+
+# IDE - Android Studio
+.gradle
+local.properties
+.android/
+captures/
+.externalNativeBuild
+.cxx
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -29,9 +45,14 @@ migrate_working_dir/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
 /build/
+*.dart_tool/
+
+# Flutter metadata
+.metadata
 
 # Symbolication related
 app.*.symbols
@@ -39,10 +60,46 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android build artifacts
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/.gradle/
+/android/gradle/
+/android/gradlew
+/android/gradlew.bat
+
+# iOS build artifacts
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/build/
+ios/build/
+**/ios/DerivedData/
+**/ios/*.xcworkspace/xcuserdata/
+**/ios/*.xcodeproj/xcuserdata/
+**/ios/*.xcodeproj/project.xcworkspace/xcuserdata/
+**/ios/XCBuildData/
+**/ios/.xcode.env.local
+
+# Web build artifacts
+/web/.dart_tool/
+/web/build/
+
+# Additional build artifacts
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.so
+*.dll
+*.dylib
 
 # Key files and certificates
 *.jks
@@ -51,29 +108,24 @@ app.*.map.json
 *.key
 *.pem
 *.cer
+google-services.json
+GoogleService-Info.plist
 
 # Environment and configuration files
 Environment/
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.local
 
-# Flutter metadata
-.metadata
-
-# iOS
-**/ios/Pods/
-**/ios/.symlinks/
-**/ios/Flutter/Flutter.framework
-**/ios/Flutter/Flutter.podspec
-**/ios/Flutter/Generated.xcconfig
-
-# Additional build artifacts
-*.apk
-*.aab
-*.ipa
-*.dSYM.zip
-*.dSYM
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+database-debug.log
+ui-debug.log
+pubsub-debug.log
 
 # Log files
 firepit-log.txt
@@ -82,11 +134,20 @@ firepit-log.txt
 # Temporary files
 *.tmp
 *.temp
-.DS_Store
+*.swp
+*.swo
+*~
 
-# extras
-/figma-pictures
-/newprojectlib
+# Test and coverage
+/coverage/
+test/.test_coverage.dart
+/test_coverage/
+
+# Generated files (optional - uncomment if you want to ignore)
+# *.g.dart
+# *.freezed.dart
+# *.gr.dart
+
+# Project specific
 /AppIcons
 /MARKDOWN
-/oldmain_lib

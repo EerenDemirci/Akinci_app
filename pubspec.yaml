@@ -164,13 +164,13 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/logo/playstore.png"
+  image_path: "assets/logo/logo.png"
   adaptive_icon_background: '#ffffff'
   background_color_ios: "#ffffff"
   min_sdk_android: 21 # android min sdk min:16, default 21
   web:
     generate: true
-    image_path: "assets/logo/playstore.png"
+    image_path: "assets/logo/logo.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

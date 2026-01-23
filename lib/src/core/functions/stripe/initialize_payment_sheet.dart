@@ -27,5 +27,5 @@ Future<void> initializePaymentSheet(BuildContext context, String clientSecret) a
       customToastNotification(context, LocaleKeys.paymentSuccess.tr(), ToastificationType.success);
       //context.read<GetProfileBloc>().add(const GetProfileEvent.getProfile());
     });
-  } on StripeException catch (e) {}
+  } on StripeException {}
 }

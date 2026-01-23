@@ -1027,7 +1027,7 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
           ScaffoldMessenger.of(scaffoldContext).showSnackBar(
             SnackBar(
               content: Text(
-                '${product.name} sepete eklendi (${quantity} adet)',
+                '${product.name} sepete eklendi ($quantity adet)',
                 style: const TextStyle(
                   fontFamily: 'Inter',
                   letterSpacing: -0.2,
@@ -1090,7 +1090,7 @@ class _FastSalePageState extends State<FastSalePage> with WidgetsBindingObserver
       }
 
       if (mounted) {
-        final errorMessage = e.toString().length > 100 ? e.toString().substring(0, 100) + "..." : e.toString();
+        final errorMessage = e.toString().length > 100 ? "${e.toString().substring(0, 100)}..." : e.toString();
         print('[LOG] 📱 Kullanıcıya hata mesajı gösteriliyor: $errorMessage');
         try {
           ScaffoldMessenger.of(scaffoldContext).showSnackBar(

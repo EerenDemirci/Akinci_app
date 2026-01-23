@@ -150,7 +150,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
               if (mounted && _pageController.hasClients) {
                 try {
                   _pageController.jumpToPage(selectedIndex);
-                  print('✅ [_loadCashiers] PageController ${selectedIndex}. sayfaya kaydırıldı');
+                  print('✅ [_loadCashiers] PageController $selectedIndex. sayfaya kaydırıldı');
                 } catch (e) {
                   print('⚠️ [_loadCashiers] PageController kaydırma hatası: $e');
                 }
@@ -295,7 +295,7 @@ class _CashierSelectionSheetState extends State<CashierSelectionSheet> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'Bu kasa için bugün (${todayDateString}) zaten açık bir gün var. '
+                  'Bu kasa için bugün ($todayDateString) zaten açık bir gün var. '
                   'Önce mevcut günü kapatmanız gerekiyor.',
                 ),
                 backgroundColor: Colors.orange,

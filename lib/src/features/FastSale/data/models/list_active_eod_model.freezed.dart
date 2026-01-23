@@ -36,12 +36,18 @@ mixin _$ListActiveEodModel {
   String get openedByUserName => throw _privateConstructorUsedError;
   @JsonKey(name: "closed_by_user_id")
   dynamic get closedByUserId => throw _privateConstructorUsedError;
+  @JsonKey(name: "closed_by_user_name")
+  dynamic get closedByUserName => throw _privateConstructorUsedError;
   @JsonKey(name: "session_date")
   DateTime get sessionDate => throw _privateConstructorUsedError;
   @JsonKey(name: "opened_at")
   DateTime get openedAt => throw _privateConstructorUsedError;
   @JsonKey(name: "closed_at")
   dynamic get closedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: "opened_at_display")
+  String? get openedAtDisplay => throw _privateConstructorUsedError;
+  @JsonKey(name: "closed_at_display")
+  dynamic get closedAtDisplay => throw _privateConstructorUsedError;
   @JsonKey(name: "status")
   String get status => throw _privateConstructorUsedError;
   @JsonKey(name: "status_label")
@@ -84,6 +90,10 @@ mixin _$ListActiveEodModel {
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: "updated_at")
   DateTime get updatedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: "sales")
+  dynamic get sales => throw _privateConstructorUsedError;
+  @JsonKey(name: "reportDownloadUrl")
+  String? get reportDownloadUrl => throw _privateConstructorUsedError;
 
   /// Serializes this ListActiveEodModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -110,9 +120,12 @@ abstract class $ListActiveEodModelCopyWith<$Res> {
       @JsonKey(name: "opened_by_user_id") int openedByUserId,
       @JsonKey(name: "opened_by_user_name") String openedByUserName,
       @JsonKey(name: "closed_by_user_id") dynamic closedByUserId,
+      @JsonKey(name: "closed_by_user_name") dynamic closedByUserName,
       @JsonKey(name: "session_date") DateTime sessionDate,
       @JsonKey(name: "opened_at") DateTime openedAt,
       @JsonKey(name: "closed_at") dynamic closedAt,
+      @JsonKey(name: "opened_at_display") String? openedAtDisplay,
+      @JsonKey(name: "closed_at_display") dynamic closedAtDisplay,
       @JsonKey(name: "status") String status,
       @JsonKey(name: "status_label") String statusLabel,
       @JsonKey(name: "opening_balance") String openingBalance,
@@ -134,7 +147,9 @@ abstract class $ListActiveEodModelCopyWith<$Res> {
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
       @JsonKey(name: "created_at") DateTime createdAt,
-      @JsonKey(name: "updated_at") DateTime updatedAt});
+      @JsonKey(name: "updated_at") DateTime updatedAt,
+      @JsonKey(name: "sales") dynamic sales,
+      @JsonKey(name: "reportDownloadUrl") String? reportDownloadUrl});
 }
 
 /// @nodoc
@@ -160,9 +175,12 @@ class _$ListActiveEodModelCopyWithImpl<$Res, $Val extends ListActiveEodModel>
     Object? openedByUserId = null,
     Object? openedByUserName = null,
     Object? closedByUserId = freezed,
+    Object? closedByUserName = freezed,
     Object? sessionDate = null,
     Object? openedAt = null,
     Object? closedAt = freezed,
+    Object? openedAtDisplay = freezed,
+    Object? closedAtDisplay = freezed,
     Object? status = null,
     Object? statusLabel = null,
     Object? openingBalance = null,
@@ -184,6 +202,8 @@ class _$ListActiveEodModelCopyWithImpl<$Res, $Val extends ListActiveEodModel>
     Object? currencySymbol = null,
     Object? createdAt = null,
     Object? updatedAt = null,
+    Object? sales = freezed,
+    Object? reportDownloadUrl = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -218,6 +238,10 @@ class _$ListActiveEodModelCopyWithImpl<$Res, $Val extends ListActiveEodModel>
           ? _value.closedByUserId
           : closedByUserId // ignore: cast_nullable_to_non_nullable
               as dynamic,
+      closedByUserName: freezed == closedByUserName
+          ? _value.closedByUserName
+          : closedByUserName // ignore: cast_nullable_to_non_nullable
+              as dynamic,
       sessionDate: null == sessionDate
           ? _value.sessionDate
           : sessionDate // ignore: cast_nullable_to_non_nullable
@@ -229,6 +253,14 @@ class _$ListActiveEodModelCopyWithImpl<$Res, $Val extends ListActiveEodModel>
       closedAt: freezed == closedAt
           ? _value.closedAt
           : closedAt // ignore: cast_nullable_to_non_nullable
+              as dynamic,
+      openedAtDisplay: freezed == openedAtDisplay
+          ? _value.openedAtDisplay
+          : openedAtDisplay // ignore: cast_nullable_to_non_nullable
+              as String?,
+      closedAtDisplay: freezed == closedAtDisplay
+          ? _value.closedAtDisplay
+          : closedAtDisplay // ignore: cast_nullable_to_non_nullable
               as dynamic,
       status: null == status
           ? _value.status
@@ -314,6 +346,14 @@ class _$ListActiveEodModelCopyWithImpl<$Res, $Val extends ListActiveEodModel>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      sales: freezed == sales
+          ? _value.sales
+          : sales // ignore: cast_nullable_to_non_nullable
+              as dynamic,
+      reportDownloadUrl: freezed == reportDownloadUrl
+          ? _value.reportDownloadUrl
+          : reportDownloadUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -335,9 +375,12 @@ abstract class _$$ListActiveEodModelImplCopyWith<$Res>
       @JsonKey(name: "opened_by_user_id") int openedByUserId,
       @JsonKey(name: "opened_by_user_name") String openedByUserName,
       @JsonKey(name: "closed_by_user_id") dynamic closedByUserId,
+      @JsonKey(name: "closed_by_user_name") dynamic closedByUserName,
       @JsonKey(name: "session_date") DateTime sessionDate,
       @JsonKey(name: "opened_at") DateTime openedAt,
       @JsonKey(name: "closed_at") dynamic closedAt,
+      @JsonKey(name: "opened_at_display") String? openedAtDisplay,
+      @JsonKey(name: "closed_at_display") dynamic closedAtDisplay,
       @JsonKey(name: "status") String status,
       @JsonKey(name: "status_label") String statusLabel,
       @JsonKey(name: "opening_balance") String openingBalance,
@@ -359,7 +402,9 @@ abstract class _$$ListActiveEodModelImplCopyWith<$Res>
       @JsonKey(name: "currency_label") String currencyLabel,
       @JsonKey(name: "currency_symbol") String currencySymbol,
       @JsonKey(name: "created_at") DateTime createdAt,
-      @JsonKey(name: "updated_at") DateTime updatedAt});
+      @JsonKey(name: "updated_at") DateTime updatedAt,
+      @JsonKey(name: "sales") dynamic sales,
+      @JsonKey(name: "reportDownloadUrl") String? reportDownloadUrl});
 }
 
 /// @nodoc
@@ -383,9 +428,12 @@ class __$$ListActiveEodModelImplCopyWithImpl<$Res>
     Object? openedByUserId = null,
     Object? openedByUserName = null,
     Object? closedByUserId = freezed,
+    Object? closedByUserName = freezed,
     Object? sessionDate = null,
     Object? openedAt = null,
     Object? closedAt = freezed,
+    Object? openedAtDisplay = freezed,
+    Object? closedAtDisplay = freezed,
     Object? status = null,
     Object? statusLabel = null,
     Object? openingBalance = null,
@@ -407,6 +455,8 @@ class __$$ListActiveEodModelImplCopyWithImpl<$Res>
     Object? currencySymbol = null,
     Object? createdAt = null,
     Object? updatedAt = null,
+    Object? sales = freezed,
+    Object? reportDownloadUrl = freezed,
   }) {
     return _then(_$ListActiveEodModelImpl(
       id: null == id
@@ -441,6 +491,10 @@ class __$$ListActiveEodModelImplCopyWithImpl<$Res>
           ? _value.closedByUserId
           : closedByUserId // ignore: cast_nullable_to_non_nullable
               as dynamic,
+      closedByUserName: freezed == closedByUserName
+          ? _value.closedByUserName
+          : closedByUserName // ignore: cast_nullable_to_non_nullable
+              as dynamic,
       sessionDate: null == sessionDate
           ? _value.sessionDate
           : sessionDate // ignore: cast_nullable_to_non_nullable
@@ -452,6 +506,14 @@ class __$$ListActiveEodModelImplCopyWithImpl<$Res>
       closedAt: freezed == closedAt
           ? _value.closedAt
           : closedAt // ignore: cast_nullable_to_non_nullable
+              as dynamic,
+      openedAtDisplay: freezed == openedAtDisplay
+          ? _value.openedAtDisplay
+          : openedAtDisplay // ignore: cast_nullable_to_non_nullable
+              as String?,
+      closedAtDisplay: freezed == closedAtDisplay
+          ? _value.closedAtDisplay
+          : closedAtDisplay // ignore: cast_nullable_to_non_nullable
               as dynamic,
       status: null == status
           ? _value.status
@@ -537,6 +599,14 @@ class __$$ListActiveEodModelImplCopyWithImpl<$Res>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      sales: freezed == sales
+          ? _value.sales
+          : sales // ignore: cast_nullable_to_non_nullable
+              as dynamic,
+      reportDownloadUrl: freezed == reportDownloadUrl
+          ? _value.reportDownloadUrl
+          : reportDownloadUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -553,9 +623,12 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
       @JsonKey(name: "opened_by_user_id") required this.openedByUserId,
       @JsonKey(name: "opened_by_user_name") required this.openedByUserName,
       @JsonKey(name: "closed_by_user_id") required this.closedByUserId,
+      @JsonKey(name: "closed_by_user_name") this.closedByUserName,
       @JsonKey(name: "session_date") required this.sessionDate,
       @JsonKey(name: "opened_at") required this.openedAt,
       @JsonKey(name: "closed_at") required this.closedAt,
+      @JsonKey(name: "opened_at_display") this.openedAtDisplay,
+      @JsonKey(name: "closed_at_display") this.closedAtDisplay,
       @JsonKey(name: "status") required this.status,
       @JsonKey(name: "status_label") required this.statusLabel,
       @JsonKey(name: "opening_balance") required this.openingBalance,
@@ -572,7 +645,7 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
       @JsonKey(name: "calculated_total_refunds")
       required this.calculatedTotalRefunds,
       @JsonKey(name: "expected_closing_balance")
-      required this.expectedClosingBalance,
+      this.expectedClosingBalance = 0.0,
       @JsonKey(name: "actual_closing_balance")
       required this.actualClosingBalance,
       @JsonKey(name: "discrepancy_amount") required this.discrepancyAmount,
@@ -584,7 +657,9 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
       @JsonKey(name: "currency_label") required this.currencyLabel,
       @JsonKey(name: "currency_symbol") required this.currencySymbol,
       @JsonKey(name: "created_at") required this.createdAt,
-      @JsonKey(name: "updated_at") required this.updatedAt});
+      @JsonKey(name: "updated_at") required this.updatedAt,
+      @JsonKey(name: "sales") this.sales,
+      @JsonKey(name: "reportDownloadUrl") this.reportDownloadUrl});
 
   factory _$ListActiveEodModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ListActiveEodModelImplFromJson(json);
@@ -614,6 +689,9 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
   @JsonKey(name: "closed_by_user_id")
   final dynamic closedByUserId;
   @override
+  @JsonKey(name: "closed_by_user_name")
+  final dynamic closedByUserName;
+  @override
   @JsonKey(name: "session_date")
   final DateTime sessionDate;
   @override
@@ -622,6 +700,12 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
   @override
   @JsonKey(name: "closed_at")
   final dynamic closedAt;
+  @override
+  @JsonKey(name: "opened_at_display")
+  final String? openedAtDisplay;
+  @override
+  @JsonKey(name: "closed_at_display")
+  final dynamic closedAtDisplay;
   @override
   @JsonKey(name: "status")
   final String status;
@@ -685,10 +769,16 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
   @override
   @JsonKey(name: "updated_at")
   final DateTime updatedAt;
+  @override
+  @JsonKey(name: "sales")
+  final dynamic sales;
+  @override
+  @JsonKey(name: "reportDownloadUrl")
+  final String? reportDownloadUrl;
 
   @override
   String toString() {
-    return 'ListActiveEodModel(id: $id, companyId: $companyId, branchId: $branchId, cashBoxId: $cashBoxId, cashBoxName: $cashBoxName, openedByUserId: $openedByUserId, openedByUserName: $openedByUserName, closedByUserId: $closedByUserId, sessionDate: $sessionDate, openedAt: $openedAt, closedAt: $closedAt, status: $status, statusLabel: $statusLabel, openingBalance: $openingBalance, calculatedCashSales: $calculatedCashSales, calculatedCardSales: $calculatedCardSales, calculatedOtherPaymentsTotal: $calculatedOtherPaymentsTotal, calculatedTotalSales: $calculatedTotalSales, calculatedCashRefunds: $calculatedCashRefunds, calculatedCardRefunds: $calculatedCardRefunds, calculatedTotalRefunds: $calculatedTotalRefunds, expectedClosingBalance: $expectedClosingBalance, actualClosingBalance: $actualClosingBalance, discrepancyAmount: $discrepancyAmount, totalTransactionsCount: $totalTransactionsCount, notesOpening: $notesOpening, notesClosing: $notesClosing, currency: $currency, currencyLabel: $currencyLabel, currencySymbol: $currencySymbol, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ListActiveEodModel(id: $id, companyId: $companyId, branchId: $branchId, cashBoxId: $cashBoxId, cashBoxName: $cashBoxName, openedByUserId: $openedByUserId, openedByUserName: $openedByUserName, closedByUserId: $closedByUserId, closedByUserName: $closedByUserName, sessionDate: $sessionDate, openedAt: $openedAt, closedAt: $closedAt, openedAtDisplay: $openedAtDisplay, closedAtDisplay: $closedAtDisplay, status: $status, statusLabel: $statusLabel, openingBalance: $openingBalance, calculatedCashSales: $calculatedCashSales, calculatedCardSales: $calculatedCardSales, calculatedOtherPaymentsTotal: $calculatedOtherPaymentsTotal, calculatedTotalSales: $calculatedTotalSales, calculatedCashRefunds: $calculatedCashRefunds, calculatedCardRefunds: $calculatedCardRefunds, calculatedTotalRefunds: $calculatedTotalRefunds, expectedClosingBalance: $expectedClosingBalance, actualClosingBalance: $actualClosingBalance, discrepancyAmount: $discrepancyAmount, totalTransactionsCount: $totalTransactionsCount, notesOpening: $notesOpening, notesClosing: $notesClosing, currency: $currency, currencyLabel: $currencyLabel, currencySymbol: $currencySymbol, createdAt: $createdAt, updatedAt: $updatedAt, sales: $sales, reportDownloadUrl: $reportDownloadUrl)';
   }
 
   @override
@@ -711,11 +801,17 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
                 other.openedByUserName == openedByUserName) &&
             const DeepCollectionEquality()
                 .equals(other.closedByUserId, closedByUserId) &&
+            const DeepCollectionEquality()
+                .equals(other.closedByUserName, closedByUserName) &&
             (identical(other.sessionDate, sessionDate) ||
                 other.sessionDate == sessionDate) &&
             (identical(other.openedAt, openedAt) ||
                 other.openedAt == openedAt) &&
             const DeepCollectionEquality().equals(other.closedAt, closedAt) &&
+            (identical(other.openedAtDisplay, openedAtDisplay) ||
+                other.openedAtDisplay == openedAtDisplay) &&
+            const DeepCollectionEquality()
+                .equals(other.closedAtDisplay, closedAtDisplay) &&
             (identical(other.status, status) || other.status == status) &&
             (identical(other.statusLabel, statusLabel) ||
                 other.statusLabel == statusLabel) &&
@@ -758,7 +854,10 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.updatedAt == updatedAt) &&
+            const DeepCollectionEquality().equals(other.sales, sales) &&
+            (identical(other.reportDownloadUrl, reportDownloadUrl) ||
+                other.reportDownloadUrl == reportDownloadUrl));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -773,9 +872,12 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
         openedByUserId,
         openedByUserName,
         const DeepCollectionEquality().hash(closedByUserId),
+        const DeepCollectionEquality().hash(closedByUserName),
         sessionDate,
         openedAt,
         const DeepCollectionEquality().hash(closedAt),
+        openedAtDisplay,
+        const DeepCollectionEquality().hash(closedAtDisplay),
         status,
         statusLabel,
         openingBalance,
@@ -796,7 +898,9 @@ class _$ListActiveEodModelImpl implements _ListActiveEodModel {
         currencyLabel,
         currencySymbol,
         createdAt,
-        updatedAt
+        updatedAt,
+        const DeepCollectionEquality().hash(sales),
+        reportDownloadUrl
       ]);
 
   /// Create a copy of ListActiveEodModel
@@ -827,9 +931,12 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
       @JsonKey(name: "opened_by_user_name")
       required final String openedByUserName,
       @JsonKey(name: "closed_by_user_id") required final dynamic closedByUserId,
+      @JsonKey(name: "closed_by_user_name") final dynamic closedByUserName,
       @JsonKey(name: "session_date") required final DateTime sessionDate,
       @JsonKey(name: "opened_at") required final DateTime openedAt,
       @JsonKey(name: "closed_at") required final dynamic closedAt,
+      @JsonKey(name: "opened_at_display") final String? openedAtDisplay,
+      @JsonKey(name: "closed_at_display") final dynamic closedAtDisplay,
       @JsonKey(name: "status") required final String status,
       @JsonKey(name: "status_label") required final String statusLabel,
       @JsonKey(name: "opening_balance") required final String openingBalance,
@@ -848,7 +955,7 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
       @JsonKey(name: "calculated_total_refunds")
       required final String calculatedTotalRefunds,
       @JsonKey(name: "expected_closing_balance")
-      required final double expectedClosingBalance,
+      final double expectedClosingBalance,
       @JsonKey(name: "actual_closing_balance")
       required final dynamic actualClosingBalance,
       @JsonKey(name: "discrepancy_amount")
@@ -861,8 +968,10 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
       @JsonKey(name: "currency_label") required final String currencyLabel,
       @JsonKey(name: "currency_symbol") required final String currencySymbol,
       @JsonKey(name: "created_at") required final DateTime createdAt,
-      @JsonKey(name: "updated_at")
-      required final DateTime updatedAt}) = _$ListActiveEodModelImpl;
+      @JsonKey(name: "updated_at") required final DateTime updatedAt,
+      @JsonKey(name: "sales") final dynamic sales,
+      @JsonKey(name: "reportDownloadUrl")
+      final String? reportDownloadUrl}) = _$ListActiveEodModelImpl;
 
   factory _ListActiveEodModel.fromJson(Map<String, dynamic> json) =
       _$ListActiveEodModelImpl.fromJson;
@@ -892,6 +1001,9 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
   @JsonKey(name: "closed_by_user_id")
   dynamic get closedByUserId;
   @override
+  @JsonKey(name: "closed_by_user_name")
+  dynamic get closedByUserName;
+  @override
   @JsonKey(name: "session_date")
   DateTime get sessionDate;
   @override
@@ -900,6 +1012,12 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
   @override
   @JsonKey(name: "closed_at")
   dynamic get closedAt;
+  @override
+  @JsonKey(name: "opened_at_display")
+  String? get openedAtDisplay;
+  @override
+  @JsonKey(name: "closed_at_display")
+  dynamic get closedAtDisplay;
   @override
   @JsonKey(name: "status")
   String get status;
@@ -963,6 +1081,12 @@ abstract class _ListActiveEodModel implements ListActiveEodModel {
   @override
   @JsonKey(name: "updated_at")
   DateTime get updatedAt;
+  @override
+  @JsonKey(name: "sales")
+  dynamic get sales;
+  @override
+  @JsonKey(name: "reportDownloadUrl")
+  String? get reportDownloadUrl;
 
   /// Create a copy of ListActiveEodModel
   /// with the given fields replaced by the non-null parameter values.
@@ -1385,9 +1509,9 @@ mixin _$Company {
   @JsonKey(name: "tax_office")
   dynamic get taxOffice => throw _privateConstructorUsedError;
   @JsonKey(name: "phone")
-  String get phone => throw _privateConstructorUsedError;
+  String? get phone => throw _privateConstructorUsedError;
   @JsonKey(name: "email")
-  String get email => throw _privateConstructorUsedError;
+  String? get email => throw _privateConstructorUsedError;
   @JsonKey(name: "address")
   dynamic get address => throw _privateConstructorUsedError;
   @JsonKey(name: "is_active")
@@ -1413,8 +1537,8 @@ abstract class $CompanyCopyWith<$Res> {
       @JsonKey(name: "trade_name") dynamic tradeName,
       @JsonKey(name: "tax_number") dynamic taxNumber,
       @JsonKey(name: "tax_office") dynamic taxOffice,
-      @JsonKey(name: "phone") String phone,
-      @JsonKey(name: "email") String email,
+      @JsonKey(name: "phone") String? phone,
+      @JsonKey(name: "email") String? email,
       @JsonKey(name: "address") dynamic address,
       @JsonKey(name: "is_active") dynamic isActive});
 }
@@ -1439,8 +1563,8 @@ class _$CompanyCopyWithImpl<$Res, $Val extends Company>
     Object? tradeName = freezed,
     Object? taxNumber = freezed,
     Object? taxOffice = freezed,
-    Object? phone = null,
-    Object? email = null,
+    Object? phone = freezed,
+    Object? email = freezed,
     Object? address = freezed,
     Object? isActive = freezed,
   }) {
@@ -1465,14 +1589,14 @@ class _$CompanyCopyWithImpl<$Res, $Val extends Company>
           ? _value.taxOffice
           : taxOffice // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      phone: null == phone
+      phone: freezed == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
-              as String,
-      email: null == email
+              as String?,
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -1498,8 +1622,8 @@ abstract class _$$CompanyImplCopyWith<$Res> implements $CompanyCopyWith<$Res> {
       @JsonKey(name: "trade_name") dynamic tradeName,
       @JsonKey(name: "tax_number") dynamic taxNumber,
       @JsonKey(name: "tax_office") dynamic taxOffice,
-      @JsonKey(name: "phone") String phone,
-      @JsonKey(name: "email") String email,
+      @JsonKey(name: "phone") String? phone,
+      @JsonKey(name: "email") String? email,
       @JsonKey(name: "address") dynamic address,
       @JsonKey(name: "is_active") dynamic isActive});
 }
@@ -1522,8 +1646,8 @@ class __$$CompanyImplCopyWithImpl<$Res>
     Object? tradeName = freezed,
     Object? taxNumber = freezed,
     Object? taxOffice = freezed,
-    Object? phone = null,
-    Object? email = null,
+    Object? phone = freezed,
+    Object? email = freezed,
     Object? address = freezed,
     Object? isActive = freezed,
   }) {
@@ -1548,14 +1672,14 @@ class __$$CompanyImplCopyWithImpl<$Res>
           ? _value.taxOffice
           : taxOffice // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      phone: null == phone
+      phone: freezed == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
-              as String,
-      email: null == email
+              as String?,
+      email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -1577,8 +1701,8 @@ class _$CompanyImpl implements _Company {
       @JsonKey(name: "trade_name") required this.tradeName,
       @JsonKey(name: "tax_number") required this.taxNumber,
       @JsonKey(name: "tax_office") required this.taxOffice,
-      @JsonKey(name: "phone") required this.phone,
-      @JsonKey(name: "email") required this.email,
+      @JsonKey(name: "phone") this.phone,
+      @JsonKey(name: "email") this.email,
       @JsonKey(name: "address") required this.address,
       @JsonKey(name: "is_active") required this.isActive});
 
@@ -1602,10 +1726,10 @@ class _$CompanyImpl implements _Company {
   final dynamic taxOffice;
   @override
   @JsonKey(name: "phone")
-  final String phone;
+  final String? phone;
   @override
   @JsonKey(name: "email")
-  final String email;
+  final String? email;
   @override
   @JsonKey(name: "address")
   final dynamic address;
@@ -1671,8 +1795,8 @@ abstract class _Company implements Company {
           @JsonKey(name: "trade_name") required final dynamic tradeName,
           @JsonKey(name: "tax_number") required final dynamic taxNumber,
           @JsonKey(name: "tax_office") required final dynamic taxOffice,
-          @JsonKey(name: "phone") required final String phone,
-          @JsonKey(name: "email") required final String email,
+          @JsonKey(name: "phone") final String? phone,
+          @JsonKey(name: "email") final String? email,
           @JsonKey(name: "address") required final dynamic address,
           @JsonKey(name: "is_active") required final dynamic isActive}) =
       _$CompanyImpl;
@@ -1696,10 +1820,10 @@ abstract class _Company implements Company {
   dynamic get taxOffice;
   @override
   @JsonKey(name: "phone")
-  String get phone;
+  String? get phone;
   @override
   @JsonKey(name: "email")
-  String get email;
+  String? get email;
   @override
   @JsonKey(name: "address")
   dynamic get address;

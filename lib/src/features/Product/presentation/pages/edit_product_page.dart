@@ -357,44 +357,44 @@ class _EditProductPageState extends State<EditProductPage> {
                     _buildTabContent(),
                     
                     const SizedBox(height: 24),
-                    
-                    // Kaydet Butonu
+
+            // Kaydet Butonu
                     SizedBox(
-                      width: double.infinity,
-                      child: GestureDetector(
-                        onTap: _isSaving ? null : _saveProduct,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          decoration: BoxDecoration(
-                            color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Center(
-                            child: _isSaving
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                    ),
-                                  )
-                                : const Text(
-                                    'Kaydet',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                      fontFamily: 'Inter',
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
+                width: double.infinity,
+                child: GestureDetector(
+                  onTap: _isSaving ? null : _saveProduct,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    decoration: BoxDecoration(
+                      color: _isSaving ? Colors.grey : const Color(0xFF2E7D32),
+                      borderRadius: BorderRadius.circular(20),
                     ),
+                    child: Center(
+                      child: _isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : const Text(
+                              'Kaydet',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                fontFamily: 'Inter',
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
                     
-                    const SizedBox(height: 50),
+            const SizedBox(height: 50),
                   ],
                 ),
               ),

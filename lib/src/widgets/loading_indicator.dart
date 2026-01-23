@@ -14,7 +14,7 @@ class LoadingIndicator extends StatelessWidget {
   final double? value; // For determinate progress indicators
 
   const LoadingIndicator({
-    Key? key,
+    super.key,
     this.style = LoadingStyle.circular,
     this.color,
     this.size,
@@ -23,7 +23,7 @@ class LoadingIndicator extends StatelessWidget {
     this.isOverlay = false,
     this.backgroundColor,
     this.value,
-  }) : super(key: key);
+  });
 
   // Utility method for creating a full screen loading overlay
   static Widget fullScreen({
@@ -174,10 +174,10 @@ class _ShimmerEffect extends StatefulWidget {
   final Color color;
 
   const _ShimmerEffect({
-    Key? key,
+    super.key,
     required this.child,
     required this.color,
-  }) : super(key: key);
+  });
 
   @override
   _ShimmerEffectState createState() => _ShimmerEffectState();
@@ -245,11 +245,11 @@ class _JumpingDot extends StatefulWidget {
   final double delay;
 
   const _JumpingDot({
-    Key? key,
+    super.key,
     required this.color,
     required this.size,
     required this.delay,
-  }) : super(key: key);
+  });
 
   @override
   _JumpingDotState createState() => _JumpingDotState();

@@ -21,8 +21,8 @@ class VerifyRegisterPage extends StatefulWidget {
 }
 
 class _VerifyRegisterPageState extends State<VerifyRegisterPage> {
-  List<TextEditingController> _codeControllers = List.generate(6, (index) => TextEditingController());
-  List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
+  final List<TextEditingController> _codeControllers = List.generate(6, (index) => TextEditingController());
+  final List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
 
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();

@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import '../../models/sharing_area.dart';
 import '../../models/shopping_list.dart';
 import '../../../../../core/graphql/List/workspaces_list.graphql.dart';
-import '../../../../../core/network/config.dart';
 
 part 'sharing_area_event.dart';
 part 'sharing_area_state.dart';

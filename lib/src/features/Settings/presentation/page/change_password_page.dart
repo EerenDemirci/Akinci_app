@@ -5,7 +5,6 @@ import 'package:toastification/toastification.dart';
 import '../../../../widgets/app_button.dart';
 import '../../../../widgets/app_card.dart';
 import '../../../../constant/app_dimensions.dart';
-import '../../../../config/theme/colors.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});

@@ -3,7 +3,6 @@
 //     final barcodeProcessModel = barcodeProcessModelFromJson(jsonString);
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'dart:convert';
 
 part 'barcode_process_model.freezed.dart';
 part 'barcode_process_model.g.dart';

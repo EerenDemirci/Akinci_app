@@ -97,7 +97,7 @@ class Meta with _$Meta {
     @JsonKey(name: "filters") required List<dynamic> filters,
     @JsonKey(name: "availableFilters") required List<AvailableFilter>? availableFilters,
     @JsonKey(name: "exportables") required List<dynamic>? exportables,
-    @JsonKey(name: "aggregations") required dynamic? aggregations,
+    @JsonKey(name: "aggregations") required dynamic aggregations,
     @JsonKey(name: "scoutEnabled") required bool scoutEnabled,
     @JsonKey(name: "current_page") required int? currentPage,
     @JsonKey(name: "last_page") required int? lastPage,

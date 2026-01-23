@@ -17,7 +17,7 @@ class EmptyStateWidget extends StatelessWidget {
   final EdgeInsets? padding;
 
   const EmptyStateWidget({
-    Key? key,
+    super.key,
     required this.title,
     this.message,
     this.icon,
@@ -34,8 +34,7 @@ class EmptyStateWidget extends StatelessWidget {
   })  : assert(
           icon != null || illustration != null,
           'Either icon or illustration must be provided',
-        ),
-        super(key: key);
+        );
 
   // Factory constructors for common empty states
   factory EmptyStateWidget.noResults({

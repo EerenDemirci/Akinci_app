@@ -155,9 +155,7 @@ class _SplashTitle extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
         children: [
-          const TextSpan(text: 'Easytrade\'de\n'),
-          const TextSpan(text: 'işletmenizi en az sizin\n'),
-          const TextSpan(text: 'kadar seviyoruz '),
+          TextSpan(text: 'Akıncı Mobil ile işletmenizi daha kolay yönetin.'),
           TextSpan(
             text: '!',
             style: TextStyle(color: Color(0xFF16A34A)),

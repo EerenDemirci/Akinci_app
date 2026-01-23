@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:synclist/src/core/network/base_response.dart';
 import 'package:synclist/src/core/network/rest_api_service.dart';
 import 'package:synclist/src/features/FastSale/data/models/close_eod_session_model.dart';
@@ -145,7 +146,7 @@ void _fixNestedObjects(Map<String, dynamic> json, String key) {
   if (json[key] != null && json[key] is Map) {
     print('   🔧 Fixing nested object: $key');
     final objMap = Map<String, dynamic>.from(json[key] as Map);
-    print('      Before: ${objMap}');
+    print('      Before: $objMap');
     bool changed = false;
     
     if (objMap['value'] != null && objMap['value'] is int) {
@@ -187,7 +188,7 @@ void _fixNestedObjects(Map<String, dynamic> json, String key) {
       }
     }
     
-    print('      After: ${objMap}');
+    print('      After: $objMap');
     if (changed) {
       json[key] = objMap;
     }
@@ -212,9 +213,12 @@ abstract class IFastSaleRepository {
     required List<int> categoryIds,
   });
   Future<BaseResponse<List<ListCashBoxesModel>>?> getListCashBoxes();
+  Future<BaseResponse<dynamic>?> getCashBoxDetail(int cashBoxId);
   Future<BaseResponse<List<ListActiveEodModel>>?> getListActiveEod();
+  Future<BaseResponse<ListActiveEodModel>?> getEodSessionDetail(int eodSessionId);
   Future<bool> openEod(int cashBoxId, String sessionDate, double openingBalance, String notesOpening);
   Future<BaseResponse<CloseEodSessionModel>?> getCloseEodSession(int eodSessionId, String notesClosing, double actualClosingBalance);
+  Future<BaseResponse<CloseEodSessionModel>?> reconcileEodSession(int eodSessionId);
   Future<BaseResponse<BarcodeProcessModel>?> processBarcode(String barcode, String mode, {int? productId});
   Future<BaseResponse<dynamic>?> createCustomer(Map<String, dynamic> data);
   Future<BaseResponse<ListProductsModel>?> getProductDetail(int productId);
@@ -599,6 +603,55 @@ class FastSaleRepository extends IFastSaleRepository {
     } catch (e) {
       print(e);
       return null;
+    }
+  }
+
+  @override
+  Future<BaseResponse<dynamic>?> getCashBoxDetail(int cashBoxId) async {
+    try {
+      if (kDebugMode) {
+        print('📤 Cash Box Detail API Request:');
+        print('   URL: /company/cash-boxes/$cashBoxId');
+      }
+
+      final result = await RestApiService.instance.dio.get(
+        '/company/cash-boxes/$cashBoxId',
+      );
+
+      if (kDebugMode) {
+        print('📥 Cash Box Detail API Response:');
+        print('   Status Code: ${result.statusCode}');
+      }
+
+      final dynamic body = result.data;
+      if (body is String) {
+        final String trimmed = body.trimLeft();
+        final bool looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+        if (!looksJson) {
+          return BaseResponse<dynamic>(
+            data: null,
+            message: 'Beklenmeyen yanıt formatı (HTML).',
+            success: false,
+          );
+        }
+      }
+
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+
+      return BaseResponse<dynamic>.fromJson(
+        jsonMap,
+        (json) => json,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ Kasa detayı alınırken hata: $e');
+      }
+      return BaseResponse<dynamic>(
+        data: null,
+        message: 'Kasa detayı getirilirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
     }
   }
 
@@ -1349,6 +1402,105 @@ class FastSaleRepository extends IFastSaleRepository {
       return BaseResponse<CloseEodSessionModel>(
         data: null,
         message: 'Gün kapatılırken bir hata oluştu: $e',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<ListActiveEodModel>?> getEodSessionDetail(int eodSessionId) async {
+    try {
+      print('📤 Getting EOD session detail: $eodSessionId');
+      
+      final result = await RestApiService.instance.dio.get(
+        '/company/eod-sessions/$eodSessionId',
+      );
+      
+      print('✅ EOD session detail response received');
+      print('   Status code: ${result.statusCode}');
+      
+      final dynamic body = result.data;
+      if (body is String) {
+        final String trimmed = body.trimLeft();
+        final bool looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+        if (!looksJson) {
+          return BaseResponse<ListActiveEodModel>(
+            data: null,
+            message: 'Beklenmeyen yanıt formatı (HTML).',
+            success: false,
+          );
+        }
+      }
+
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      return BaseResponse<ListActiveEodModel>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) {
+            throw Exception('Data is null');
+          }
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          if (raw is Map<String, dynamic>) {
+            return ListActiveEodModel.fromJson(raw);
+          }
+          throw Exception('Invalid data format');
+        },
+      );
+    } catch (e, stackTrace) {
+      print('❌ ERROR in getEodSessionDetail: $e');
+      print('   Stack trace: $stackTrace');
+      return BaseResponse<ListActiveEodModel>(
+        data: null,
+        message: 'EOD session detayı yüklenirken bir hata oluştu: ${e.toString()}',
+        success: false,
+      );
+    }
+  }
+
+  @override
+  Future<BaseResponse<CloseEodSessionModel>?> reconcileEodSession(int eodSessionId) async {
+    try {
+      print('📤 Reconciling EOD session: $eodSessionId');
+      
+      final result = await RestApiService.instance.dio.post(
+        '/company/eod-sessions/$eodSessionId/reconcile',
+        options: Options(
+          validateStatus: (status) {
+            return status != null && status < 600;
+          },
+          receiveTimeout: const Duration(seconds: 30),
+          sendTimeout: const Duration(seconds: 30),
+        ),
+      );
+      
+      print('✅ Reconcile EOD response received');
+      print('   Status code: ${result.statusCode}');
+      
+      final dynamic body = result.data;
+      final Map<String, dynamic> jsonMap =
+          body is String ? jsonDecode(body) as Map<String, dynamic> : body as Map<String, dynamic>;
+      
+      return BaseResponse<CloseEodSessionModel>.fromJson(
+        jsonMap,
+        (json) {
+          if (json == null) {
+            throw Exception('Data is null');
+          }
+          final dynamic raw = json is String ? jsonDecode(json) : json;
+          if (raw is Map<String, dynamic>) {
+            return CloseEodSessionModel.fromJson(raw);
+          }
+          throw Exception('Invalid data format');
+        },
+      );
+    } catch (e, stackTrace) {
+      print('❌ ERROR in reconcileEodSession: $e');
+      print('   Stack trace: $stackTrace');
+      return BaseResponse<CloseEodSessionModel>(
+        data: null,
+        message: 'EOD session mutabakatı yapılırken bir hata oluştu: ${e.toString()}',
         success: false,
       );
     }

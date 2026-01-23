@@ -17,9 +17,12 @@ _$ListActiveEodModelImpl _$$ListActiveEodModelImplFromJson(
       openedByUserId: (json['opened_by_user_id'] as num).toInt(),
       openedByUserName: json['opened_by_user_name'] as String,
       closedByUserId: json['closed_by_user_id'],
+      closedByUserName: json['closed_by_user_name'],
       sessionDate: DateTime.parse(json['session_date'] as String),
       openedAt: DateTime.parse(json['opened_at'] as String),
       closedAt: json['closed_at'],
+      openedAtDisplay: json['opened_at_display'] as String?,
+      closedAtDisplay: json['closed_at_display'],
       status: json['status'] as String,
       statusLabel: json['status_label'] as String,
       openingBalance: json['opening_balance'] as String,
@@ -32,7 +35,7 @@ _$ListActiveEodModelImpl _$$ListActiveEodModelImplFromJson(
       calculatedCardRefunds: json['calculated_card_refunds'] as String,
       calculatedTotalRefunds: json['calculated_total_refunds'] as String,
       expectedClosingBalance:
-          (json['expected_closing_balance'] as num).toDouble(),
+          (json['expected_closing_balance'] as num?)?.toDouble() ?? 0.0,
       actualClosingBalance: json['actual_closing_balance'],
       discrepancyAmount: json['discrepancy_amount'],
       totalTransactionsCount: (json['total_transactions_count'] as num).toInt(),
@@ -43,6 +46,8 @@ _$ListActiveEodModelImpl _$$ListActiveEodModelImplFromJson(
       currencySymbol: json['currency_symbol'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
+      sales: json['sales'],
+      reportDownloadUrl: json['reportDownloadUrl'] as String?,
     );
 
 Map<String, dynamic> _$$ListActiveEodModelImplToJson(
@@ -56,9 +61,12 @@ Map<String, dynamic> _$$ListActiveEodModelImplToJson(
       'opened_by_user_id': instance.openedByUserId,
       'opened_by_user_name': instance.openedByUserName,
       'closed_by_user_id': instance.closedByUserId,
+      'closed_by_user_name': instance.closedByUserName,
       'session_date': instance.sessionDate.toIso8601String(),
       'opened_at': instance.openedAt.toIso8601String(),
       'closed_at': instance.closedAt,
+      'opened_at_display': instance.openedAtDisplay,
+      'closed_at_display': instance.closedAtDisplay,
       'status': instance.status,
       'status_label': instance.statusLabel,
       'opening_balance': instance.openingBalance,
@@ -80,6 +88,8 @@ Map<String, dynamic> _$$ListActiveEodModelImplToJson(
       'currency_symbol': instance.currencySymbol,
       'created_at': instance.createdAt.toIso8601String(),
       'updated_at': instance.updatedAt.toIso8601String(),
+      'sales': instance.sales,
+      'reportDownloadUrl': instance.reportDownloadUrl,
     };
 
 _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
@@ -116,8 +126,8 @@ _$CompanyImpl _$$CompanyImplFromJson(Map<String, dynamic> json) =>
       tradeName: json['trade_name'],
       taxNumber: json['tax_number'],
       taxOffice: json['tax_office'],
-      phone: json['phone'] as String,
-      email: json['email'] as String,
+      phone: json['phone'] as String?,
+      email: json['email'] as String?,
       address: json['address'],
       isActive: json['is_active'],
     );

@@ -48,12 +48,14 @@ mixin _$ListRetailSalesModel {
   String get paymentStatus => throw _privateConstructorUsedError;
   @JsonKey(name: "status")
   String get status => throw _privateConstructorUsedError;
+  @JsonKey(name: "pending_order_slot")
+  int? get pendingOrderSlot => throw _privateConstructorUsedError;
   @JsonKey(name: "notes")
   dynamic get notes => throw _privateConstructorUsedError;
   @JsonKey(name: "invoice_id")
   dynamic get invoiceId => throw _privateConstructorUsedError;
   @JsonKey(name: "eod_session_id")
-  int get eodSessionId => throw _privateConstructorUsedError;
+  int? get eodSessionId => throw _privateConstructorUsedError;
   @JsonKey(name: "created_at")
   DateTime get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: "updated_at")
@@ -96,9 +98,10 @@ abstract class $ListRetailSalesModelCopyWith<$Res> {
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "payment_status") String paymentStatus,
       @JsonKey(name: "status") String status,
+      @JsonKey(name: "pending_order_slot") int? pendingOrderSlot,
       @JsonKey(name: "notes") dynamic notes,
       @JsonKey(name: "invoice_id") dynamic invoiceId,
-      @JsonKey(name: "eod_session_id") int eodSessionId,
+      @JsonKey(name: "eod_session_id") int? eodSessionId,
       @JsonKey(name: "created_at") DateTime createdAt,
       @JsonKey(name: "updated_at") DateTime updatedAt,
       @JsonKey(name: "deleted_at") dynamic deletedAt,
@@ -139,9 +142,10 @@ class _$ListRetailSalesModelCopyWithImpl<$Res,
     Object? currency = null,
     Object? paymentStatus = null,
     Object? status = null,
+    Object? pendingOrderSlot = freezed,
     Object? notes = freezed,
     Object? invoiceId = freezed,
-    Object? eodSessionId = null,
+    Object? eodSessionId = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
     Object? deletedAt = freezed,
@@ -205,6 +209,10 @@ class _$ListRetailSalesModelCopyWithImpl<$Res,
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String,
+      pendingOrderSlot: freezed == pendingOrderSlot
+          ? _value.pendingOrderSlot
+          : pendingOrderSlot // ignore: cast_nullable_to_non_nullable
+              as int?,
       notes: freezed == notes
           ? _value.notes
           : notes // ignore: cast_nullable_to_non_nullable
@@ -213,10 +221,10 @@ class _$ListRetailSalesModelCopyWithImpl<$Res,
           ? _value.invoiceId
           : invoiceId // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      eodSessionId: null == eodSessionId
+      eodSessionId: freezed == eodSessionId
           ? _value.eodSessionId
           : eodSessionId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -284,9 +292,10 @@ abstract class _$$ListRetailSalesModelImplCopyWith<$Res>
       @JsonKey(name: "currency") String currency,
       @JsonKey(name: "payment_status") String paymentStatus,
       @JsonKey(name: "status") String status,
+      @JsonKey(name: "pending_order_slot") int? pendingOrderSlot,
       @JsonKey(name: "notes") dynamic notes,
       @JsonKey(name: "invoice_id") dynamic invoiceId,
-      @JsonKey(name: "eod_session_id") int eodSessionId,
+      @JsonKey(name: "eod_session_id") int? eodSessionId,
       @JsonKey(name: "created_at") DateTime createdAt,
       @JsonKey(name: "updated_at") DateTime updatedAt,
       @JsonKey(name: "deleted_at") dynamic deletedAt,
@@ -326,9 +335,10 @@ class __$$ListRetailSalesModelImplCopyWithImpl<$Res>
     Object? currency = null,
     Object? paymentStatus = null,
     Object? status = null,
+    Object? pendingOrderSlot = freezed,
     Object? notes = freezed,
     Object? invoiceId = freezed,
-    Object? eodSessionId = null,
+    Object? eodSessionId = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
     Object? deletedAt = freezed,
@@ -392,6 +402,10 @@ class __$$ListRetailSalesModelImplCopyWithImpl<$Res>
           ? _value.status
           : status // ignore: cast_nullable_to_non_nullable
               as String,
+      pendingOrderSlot: freezed == pendingOrderSlot
+          ? _value.pendingOrderSlot
+          : pendingOrderSlot // ignore: cast_nullable_to_non_nullable
+              as int?,
       notes: freezed == notes
           ? _value.notes
           : notes // ignore: cast_nullable_to_non_nullable
@@ -400,10 +414,10 @@ class __$$ListRetailSalesModelImplCopyWithImpl<$Res>
           ? _value.invoiceId
           : invoiceId // ignore: cast_nullable_to_non_nullable
               as dynamic,
-      eodSessionId: null == eodSessionId
+      eodSessionId: freezed == eodSessionId
           ? _value.eodSessionId
           : eodSessionId // ignore: cast_nullable_to_non_nullable
-              as int,
+              as int?,
       createdAt: null == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -446,9 +460,10 @@ class _$ListRetailSalesModelImpl implements _ListRetailSalesModel {
       @JsonKey(name: "currency") required this.currency,
       @JsonKey(name: "payment_status") required this.paymentStatus,
       @JsonKey(name: "status") required this.status,
+      @JsonKey(name: "pending_order_slot") this.pendingOrderSlot,
       @JsonKey(name: "notes") required this.notes,
       @JsonKey(name: "invoice_id") required this.invoiceId,
-      @JsonKey(name: "eod_session_id") required this.eodSessionId,
+      @JsonKey(name: "eod_session_id") this.eodSessionId,
       @JsonKey(name: "created_at") required this.createdAt,
       @JsonKey(name: "updated_at") required this.updatedAt,
       @JsonKey(name: "deleted_at") required this.deletedAt,
@@ -501,6 +516,9 @@ class _$ListRetailSalesModelImpl implements _ListRetailSalesModel {
   @JsonKey(name: "status")
   final String status;
   @override
+  @JsonKey(name: "pending_order_slot")
+  final int? pendingOrderSlot;
+  @override
   @JsonKey(name: "notes")
   final dynamic notes;
   @override
@@ -508,7 +526,7 @@ class _$ListRetailSalesModelImpl implements _ListRetailSalesModel {
   final dynamic invoiceId;
   @override
   @JsonKey(name: "eod_session_id")
-  final int eodSessionId;
+  final int? eodSessionId;
   @override
   @JsonKey(name: "created_at")
   final DateTime createdAt;
@@ -527,7 +545,7 @@ class _$ListRetailSalesModelImpl implements _ListRetailSalesModel {
 
   @override
   String toString() {
-    return 'ListRetailSalesModel(id: $id, companyId: $companyId, branchId: $branchId, userId: $userId, customerId: $customerId, saleNumber: $saleNumber, saleDate: $saleDate, subtotalAmount: $subtotalAmount, discountAmount: $discountAmount, taxAmount: $taxAmount, totalAmount: $totalAmount, currency: $currency, paymentStatus: $paymentStatus, status: $status, notes: $notes, invoiceId: $invoiceId, eodSessionId: $eodSessionId, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt, customer: $customer, user: $user)';
+    return 'ListRetailSalesModel(id: $id, companyId: $companyId, branchId: $branchId, userId: $userId, customerId: $customerId, saleNumber: $saleNumber, saleDate: $saleDate, subtotalAmount: $subtotalAmount, discountAmount: $discountAmount, taxAmount: $taxAmount, totalAmount: $totalAmount, currency: $currency, paymentStatus: $paymentStatus, status: $status, pendingOrderSlot: $pendingOrderSlot, notes: $notes, invoiceId: $invoiceId, eodSessionId: $eodSessionId, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt, customer: $customer, user: $user)';
   }
 
   @override
@@ -560,6 +578,8 @@ class _$ListRetailSalesModelImpl implements _ListRetailSalesModel {
             (identical(other.paymentStatus, paymentStatus) ||
                 other.paymentStatus == paymentStatus) &&
             (identical(other.status, status) || other.status == status) &&
+            (identical(other.pendingOrderSlot, pendingOrderSlot) ||
+                other.pendingOrderSlot == pendingOrderSlot) &&
             const DeepCollectionEquality().equals(other.notes, notes) &&
             const DeepCollectionEquality().equals(other.invoiceId, invoiceId) &&
             (identical(other.eodSessionId, eodSessionId) ||
@@ -592,6 +612,7 @@ class _$ListRetailSalesModelImpl implements _ListRetailSalesModel {
         currency,
         paymentStatus,
         status,
+        pendingOrderSlot,
         const DeepCollectionEquality().hash(notes),
         const DeepCollectionEquality().hash(invoiceId),
         eodSessionId,
@@ -636,9 +657,10 @@ abstract class _ListRetailSalesModel implements ListRetailSalesModel {
       @JsonKey(name: "currency") required final String currency,
       @JsonKey(name: "payment_status") required final String paymentStatus,
       @JsonKey(name: "status") required final String status,
+      @JsonKey(name: "pending_order_slot") final int? pendingOrderSlot,
       @JsonKey(name: "notes") required final dynamic notes,
       @JsonKey(name: "invoice_id") required final dynamic invoiceId,
-      @JsonKey(name: "eod_session_id") required final int eodSessionId,
+      @JsonKey(name: "eod_session_id") final int? eodSessionId,
       @JsonKey(name: "created_at") required final DateTime createdAt,
       @JsonKey(name: "updated_at") required final DateTime updatedAt,
       @JsonKey(name: "deleted_at") required final dynamic deletedAt,
@@ -692,6 +714,9 @@ abstract class _ListRetailSalesModel implements ListRetailSalesModel {
   @JsonKey(name: "status")
   String get status;
   @override
+  @JsonKey(name: "pending_order_slot")
+  int? get pendingOrderSlot;
+  @override
   @JsonKey(name: "notes")
   dynamic get notes;
   @override
@@ -699,7 +724,7 @@ abstract class _ListRetailSalesModel implements ListRetailSalesModel {
   dynamic get invoiceId;
   @override
   @JsonKey(name: "eod_session_id")
-  int get eodSessionId;
+  int? get eodSessionId;
   @override
   @JsonKey(name: "created_at")
   DateTime get createdAt;
