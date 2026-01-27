@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import 'package:synclist/src/widgets/app_dialog.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:path/path.dart' as path;
 import 'package:share_plus/share_plus.dart';
 import 'package:cross_file/cross_file.dart';
@@ -1433,98 +1432,88 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
         },
       );
 
-      // Android için depolama izni kontrolü
-      if (Platform.isAndroid) {
-        // Android 13+ için storage izni gerekmez (Scoped Storage)
-        // Ancak eski versiyonlar için kontrol edelim
-        try {
-          final status = await Permission.storage.status;
-          if (!status.isGranted) {
-            final result = await Permission.storage.request();
-            if (!result.isGranted) {
-              if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
-                Navigator.pop(loadingDialogContext!);
-              }
-              if (mounted) {
-                await AppDialog.showError(
-                  context: context,
-                  title: 'İzin Gerekli',
-                  message: 'Dosya indirmek için depolama izni gereklidir.',
-                  confirmLabel: 'Tamam',
-                );
-              }
-              return;
-            }
-          }
-        } catch (e) {
-          // İzin kontrolü başarısız olursa devam et (Android 13+ için gerekli değil)
-          print('⚠️ İzin kontrolü hatası: $e');
-        }
-      }
+      print('📥 [$fileType] İndirme başlıyor: $fileUrl');
 
       // Dosyayı indir
       final uri = Uri.parse(fileUrl);
+      print('📥 [$fileType] HTTP GET isteği gönderiliyor...');
       final response = await http.get(uri);
+      print('📥 [$fileType] HTTP Response status: ${response.statusCode}');
+      print('📥 [$fileType] Response body size: ${response.bodyBytes.length} bytes');
 
       if (response.statusCode == 200) {
-        // İndirme dizinini al
-        Directory? directory;
-        if (Platform.isAndroid) {
-          // Android için Downloads klasörünü kullan
-          final externalDir = await getExternalStorageDirectory();
-          if (externalDir != null) {
-            // Android 10+ için Downloads klasörü
-            final downloadsPath = '/storage/emulated/0/Download';
-            directory = Directory(downloadsPath);
-            // Eğer yoksa external storage'ı kullan
-            if (!await directory.exists()) {
-              directory = Directory('${externalDir.path.split('Android')[0]}Download');
-            }
-          }
-        } else if (Platform.isIOS) {
-          directory = await getApplicationDocumentsDirectory();
-        }
-
-        if (directory == null) {
+        // Response body kontrolü
+        if (response.bodyBytes.isEmpty) {
           if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
             Navigator.pop(loadingDialogContext!);
           }
           if (mounted) {
             await AppDialog.showError(
               context: context,
-              title: 'Hata',
-              message: 'İndirme dizini bulunamadı.',
+              title: 'İndirme Hatası',
+              message: '$fileType dosyası boş. Sunucudan geçerli veri alınamadı.',
               confirmLabel: 'Tamam',
             );
           }
           return;
         }
 
-        // Dizini oluştur (yoksa)
-        if (!await directory.exists()) {
-          await directory.create(recursive: true);
-        }
+        // Her iki platform için de uygulama Documents klasörünü kullan (izin gerektirmez)
+        final directory = await getApplicationDocumentsDirectory();
 
         // Dosya yolunu oluştur
         final filePath = path.join(directory.path, fileName);
         final file = File(filePath);
 
-        // Dosyayı kaydet
-        await file.writeAsBytes(response.bodyBytes);
+        print('📥 [$fileType] Dosya kaydediliyor: $filePath');
+
+        // Dosyayı kaydet ve flush et (tüm verilerin yazıldığından emin ol)
+        await file.writeAsBytes(response.bodyBytes, flush: true);
+        
+        // Dosyanın gerçekten oluşturulduğunu kontrol et
+        final fileExists = await file.exists();
+        final fileSize = fileExists ? await file.length() : 0;
+        print('📥 [$fileType] Dosya oluşturuldu: $fileExists, Boyut: $fileSize bytes');
+
+        if (!fileExists || fileSize == 0) {
+          if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
+            Navigator.pop(loadingDialogContext!);
+          }
+          if (mounted) {
+            await AppDialog.showError(
+              context: context,
+              title: 'Kaydetme Hatası',
+              message: '$fileType dosyası kaydedilemedi. Dosya oluşturulamadı.',
+              confirmLabel: 'Tamam',
+            );
+          }
+          return;
+        }
 
         // Loading'i kapat
         if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
           Navigator.pop(loadingDialogContext!);
         }
 
-        // Her iki platformda da Share Sheet aç
+        // Share Sheet aç - kullanıcı dosyayı kaydedebilir veya paylaşabilir
         try {
+          print('📤 [$fileType] Share sheet açılıyor...');
           final XFile xFile = XFile(filePath);
+          
+          // iOS için share sheet konumu belirle (iPad'de popover olarak açılır)
+          final box = context.findRenderObject() as RenderBox?;
+          final sharePositionOrigin = box != null 
+              ? box.localToGlobal(Offset.zero) & box.size
+              : const Rect.fromLTWH(0, 0, 100, 100);
+          
           await Share.shareXFiles(
             [xFile],
             subject: fileName,
+            sharePositionOrigin: sharePositionOrigin,
           );
+          print('📤 [$fileType] Share sheet kapatıldı');
         } catch (e) {
+          print('❌ [$fileType] Share hatası: $e');
           if (mounted) {
             await AppDialog.showError(
               context: context,
@@ -1535,6 +1524,7 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           }
         }
       } else {
+        print('❌ [$fileType] HTTP hatası: ${response.statusCode}');
         if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
           Navigator.pop(loadingDialogContext!);
         }
@@ -1548,6 +1538,7 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
         }
       }
     } catch (e) {
+      print('❌ [$fileType] Genel hata: $e');
       if (mounted && loadingDialogContext != null && Navigator.canPop(loadingDialogContext!)) {
         Navigator.pop(loadingDialogContext!);
       }

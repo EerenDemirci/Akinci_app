@@ -155,7 +155,7 @@ class _SplashTitle extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
         children: [
-          TextSpan(text: 'Akıncı Mobil ile işletmenizi daha kolay yönetin.'),
+          TextSpan(text: 'Akıncı Mobil ile işletmenizi daha kolay yönetin'),
           TextSpan(
             text: '!',
             style: TextStyle(color: Color(0xFF16A34A)),
