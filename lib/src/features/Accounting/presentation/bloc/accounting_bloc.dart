@@ -49,9 +49,9 @@ class _AccountingCache {
 }
 
 class AccountingBloc extends Bloc<AccountingEvent, AccountingState> {
-  final AccountingRepository _accountingRepository;
+  final IAccountingRepository _accountingRepository;
 
-  AccountingBloc({required AccountingRepository accountingRepository})
+  AccountingBloc({required IAccountingRepository accountingRepository})
       : _accountingRepository = accountingRepository,
         super(AccountingInitial()) {
     on<LoadAccountingDataEvent>(_onLoadAccountingData);
@@ -123,6 +123,7 @@ class AccountingBloc extends Bloc<AccountingEvent, AccountingState> {
             customerBalance: 0,
             totalExpense: 0,
             dailyTrend: [],
+            activities: [],
           );
           emit(AccountingLoaded(accountingData: emptyData));
       }

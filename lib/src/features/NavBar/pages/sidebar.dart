@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:synclist/src/config/theme/colors.dart';
 
 class Sidebar extends StatefulWidget {
   final bool isOpen;
@@ -196,11 +197,11 @@ class _SidebarState extends State<Sidebar> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2E7D32),
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF2E7D32).withOpacity(0.3),
+                        color: AppColors.primary.withOpacity(0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -237,7 +238,7 @@ class _SidebarState extends State<Sidebar> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFF2E7D32),
+              color: AppColors.primary,
               width: 0.3,
             ),
             boxShadow: [
@@ -258,7 +259,7 @@ class _SidebarState extends State<Sidebar> {
                     'assets/icons/city.svg',
                     width: 18,
                     height: 18,
-                    colorFilter: const ColorFilter.mode(Color(0xFF2E7D32), BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -286,7 +287,7 @@ class _SidebarState extends State<Sidebar> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFFD9EAD3),
+                      color: AppColors.primary.withOpacity(0.3),
                       width: 1,
                     ),
                   ),
@@ -296,7 +297,7 @@ class _SidebarState extends State<Sidebar> {
                         'assets/icons/shop.svg',
                         width: 18,
                         height: 18,
-                        colorFilter: const ColorFilter.mode(Color(0xFF2E7D32), BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(AppColors.primary, BlendMode.srcIn),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -353,12 +354,12 @@ class _SidebarState extends State<Sidebar> {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2E7D32).withOpacity(0.1)
+              ? AppColors.primary.withOpacity(0.1)
               : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF2E7D32).withOpacity(0.3)
+                ? AppColors.primary.withOpacity(0.3)
                 : Colors.grey[200]!,
             width: 1,
           ),
@@ -377,7 +378,7 @@ class _SidebarState extends State<Sidebar> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF2E7D32)
+                    ? AppColors.primary
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -402,7 +403,7 @@ class _SidebarState extends State<Sidebar> {
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.0001,
                   color: isSelected
-                      ? const Color(0xFF2E7D32)
+                      ? AppColors.primary
                       : Colors.black87,
                 ),
               ),
@@ -516,12 +517,12 @@ class _SidebarState extends State<Sidebar> {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
             decoration: BoxDecoration(
               color: isExpanded
-                  ? const Color(0xFF2E7D32).withOpacity(0.1)
+                  ? AppColors.primary.withOpacity(0.1)
                   : Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isExpanded
-                    ? const Color(0xFF2E7D32).withOpacity(0.3)
+                    ? AppColors.primary.withOpacity(0.3)
                     : Colors.grey[200]!,
                 width: 1,
               ),
@@ -540,7 +541,7 @@ class _SidebarState extends State<Sidebar> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isExpanded
-                        ? const Color(0xFF2E7D32)
+                        ? AppColors.primary
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -565,7 +566,7 @@ class _SidebarState extends State<Sidebar> {
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: isExpanded
-                          ? const Color(0xFF2E7D32)
+                          ? AppColors.primary
                           : Colors.black87,
                     ),
                   ),
@@ -633,7 +634,7 @@ class _SidebarState extends State<Sidebar> {
                                     width: 6,
                                     height: 6,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF2E7D32),
+                                      color: AppColors.primary,
                                       shape: BoxShape.circle,
                                     ),
                                   ),

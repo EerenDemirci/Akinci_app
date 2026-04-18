@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 
 /// App color palette
 class AppColors {
-  /// Primary brand colors
-  static const primary = Color(0xff00FF11);
-  static const primaryLight2 = Color(0xff80F988);
-  static const primaryLight = Color(0xff8D96FB);
-  static const primaryDark = Color(0xff4A42DD);
-  static const primaryDeep = Color(0xff3A33B9);
+  /// Primary brand colors (Now Red Theme)
+  static const primary = Color(0xffEF4444);
+  static const primaryLight2 = Color(0xffFECACA);
+  static const primaryLight = Color(0xffF87171);
+  static const primaryDark = Color(0xffB91C1C);
+  static const primaryDeep = Color(0xff991B1B);
   static const primaryBackground = Color.fromRGBO(243, 244, 246, 1);
 
   /// Secondary colors
@@ -39,7 +39,7 @@ class AppColors {
   static const errorDark = Color(0xffF43F5E); // red2
   static const warning = Color(0xffF59E0B); // yellow
   static const info = Color(0xff6373F7); // purple
-  static const success = Color(0xff38BDF8); // using textBlue for success
+  static const success = Color(0xff10B981); // changed from blue to emerald for success
 
   /// Semantic colors
   static const black = Color(0xff1F2937);
@@ -55,15 +55,15 @@ class AppColors {
   static const fieldBorder = Color.fromRGBO(255, 255, 255, 0.24);
   static const fieldBackground = Color.fromRGBO(255, 255, 255, 0.12);
 
-  /// Gradient collections
+  /// Gradient collections (Updated for Red Theme)
   static const gradientPrimary = [
-    Color(0xFF8D96FB),
-    Color(0xFF4A42DD),
-    Color(0xFF0A0937),
+    Color(0xFFEF4444),
+    Color(0xFFDC2626),
+    Color(0xFF991B1B),
   ];
 
   static const gradientAuth = [
-    Color(0xff3A33B9),
+    Color(0xff991B1B),
     Color(0xff000000),
   ];
 
@@ -73,8 +73,8 @@ class AppColors {
   ];
 
   static const gradientDream = [
-    Color.fromRGBO(97, 119, 230, 1),
-    Color(0xff4338CA),
+    Color.fromRGBO(239, 68, 68, 1),
+    Color(0xff991B1B),
     Color(0xff000000),
     Color.fromARGB(255, 9, 9, 9),
   ];

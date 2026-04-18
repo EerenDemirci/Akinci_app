@@ -67,7 +67,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
-          backgroundColor: WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi
+          backgroundColor: const WidgetStatePropertyAll(AppColors.primary), // Yükseltilmiş butonların arka plan rengi
           textStyle: WidgetStatePropertyAll(
             TextStyle(
               fontFamily: 'Inter',
@@ -239,7 +239,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ButtonStyle(
           backgroundColor:
-              WidgetStatePropertyAll(Colors.red[800]), // Yükseltilmiş butonların arka plan rengi (karanlık tema)
+              const WidgetStatePropertyAll(AppColors.primary), // Yükseltilmiş butonların arka plan rengi (karanlık tema)
           textStyle: WidgetStatePropertyAll(
             TextStyle(
               fontFamily: 'Inter', // Local font kullan

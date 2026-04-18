@@ -91,6 +91,38 @@ class AccountingRepository extends IAccountingRepository {
       // Ortalama satış hesapla
       final averageSale = transactionCount > 0 ? (totalSales / transactionCount).toDouble() : 0.0;
 
+      // Finansal hareketleri (activities) oluştur
+      final List<FinancialActivity> activities = [];
+      
+      // Satışları ekle (Gelir)
+      if (retailSalesResponse != null && retailSalesResponse.data != null) {
+        for (final sale in retailSalesResponse.data!) {
+          activities.add(FinancialActivity(
+            title: 'Satış: ${sale.saleNumber}',
+            subTitle: 'Perakende Satış',
+            date: sale.saleDate,
+            amount: double.tryParse(sale.totalAmount) ?? 0,
+            isIncome: true,
+          ));
+        }
+      }
+      
+      // Faturaları ekle (Gider)
+      if (invoicePurchasesResponse != null && invoicePurchasesResponse.data != null) {
+        for (final invoice in invoicePurchasesResponse.data!) {
+          activities.add(FinancialActivity(
+            title: invoice.customer.name,
+            subTitle: 'Alış Faturası',
+            date: DateTime.parse(invoice.issueDate),
+            amount: invoice.amounts.payableAmount,
+            isIncome: false,
+          ));
+        }
+      }
+      
+      // Tarihe göre azalan sırada (en yeni en üstte) sırala
+      activities.sort((a, b) => b.date.compareTo(a.date));
+
       final accountingData = AccountingData(
         totalSales: totalSales,
         transactionCount: transactionCount,
@@ -99,6 +131,7 @@ class AccountingRepository extends IAccountingRepository {
         customerBalance: customerBalance,
         totalExpense: totalExpense,
         dailyTrend: dailyTrend,
+        activities: activities,
       );
 
       return BaseResponse<AccountingData>(

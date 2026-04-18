@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../List/presentation/notifications/selection_mode_notification.dart';
 import 'sidebar.dart';
+import 'package:synclist/src/config/theme/colors.dart';
 import '../../../core/services/token_refresh_manager.dart';
 
 class Navbar extends StatefulWidget {
@@ -229,12 +230,12 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
         padding: EdgeInsets.all(isCenter ? 10 : 8),
         decoration: BoxDecoration(
           color: isSelected && !isCenter
-              ? const Color(0xFF2E7D32).withOpacity(0.15)
+              ? AppColors.primary.withOpacity(0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(isSelected && !isCenter ? 40 : (isCenter ? 20 : 20)),
           border: isSelected && !isCenter
               ? Border.all(
-                  color: const Color(0xFF2E7D32).withOpacity(0.4),
+                  color: AppColors.primary.withOpacity(0.4),
                   width: 1.0,
                 )
               : null,
@@ -245,17 +246,17 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
           decoration: isCenter
               ? BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFF2E7D32)
+                      ? AppColors.primary
                       : Colors.transparent,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFF2E7D32),
+                    color: AppColors.primary,
                     width: 2.5,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF2E7D32).withOpacity(0.4),
+                            color: AppColors.primary.withOpacity(0.4),
                             blurRadius: 16.0,
                             spreadRadius: 2.0,
                           ),
@@ -273,8 +274,8 @@ class _NavbarState extends State<Navbar> with SingleTickerProviderStateMixin {
               height: isCenter ? iconHeight : iconHeight,
               colorFilter: ColorFilter.mode(
                 isCenter
-                    ? (isSelected ? Colors.white : const Color(0xFF2E7D32))
-                    : (isSelected ? const Color(0xFF2E7D32) : Colors.grey),
+                    ? (isSelected ? Colors.white : AppColors.primary)
+                    : (isSelected ? AppColors.primary : Colors.grey),
                 BlendMode.srcIn,
               ),
             ),
